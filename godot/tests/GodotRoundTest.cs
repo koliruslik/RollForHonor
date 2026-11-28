@@ -185,7 +185,7 @@ public sealed class GodotRoundTest : TestClass
             {
                 var tile = panel.GetNode<PrimaryAttributeDie>($"Character/{types[index]}");
                 tile.GetNode<Label>("Value").Text.ShouldBe(new[] { 2, 3, 5, 6 }[index].ToString());
-                tile.Position.X.ShouldBe(60 + index % 2 * 120);
+                tile.Position.X.ShouldBe(48 + index % 2 * 132);
                 tile.Position.Y.ShouldBe(88 + index / 2 * 100);
             }
 
