@@ -50,8 +50,13 @@ against non-equipment stats; they do not derive combat bonuses. Luck affects
 equipment occurrence/rarity and captured gold/affix rolls as described in [rewards](rewards.md).
 
 Character level defaults to 1 and is restricted to 1–10. Items cannot modify it.
-Level changes give no automatic HP, mana, regeneration, damage or healing. XP,
-point awards and the level-up interface are not configured. Base CriticalMultiplier
+Level changes give no automatic HP, mana, regeneration, damage or healing. Each
+new level after the first awards two attribute points (18 total at level 10).
+The Character panel spends one point per + click on Strength, Dexterity,
+Intelligence or Luck. Each level after the first also awards one separate skill
+point (nine by level 10).
+XP is awarded immediately for confirmed monster defeats. Secondary skill upgrades cost one skill point per rank, up to rank five.
+Base CriticalMultiplier
 defaults to 2; global/typed damage coefficients default to 1. Missing other stats
 default to zero, except maximum HP, which defaults to 1.
 
@@ -127,8 +132,11 @@ flooring armor; preserve decimal evasion for hit-quality comparisons. Totals are
 
 Flat armor affix values were explicitly migrated ×6 and flat evasion affix values
 ×10 in live JSON; percentage modifiers were unchanged. Existing captured instances
-are not rewritten. Higher-generation defense values, requirements, XP, point awards
-and the separate display-ilvl formula remain unapproved and inactive.
+are not rewritten. Higher-generation defense values and primary skill upgrades
+remain unconfigured. Item ilvl now follows 10 × base generation + 10 × rarity
+index + enhancement and gates newly generated affix ranks. Attribute requirements are approved:
+0/3/6/9/12 for generations 1–5, with equip levels 0/3/5/7/9. Generation 1 is
+available at the initial character level; later generations remain unreleased.
 
 ## Effective health display
 
@@ -175,3 +183,54 @@ captured movement slowing over stored resolved movement speed without
 rewriting base profiles or equipment. Removal/expiry immediately drops that
 projection. Ordinary outgoing damage boosts apply to ignite, while dedicated
 status damage modifiers can strengthen any of the three effects.
+
+## Attribute allocation ownership
+
+`AttributeAdvancement` tracks the highest awarded level and spent attribute points.
+Registration above level 1 includes its earned budget. Returning to a previously
+awarded level grants no additional points. Administrative stat edits are sandbox
+overrides; they do not refund allocations. Skill points use a separate
+`SkillAdvancement` budget and cannot be spent through attribute allocation.
+The skill window reads its available points on opening and
+language changes. Skill awards share atomic level/stat publication, retain their
+own highest awarded level and cannot be duplicated by lowering/raising the level.
+Registration above level 1 includes both earned budgets. Secondary ranks start at
+one and cost one point per upgrade, capped at five. Bow adds five percentage
+points of Exposed per rank (20–40%) and 0.25 m of retreat (3.2–4.2 m); sword
+adds 0.5 m of lunge (4–6 m); wand adds one lightning jump (3–7 jumps), 0.5 m
+initial range (14–16 m) and 0.25 m jump range (5–6 m). Ranks belong to the character and persist
+across weapon changes. Stale versions, exhausted points and capped ranks publish
+nothing; accepted attacks retain the rank captured at admission. Returning one
+paid rank atomically restores one skill point. Rank one cannot be returned; stale
+or defeated requests publish nothing. Level awards and attribute points are unchanged.
+
+`IAttributeAdvancementStateAdapter` reads a versioned budget and atomically spends
+one point, increments the non-equipment base attribute and recomposes equipped
+items. Invalid attributes, stale versions and exhausted budgets publish nothing.
+Recomposition errors publish neither stats nor spending. Current HP/mana retain
+the existing clamp-only policy. Allocation does not award XP or raise the level;
+XP awards advance levels through configured cumulative thresholds; F3 can also
+exercise the same atomic stat and point-award path.
+
+Item cards and Reference show captured level and branch-attribute requirements.
+Rarity and enhancement do not change them. Unreleased bases retain their content
+restriction even after numeric requirements are satisfied.
+
+## Experience and projectile coefficients
+
+`ProjectileSpeed` and `ExperienceGain` default to one. Their Increased bonuses
+add before independent More factors; item content permits percentage operations.
+Projectile speed changes flight speed without changing cooldowns, charge timing
+or chain-lightning jumps. Travel speed is captured at primary charge start or
+immediate launch, and remains fixed after equipment changes.
+
+`ExperienceCurve` owns ten immutable cumulative thresholds. Runtime content is
+`Content/Progression/experience.json`: 0/100/300/600/1000/1500/2100/2800/3600/4500.
+A Sentinel defeat initially awards 10 XP. The recipient's resolved ExperienceGain
+coefficient is captured under the session lock and the award rounds upward.
+`TryAwardExperience` publishes XP, level and both point budgets once per defeated
+actor. Replays, invalid living sources and arithmetic failures do not partially
+publish or duplicate awards. One reward can cross multiple levels; level-up
+preserves the existing no-healing policy. At cap, total XP is retained while no
+additional levels or points are awarded. These reward/curve numbers are editable
+starter tuning, not a completed campaign balance.

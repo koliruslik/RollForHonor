@@ -127,7 +127,8 @@ internal sealed class InventoryWindowController
 
         _inventoryVersion = read.Version;
         _inventory.Refresh(read);
-        _inventory.RefreshGold(_runtime.CombatState.ReadGoldWallet(_arena.Player.CombatantId).Balance);
+        var wallet = _runtime.CombatState.ReadGoldWallet(_arena.Player.CombatantId);
+        _inventory.RefreshGold(wallet.Balance, wallet.Infinite);
 
         if (_selected is not null)
         {

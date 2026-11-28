@@ -30,7 +30,7 @@ public sealed class ItemFactory
     /// <param name="definition">The base snapshot to retain.</param>
     /// <param name="rarity">The explicit rarity.</param>
     /// <param name="affixes">Optional existing affixes, copied in supplied order.</param>
-    /// <param name="generationLevel">The positive immutable affix-gating level.</param>
+    /// <param name="generationLevel">The positive captured source level, also retained by explicit generation fixtures.</param>
     /// <param name="progression">Captured progression; omitted preserves the legacy unscaled +0 base.</param>
     /// <returns>A new immutable item with no random rolls.</returns>
     /// <exception cref="ArgumentNullException">The definition is null.</exception>

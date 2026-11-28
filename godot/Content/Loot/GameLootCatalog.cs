@@ -121,7 +121,7 @@ public static class GameLootCatalog
     /// <param name="dice">Caller-owned randomness.</param>
     /// <param name="luck">Captured nonnegative Luck policy input.</param>
     /// <param name="occupancyPercent">Independent chance that each rarity affix slot is occupied.</param>
-    /// <param name="itemLevel">Optional monster item level; omitted uses the base's minimum level.</param>
+    /// <param name="itemLevel">Optional captured source level; omitted uses the base minimum. Live affix gates use computed item ilvl.</param>
     /// <returns>An immutable item with all actual affix values captured.</returns>
     /// <exception cref="ArgumentNullException">The dice source is null.</exception>
     /// <exception cref="ArgumentException">The identity, rarity or live item content violates Domain rules.</exception>
@@ -141,11 +141,13 @@ public static class GameLootCatalog
             throw new InvalidOperationException("This generation does not have approved live balance yet.");
         }
 
-        var level = itemLevel ?? entry.GetProperty("item_level").GetInt32();
-        ArgumentOutOfRangeException.ThrowIfLessThan(level, entry.GetProperty("item_level").GetInt32());
+        var sourceLevel = itemLevel ?? entry.GetProperty("item_level").GetInt32();
+        ArgumentOutOfRangeException.ThrowIfLessThan(sourceLevel, entry.GetProperty("item_level").GetInt32());
 
         var slot = entry.GetProperty("slot").GetString();
         var factory = new ItemFactory(ItemRuleContent.LoadRarityRules(), ItemStatRules.Default);
+        var basis = ReadBase(entry);
+        var level = factory.Create(instanceId, basis, rarity, generationLevel: sourceLevel).ItemLevel;
         var count = Enumerable.Range(0, factory.RarityRules.GetCapacity(rarity))
             .Count(_ => dice.Roll(new(1, 100)).Total <= occupancyPercent);
         var candidates = Affixes
@@ -179,7 +181,7 @@ public static class GameLootCatalog
             affixes.Add(new AffixRoller().Roll($"{instanceId}:{index}", definition, tierId, dice, luck, tierRoll, (eligible[^1] - 1) / 2));
         }
 
-        return factory.Create(instanceId, ReadBase(entry), rarity, affixes, level,
+        return factory.Create(instanceId, basis, rarity, affixes, sourceLevel,
             new(0, ItemUpgradeContent.Rules.RarityMultiplier(rarity), ItemUpgradeContent.Rules.EnhancementStep));
     }
 
@@ -231,7 +233,9 @@ public static class GameLootCatalog
             weapon = new(data.GetProperty("attacksPerSecond").GetDecimal(), data.GetProperty("manaCost").GetDecimal(),
                 data.GetProperty("damage").EnumerateArray()
                     .Select(part => new DamageComponent(new(part.GetProperty("count").GetInt32(), part.GetProperty("sides").GetInt32()),
-                        part.GetProperty("flat").GetInt32(), Enum.Parse<DamageType>(part.GetProperty("type").GetString()))));
+                        part.GetProperty("flat").GetInt32(), Enum.Parse<DamageType>(part.GetProperty("type").GetString()),
+                        part.TryGetProperty("multiplier", out var multiplier) ? multiplier.GetDecimal() : 1)),
+                data.TryGetProperty("diceProgression", out var diceProgression) && diceProgression.GetBoolean());
         }
 
         return new(entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString(),
@@ -240,7 +244,8 @@ public static class GameLootCatalog
             entry.TryGetProperty("required_level", out var required) ? new EquipmentRequirement(required.GetInt32(),
                 Enum.Parse<StatType>(entry.GetProperty("required_attribute").GetString()),
                 entry.GetProperty("required_attribute_value").ValueKind == JsonValueKind.Null ? 0 : entry.GetProperty("required_attribute_value").GetInt32(),
-                entry.GetProperty("released").GetBoolean()) : null);
+                entry.GetProperty("released").GetBoolean()) : null,
+            entry.TryGetProperty("generation", out var generation) ? generation.GetInt32() : 1);
     }
 
     internal static AffixDefinition ReadFamily(JsonElement family) => new(family.GetProperty("id").GetString(),
@@ -259,11 +264,12 @@ public static class GameLootCatalog
             : new DamageType?[] { null };
         if (effect is "poison" or "ignite" or "bleed")
         {
-            var chance = tier.GetProperty("minimum").GetDecimal();
+            var chanceMinimum = tier.GetProperty("minimum").GetDecimal();
+            var chanceMaximum = tier.GetProperty("maximum").GetDecimal();
             var count = tier.GetProperty("status_dice").GetInt32();
             var keys = RollForHonor.Domain.Combat.Effects.Models.StatusStatKeys.For(
                 Enum.Parse<RollForHonor.Domain.Combat.Effects.Models.StatusEffectKind>(effect, true));
-            return [new(new(keys.Chance), StatOperation.Flat, chance, chance, 2),
+            return [new(new(keys.Chance), StatOperation.Flat, chanceMinimum, chanceMaximum, family.GetProperty("precision").GetInt32()),
                 new(new(keys.Dice), StatOperation.Flat, count, count, 0)];
         }
 
@@ -275,6 +281,8 @@ public static class GameLootCatalog
             "evasion" or "evasion_percent" => StatType.Evasion,
             "movement" => StatType.MovementSpeed,
             "attack_speed" => StatType.AttackSpeed,
+            "projectile_speed" => StatType.ProjectileSpeed,
+            "experience_gain" => StatType.ExperienceGain,
             "added" => StatType.AddedDamage,
             "increased" => StatType.DamageMultiplier,
             "resistance" => StatType.Resistance,
@@ -286,7 +294,7 @@ public static class GameLootCatalog
             "dice" => Enum.Parse<StatType>($"AddedDamageD{tier.GetProperty("maximum").GetInt32()}"),
             _ => throw new InvalidOperationException($"Unsupported live affix effect: {effect}")
         };
-        var operation = effect.EndsWith("_percent", StringComparison.Ordinal) || effect is "movement" or "attack_speed" or "increased"
+        var operation = effect.EndsWith("_percent", StringComparison.Ordinal) || effect is "movement" or "attack_speed" or "projectile_speed" or "experience_gain" or "increased"
             ? StatOperation.Increased : StatOperation.Flat;
         var minimum = tier.GetProperty("minimum").GetDecimal();
         var maximum = effect == "dice" ? minimum : tier.GetProperty("maximum").GetDecimal();

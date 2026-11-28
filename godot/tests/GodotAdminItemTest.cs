@@ -197,7 +197,7 @@ public sealed class GodotAdminItemTest : TestClass
             edited.Affixes.Single(value => value.DefinitionId == "poison-on-hit").ShouldBeSameAs(item.Affixes[0]);
             state.ReadEquipment(owner).Loadout.GetItem(EquipmentSlot.Weapon).ShouldBeSameAs(edited);
             state.GetStats(owner).Get(new(StatType.IgniteChance)).ShouldBe(0.5m);
-            state.GetStats(owner).Get(new(StatType.PoisonChance)).ShouldBe(0.1m);
+            state.GetStats(owner).Get(new(StatType.PoisonChance)).ShouldBe(0.0864m);
             await Capture("admin-editor.png");
             admin.Hide();
         }

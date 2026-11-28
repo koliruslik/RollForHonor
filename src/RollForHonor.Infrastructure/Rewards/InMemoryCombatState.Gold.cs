@@ -66,7 +66,7 @@ public sealed partial class InMemoryCombatState
         {
             _ = _data.Equipment[ownerId];
 
-            return new GoldWalletRead(_data.Version, ownerId, _data.GoldBalances.GetValueOrDefault(ownerId));
+            return new GoldWalletRead(_data.Version, ownerId, _data.GoldBalances.GetValueOrDefault(ownerId), _data.InfiniteGoldOwners.Contains(ownerId));
         }
     }
 

@@ -24,7 +24,7 @@ namespace RollForHonor.Infrastructure.Combat;
 /// Item acquisition publishes version-checked ownership after Application validates bag capacity; administrative grants bypass capacity. Transfers and persistence are not implemented.
 /// Nothing is persisted, and a new adapter starts a separate session.
 /// </remarks>
-public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackInitiationAdapter, IItemAcquisitionStateAdapter, IItemReleaseStateAdapter, IManaRecoveryStateAdapter, IHealthRecoveryStateAdapter, IGoldPickupStateAdapter, IItemUpgradeStateAdapter
+public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackInitiationAdapter, IItemAcquisitionStateAdapter, IItemReleaseStateAdapter, IManaRecoveryStateAdapter, IHealthRecoveryStateAdapter, IGoldPickupStateAdapter, IItemUpgradeStateAdapter, RollForHonor.Application.Stats.IAttributeAdvancementStateAdapter
 {
     private readonly object _gate = new();
     private SessionData _data = new();
@@ -77,6 +77,9 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
                 Resources = _data.Resources.Add(id, ImmutableDictionary<ResourceId, decimal>.Empty.Add(new("mana"), mana)),
                 Profiles = _data.Profiles.Add(id, profile),
                 Stats = _data.Stats.Add(id, stats),
+                AttributeAdvancement = _data.AttributeAdvancement.Add(id, new AttributeAdvancement().ReachLevel((int)stats.Get(new(StatType.CharacterLevel)))),
+                SkillAdvancement = _data.SkillAdvancement.Add(id, new SkillAdvancement().ReachLevel((int)stats.Get(new(StatType.CharacterLevel)))),
+                ExperienceTotals = _data.ExperienceTotals.Add(id, 0),
                 Equipment = _data.Equipment.Add(id, new EquipmentInventory(profile, EquipmentLoadout.Empty,
                     ImmutableDictionary<string, ItemInstance>.Empty))
             };
@@ -304,7 +307,12 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
     private sealed record SessionData
     {
         internal long Version { get; init; }
+        internal ImmutableDictionary<CombatantId, long> ExperienceTotals { get; init; } = ImmutableDictionary<CombatantId, long>.Empty;
+        internal ImmutableHashSet<CombatantId> ExperienceReceipts { get; init; } = ImmutableHashSet<CombatantId>.Empty;
+        internal ImmutableDictionary<CombatantId, AttributeAdvancement> AttributeAdvancement { get; init; } = ImmutableDictionary<CombatantId, AttributeAdvancement>.Empty;
+        internal ImmutableDictionary<CombatantId, SkillAdvancement> SkillAdvancement { get; init; } = ImmutableDictionary<CombatantId, SkillAdvancement>.Empty;
         internal ImmutableDictionary<CombatantId, long> GoldBalances { get; init; } = ImmutableDictionary<CombatantId, long>.Empty;
+        internal ImmutableHashSet<CombatantId> InfiniteGoldOwners { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableHashSet<Guid> UpgradeReceipts { get; init; } = ImmutableHashSet<Guid>.Empty;
         internal ImmutableDictionary<CombatantId, GoldReward> GoldRewards { get; init; } = ImmutableDictionary<CombatantId, GoldReward>.Empty;
         internal ImmutableHashSet<CombatantId> CollectedGold { get; init; } = ImmutableHashSet<CombatantId>.Empty;

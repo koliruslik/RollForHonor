@@ -14,6 +14,10 @@ public sealed record AttackStartResult
     /// <summary>Gets calculated costs, if the attempt reached cost calculation.</summary>
     public ResourceCostResolution? Costs { get; }
 
+    /// <summary>Reports a host-owned charge without implying a successful launch or resource/cooldown commitment.</summary>
+    /// <returns>A Charging result with no attack, identity or calculated costs.</returns>
+    public static AttackStartResult PendingCharge() => new(AttackStartStatus.Charging);
+
     internal AttackStartResult(AttackStartStatus status, AttackInstance? attack = null,
         Guid? attackId = null, ResourceCostResolution? costs = null)
     {

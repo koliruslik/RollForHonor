@@ -9,8 +9,9 @@ d20 attacks, typed damage, defenses and effects.
 ## Current state
 
 - WASD movement, mouse-facing, a following top-down camera and two attacks per weapon.
-- Free primary attacks: bow arrows, sword melee swings and wand bolts. Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.
-- A skill browser shows descriptions, actual parameters and future upgrade directions for every weapon. Retreating shot exposes its target to 20% more damage for five seconds; repeated applications refresh the duration.
+- Weapon roles: fast bow (4/s), intermediate sword (3/s), slow charged wand (1/s before release grace); integer dice/flat formulas grow with progression.
+- Free primary attacks: faster bow arrows, sword melee swings and charged wand bolts (×0.5 weapon-base damage on early release, ×2 after the attack-speed-scaled ready time). Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.
+- A skill browser shows actual parameters and secondary upgrades up to rank five. Each upgrade costs one skill point. Retreating shot exposes its target to 20–40% more damage for five seconds; repeated applications refresh the duration.
 - Rounds of ten randomly placed ranged enemies, appearing in successive pairs,
   with a completion banner and unlimited free time before starting the next round.
 - Guaranteed world gold and optional equipment from accepted Sentinel tables; nearby gold is picked up automatically within 2.5 units (Ctrl+G toggles it). Items use manual pickup.
@@ -19,7 +20,10 @@ d20 attacks, typed damage, defenses and effects.
 - Weapon affixes can poison, ignite or bleed. Chances normalize to actual attack speed; poison stacks independently, ignite/bleed refresh only their duration, and bleeding slows movement.
 - Natural-one misses, rating-based glancing hits and armor, and a separate critical d20 (20+ succeeds, base ×2).
 - Flat health/mana recovery stats, initially 2 HP/s and 10 mana/s for the player.
-- An action journal for combat, defeats, pickups, equipment and sandbox changes.
+- An action journal for combat, defeats, automatic experience awards, pickups, equipment and sandbox changes.
+- Immediate once-per-defeat XP, level progression through 10 and a live experience bar; Sentinel starts at 10 XP.
+- Clockwise cooldown masks with remaining time below each skill, plus a wand charge gauge with a hidden 200 ms release grace window.
+- Equipped weapon glow follows enhancement thresholds; visible item ilvl grows with base generation, rarity and enhancement and opens higher affix ranks.
 - Session-local gold wallets, world pickup, and captured Luck for gold and generated affixes.
 - F3 sandbox tools for monsters, actor stats, custom item/affix creation and drag-in editing of owned equipment.
 - A separate editable laboratory with projectile/melee attacks, vampirism,
@@ -34,7 +38,7 @@ d20 attacks, typed damage, defenses and effects.
 - Floating damage shows separate numbers in distinct type colors, dim glancing hits, bold criticals and localized gray misses.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
-- A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (21 first-generation bases live), all 57 affix families and recent combat.
+- A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (21 first-generation bases live), all 59 affix families, each with T7–T1 tiers, and recent combat.
 - Ukrainian/English interface with saved live language switching, localized item/affix names and searchable reference.
 - Engine-independent combat rules and Application use cases, version-checked
   in-memory state, console scenarios and automated tests.
@@ -88,8 +92,15 @@ or restarting creates a fresh session and resets its state.
 
 After the tenth defeat, explore and collect loot for as long as you like.
 Choose Next round to start another five pairs; health, mana, equipment and
-uncollected loot carry over. Primary attributes currently default to zero;
-XP and point awards remain unconfigured. STR/DEX/INT are equipment requirements, not direct combat bonuses.
+uncollected loot carry over. Primary attributes start at zero. Each level after
+the first awards two attribute points and one separate skill point. Spend attribute
+points with the + buttons in Character; the Skills window spends earned skill
+points (nine by level 10). Monster XP advances levels automatically; thresholds
+start at 100 XP and each next level requires 100 more. Secondary upgrades cost
+one point per rank, up to rank five. Level increases show the reached level and
+available points. F3 → Progression adds gold or XP independently, toggles infinite
+gold or raises one level with normal awards. STR/DEX/INT are equipment
+requirements, not direct combat bonuses.
 
 The laboratory provides stat editors and attack/tick buttons. See the
 [scene guide](docs/godot.md) for its controls and fixture limitations.

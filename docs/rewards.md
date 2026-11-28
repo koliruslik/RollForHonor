@@ -35,6 +35,19 @@ quantity policy. Captured results are never rerolled on inspection or pickup.
 The live bestiary uses the captured player's Luck, including after locale changes;
 title-screen tables default to Luck 0. Generated tables include the approved curve.
 
+## Immediate experience
+
+Normal and sandbox Sentinel defeats award 10 base XP directly to the player,
+without a world pickup or free inventory slot. The recipient's ExperienceGain
+coefficient is captured at award time; upward rounding applies after scaling.
+The journal records the credited amount and any resulting level-up.
+
+The adapter uses a distinct defeated-actor receipt, publishing XP, character
+level and both earned point budgets atomically. A retry cannot award the same
+defeat twice. Training fixtures do not grant XP. Configured cumulative level
+thresholds are shared with the HUD through `ExperienceContent.Curve`; see
+[character stats](stats.md#experience-and-projectile-coefficients).
+
 ## Group rolls
 
 Domain `Rewards` defines immutable threshold bands and independent groups.
@@ -117,3 +130,10 @@ thresholds and integer quantity mapping. Application tests cover capture versus
 credit, duplicate collectors, conflicts, invalid sources, overflow rollback and
 session isolation. Godot tests exercise native gold rows, wallet display, pickup
 range, pause and unchanged bag placement. Live-catalog engine tests additionally check every rarity boundary, all base pools, level gates, Luck and reference coverage.
+
+
+F3 → Progression can add exact gold or experience independently. Administrative
+XP ignores ExperienceGain and follows the normal level thresholds. Raising one
+level fills only the next threshold and grants normal advancement budgets,
+without healing. Infinite gold preserves the exact wallet balance while item
+upgrade payments are free; disabling it restores ordinary payment checks.

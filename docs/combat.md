@@ -493,3 +493,10 @@ Expiry uses a separate state-only transaction, retried on later advancement
 if its commit conflicts. Duration refresh is also a versioned state-change
 proposal: a rejected impact never extends a timer. Manual laboratory
 Burning/Bleeding fixtures retain their explicit scheduling/replacement rules.
+
+
+Status affix quality interpolates application chance inside its rank interval.
+Poison, ignite and bleed intervals span five percentage points and retain the
+previous chance as their maximum. Values use four decimal places (0.01 percentage
+point precision). Dice counts remain fixed by rank; cadence normalization then
+uses the actual rolled chance. Previously captured affix intervals remain captured.

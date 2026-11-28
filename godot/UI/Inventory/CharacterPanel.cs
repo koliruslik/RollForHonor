@@ -21,8 +21,14 @@ public partial class CharacterPanel : Control
     /// <summary>Raised when an underlined combat stat opens its explanation.</summary>
     public event Action<InspectionTopic> InspectionRequested;
 
+    /// <summary>Raised when one attribute point is requested against the displayed session version.</summary>
+    public event Action<StatType, long> AttributeAllocationRequested;
+
     private readonly Dictionary<StatKey, Label> _values = new();
     private readonly Dictionary<StatType, Label> _primaryValues = new();
+    private readonly Dictionary<StatType, Button> _allocationButtons = new();
+    private Label _attributePoints;
+    private long _advancementVersion;
     private Label _health;
     private Label _mana;
     private Label _hints;
@@ -42,7 +48,9 @@ public partial class CharacterPanel : Control
         _level = UiLayout.Place(panel, UiLayout.Text("", 16, HonorTheme.Brass), new Rect2(20, 62, 260, 24));
         BuildPrimaryAttributes(panel);
         UiLayout.Divider(panel, new Rect2(20, 292, 320, 1));
-        var scroll = UiLayout.Place(panel, new ScrollContainer { Name = "StatsScroll", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, MouseForcePassScrollEvents = false }, new Rect2(20, 312, 320, 684));
+        _attributePoints = UiLayout.Place(panel, UiLayout.Text("", 16, HonorTheme.Brass), new Rect2(20, 298, 320, 28));
+        _attributePoints.Name = "AttributePoints";
+        var scroll = UiLayout.Place(panel, new ScrollContainer { Name = "StatsScroll", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, MouseForcePassScrollEvents = false }, new Rect2(20, 342, 320, 654));
         var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         rows.AddThemeConstantOverride("separation", 6);
         var inset = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -85,6 +93,20 @@ public partial class CharacterPanel : Control
         }
     }
 
+    /// <summary>Refreshes the spendable budget and the version attached to subsequent allocation requests.</summary>
+    /// <param name="version">The session version of this budget.</param>
+    /// <param name="budget">Earned and spent attribute points, independent of skill points.</param>
+    public void RefreshAdvancement(long version, AttributeAdvancement budget)
+    {
+        _advancementVersion = version;
+        L.SetText(_attributePoints, L.Format($"Attribute points: {budget.AvailablePoints}"));
+
+        foreach (var button in _allocationButtons.Values)
+        {
+            button.Disabled = budget.AvailablePoints == 0;
+        }
+    }
+
     private void RefreshEffectiveHealth(CombatantSnapshot actor)
     {
         var locale = TranslationServer.GetLocale();
@@ -109,10 +131,18 @@ public partial class CharacterPanel : Control
         for (var index = 0; index < attributes.Length; index++)
         {
             var type = attributes[index];
-            var position = new Vector2(60 + index % 2 * 120, 88 + index / 2 * 100);
+            var position = new Vector2(48 + index % 2 * 132, 88 + index / 2 * 100);
             var tile = UiLayout.Place(panel, new PrimaryAttributeDie { Name = type.ToString(), IconKey = type.ToString().ToLowerInvariant() }, new Rect2(position, new Vector2(96, 96)));
             var value = tile.GetNode<Label>("Value");
             _primaryValues[type] = value;
+            var allocate = UiLayout.Button("+", () => AttributeAllocationRequested?.Invoke(type, _advancementVersion));
+            allocate.ThemeTypeVariation = "CloseButton";
+            UiLayout.Place(panel, allocate, new Rect2(position + new Vector2(96, 34), new Vector2(32, 32)));
+            allocate.Name = "Allocate" + type;
+            allocate.Disabled = true;
+            allocate.TooltipText = L.Format($"Increase {type} by 1");
+            L.OnChanged(allocate, () => allocate.TooltipText = L.Format($"Increase {type} by 1"));
+            _allocationButtons[type] = allocate;
             tile.Requested += () =>
             {
                 var topic = CombatGlossary.Stat(new(type));
@@ -163,6 +193,7 @@ public partial class CharacterPanel : Control
         };
         AddStat(rows, L.Text("Health recovery"), new(StatType.HealthRecovery));
         AddStat(rows, L.Text("Mana recovery"), new(StatType.ManaRecovery));
+        AddStat(rows, L.Text("Experience gain"), new(StatType.ExperienceGain));
         AddStat(rows, L.Text("Movement speed"), new StatKey(StatType.MovementSpeed));
     }
 
@@ -174,6 +205,7 @@ public partial class CharacterPanel : Control
         AddStat(rows, L.Text("Critical roll bonus"), new(StatType.CriticalRollBonus));
         AddStat(rows, L.Text("Critical damage bonus"), new(StatType.CriticalMultiplier));
         AddStat(rows, L.Text("Attack speed"), new(StatType.AttackSpeed));
+        AddStat(rows, L.Text("Projectile speed"), new(StatType.ProjectileSpeed));
         AddStat(rows, L.Text("Chance to Poison on Hit"), new(StatType.PoisonChance));
         AddStat(rows, L.Text("Poison damage per tick"), new(StatType.PoisonDice));
         AddStat(rows, L.Text("Chance to Ignite on Hit"), new(StatType.IgniteChance));
@@ -214,7 +246,7 @@ public partial class CharacterPanel : Control
         StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance => (value * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%",
         StatType.Resistance => (value * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%",
         StatType.MovementSpeed => FormatMovementBonus(value, baseStats.Get(key)),
-        StatType.AttackSpeed or StatType.DamageMultiplier or StatType.CriticalMultiplier => ((value - 1) * 100).ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture) + "%",
+        StatType.AttackSpeed or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.DamageMultiplier or StatType.CriticalMultiplier => ((value - 1) * 100).ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture) + "%",
         StatType.AddedDamage => value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture),
         StatType.AttackModifier => value.ToString("0.##", CultureInfo.InvariantCulture),
         _ => value.ToString("0.##", CultureInfo.InvariantCulture)
@@ -242,7 +274,7 @@ public partial class CharacterPanel : Control
     private Label Row(VBoxContainer rows, string name, StatKey? key = null)
     {
         var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 28) };
-        var linked = key is { } stat && (stat.DamageKind is not null || stat.Type is StatType.Armor or StatType.Evasion or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.CriticalMultiplier or StatType.HealthRecovery or StatType.ManaRecovery or StatType.PoisonChance or StatType.PoisonDice or StatType.IgniteChance or StatType.IgniteDice or StatType.BleedChance or StatType.BleedDice);
+        var linked = key is { } stat && (stat.DamageKind is not null || stat.Type is StatType.Armor or StatType.Evasion or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.CriticalMultiplier or StatType.HealthRecovery or StatType.ManaRecovery or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.PoisonChance or StatType.PoisonDice or StatType.IgniteChance or StatType.IgniteDice or StatType.BleedChance or StatType.BleedDice);
         var heading = linked
             ? new RichTextLabel { FitContent = true, ScrollActive = false, MetaUnderlined = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop }
             : (Control)new Label { Text = name, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };

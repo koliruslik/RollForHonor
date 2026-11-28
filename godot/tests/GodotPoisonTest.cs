@@ -38,7 +38,7 @@ public sealed class GodotPoisonTest : TestClass
     /// <param name="testScene">The engine test host.</param>
     public GodotPoisonTest(Node testScene) : base(testScene) { }
 
-    /// <summary>The single live poison family captures exactly the seven approved chance/damage pairs.</summary>
+    /// <summary>The single live poison family captures the quality-dependent chance minima and unchanged seven damage ranks.</summary>
     [Test]
     public void CatalogAndInspectionUseApprovedPoisonValues()
     {
@@ -55,9 +55,9 @@ public sealed class GodotPoisonTest : TestClass
             var affix = new AffixRoller().Roll(Guid.NewGuid().ToString(), definition, $"T{tier}", new HitDice());
             var chance = affix.Modifiers.Single(modifier => modifier.Key.Type == StatType.PoisonChance);
             var damage = affix.Modifiers.Single(modifier => modifier.Key.Type == StatType.PoisonDice);
-            chance.Amount.ShouldBe((45 - tier * 5) / 100m);
+            chance.Amount.ShouldBe((40 - tier * 5) / 100m);
             damage.Amount.ShouldBe(tier <= 2 ? 3 : tier <= 4 ? 2 : 1);
-            ItemPresentation.Modifier(chance).ShouldContain($"{45 - tier * 5}%");
+            ItemPresentation.Modifier(chance).ShouldContain($"{40 - tier * 5}%");
             ItemPresentation.Modifier(damage).ShouldContain($"{damage.Amount}d4");
         }
 

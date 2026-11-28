@@ -42,6 +42,11 @@ public partial class PlayerInput : EntityComponent
     /// <inheritdoc />
     public override void PhysicsStep(double delta)
     {
+        if (HardwareInput && Host.GetRequiredComponent<WeaponSkills>().IsCharging && !global::Godot.Input.IsActionPressed("rfh_primary"))
+        {
+            ReleasePrimaryCharge();
+        }
+
         if (!_state.AllowsMovement)
         {
             _motor.StopHorizontalMotion();
@@ -64,7 +69,7 @@ public partial class PlayerInput : EntityComponent
     /// <param name="camera">The scene's active camera.</param>
     public void Configure(Camera3D camera) => _camera = camera;
 
-    /// <summary>Reads the current cursor and updates aiming after the actor has completed movement.</summary>
+    /// <summary>Reads the current cursor and updates facing and pending charge aim after actor movement.</summary>
     /// <remarks>Called by the player host after its ordered component steps. Disabled hardware input preserves externally supplied aiming.</remarks>
     public void UpdateCursorFacing()
     {
@@ -73,7 +78,13 @@ public partial class PlayerInput : EntityComponent
             return;
         }
 
-        _facing.SampleCursor(GetViewport().GetMousePosition());
+        var cursor = GetViewport().GetMousePosition();
+        _facing.SampleCursor(cursor);
+        var skills = Host.GetRequiredComponent<WeaponSkills>();
+        if (skills.IsCharging && _facing.TryGetAttackPoint(cursor, out var point))
+        {
+            skills.UpdatePrimaryAim(point);
+        }
     }
 
     /// <summary>Queues a screen-space shot to be sampled at the next physics command stage.</summary>
@@ -85,6 +96,15 @@ public partial class PlayerInput : EntityComponent
         {
             _commands.Enqueue(new CursorShot(screen, _facing, secondary));
         }
+    }
+
+    /// <summary>Queues primary button release after any previously queued charge-start command.</summary>
+    public void ReleasePrimaryCharge() => _commands.Enqueue(new ReleaseCharge());
+
+    private sealed record ReleaseCharge : IEntityCommand
+    {
+        /// <inheritdoc />
+        public void Execute(DynamicEntity actor) => actor.GetRequiredComponent<WeaponSkills>().ReleasePrimary();
     }
 
     private sealed record CursorShot(Vector2 Screen, MouseFacing Facing, bool Secondary) : IEntityCommand

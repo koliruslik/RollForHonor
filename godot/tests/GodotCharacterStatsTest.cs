@@ -208,6 +208,138 @@ public sealed class GodotCharacterStatsTest : TestClass
         }
     }
 
+    /// <summary>Native allocation controls spend earned points once and refresh their localized budget.</summary>
+    /// <returns>Completes after the character panel is rendered in both supported languages.</returns>
+    [Test]
+    public async Task AttributeAllocationUpdatesTheLiveCharacterAndRequirements()
+    {
+        var arena = Create();
+        var previousLocale = TranslationServer.GetLocale();
+
+        try
+        {
+            await Frames(3);
+            var id = arena.Player.CombatantId;
+            var profile = Runtime.CombatState.ReadEquipment(id).NonEquipmentProfile;
+            Runtime.CombatState.UpdateNonEquipmentStats(id, new(profile.BaseValues.With(new(StatType.CharacterLevel), 3), profile.Modifiers));
+            var hud = arena.GetNode<ArenaHud>("Presentation");
+            hud.ToggleCharacter();
+            hud._Process(0);
+            var panel = (CharacterPanel)hud.FindChild("Character", true, false);
+            var allocate = (Button)panel.FindChild("AllocateStrength", true, false);
+            var budget = (Label)panel.FindChild("AttributePoints", true, false);
+            var dexterity = (PrimaryAttributeDie)panel.FindChild("Dexterity", true, false);
+            allocate.GetRect().End.X.ShouldBeLessThanOrEqualTo(dexterity.Position.X);
+            allocate.Size.X.ShouldBeGreaterThanOrEqualTo(32f);
+            var intelligenceAllocation = (Button)panel.FindChild("AllocateIntelligence", true, false);
+            var luck = (PrimaryAttributeDie)panel.FindChild("Luck", true, false);
+            intelligenceAllocation.GetRect().End.X.ShouldBeLessThanOrEqualTo(luck.Position.X);
+            var card = new ItemDetailsPanel { Position = new Vector2(430, 120) };
+            panel.GetParent().AddChild(card);
+            var item = RollForHonor.Godot.Content.Loot.GameLootCatalog.CreateItem("strength-weapon-travel", "advancement-card", ItemRarity.Common,
+                new RollForHonor.Infrastructure.Dice.RandomDiceRoller(new System.Random(42)));
+            card.ShowItem(item, EquipmentSlot.Weapon, false, null);
+            allocate.Disabled.ShouldBeFalse();
+            allocate.EmitSignal(BaseButton.SignalName.Pressed);
+            allocate.EmitSignal(BaseButton.SignalName.Pressed);
+            Runtime.CombatState.GetStats(id).Get(new(StatType.Strength)).ShouldBe(1);
+            Runtime.CombatState.ReadAttributeAdvancement(id).Budget.AvailablePoints.ShouldBe(3);
+
+            foreach (var locale in new[] { "en", "uk" })
+            {
+                TranslationServer.SetLocale(locale);
+                hud._Process(0);
+                budget.Text.ShouldBe(locale == "en" ? "Attribute points: 3" : "Очки характеристик: 3");
+                var requirement = ItemPresentation.Requirements(new(3, StatType.Strength, 3));
+                requirement.ShouldContain(locale == "en" ? "Required level: 3" : "Потрібний рівень: 3");
+                requirement.ShouldContain(locale == "en" ? "Strength" : "Сила");
+                card.GetNode<RichTextLabel>("Card/Properties").GetParsedText().ShouldContain(locale == "en" ? "Required level: 0" : "Потрібний рівень: 0");
+                var capture = OS.GetEnvironment("RFH_ADVANCEMENT_CAPTURE_DIRECTORY");
+
+                if (!string.IsNullOrWhiteSpace(capture))
+                {
+                    await TestScene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    TestScene.GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(capture, $"attributes-{locale}.png")).ShouldBe(Error.Ok);
+                }
+            }
+
+            for (var point = 0; point < 3; point++)
+            {
+                hud._Process(0);
+                allocate.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+
+            hud._Process(0);
+            allocate.Disabled.ShouldBeTrue();
+            Runtime.CombatState.GetStats(id).Get(new(StatType.Strength)).ShouldBe(4);
+        }
+        finally
+        {
+            arena.Free();
+            TranslationServer.SetLocale(previousLocale);
+        }
+    }
+
+    /// <summary>The runtime catalog carries approved attribute requirements for all five generations without releasing unfinished balance.</summary>
+    [Test]
+    public void EveryGenerationCarriesTheApprovedAttributeRequirement()
+    {
+        var bases = RollForHonor.Godot.Content.Loot.GameLootCatalog.Bases
+            .Where(entry => entry.TryGetProperty("generation", out _))
+            .ToArray();
+        bases.Length.ShouldBe(105);
+
+        foreach (var entry in bases)
+        {
+            var generation = entry.GetProperty("generation").GetInt32();
+            entry.GetProperty("required_attribute_value").GetInt32().ShouldBe((generation - 1) * 3);
+            entry.GetProperty("required_level").GetInt32().ShouldBe(generation == 1 ? 0 : generation * 2 - 1);
+            entry.GetProperty("released").GetBoolean().ShouldBe(generation == 1);
+        }
+    }
+
+    /// <summary>The experience track sits below the full combat block without crossing either resource orb or the viewport edge.</summary>
+    /// <returns>Completes after optional native HUD captures in both languages.</returns>
+    [Test]
+    public async Task ExperienceTrackFitsBelowTheCombatBlock()
+    {
+        var arena = Create();
+        var previousLocale = TranslationServer.GetLocale();
+
+        try
+        {
+            await Frames(3);
+            var design = arena.GetNode<Control>("Presentation/Root/Design");
+            var bar = design.GetNode<Control>("ActionBar");
+            var experience = design.GetNode<ProgressBar>("Experience");
+            experience.Position.X.ShouldBe(bar.Position.X);
+            experience.Size.X.ShouldBe(bar.Size.X);
+            experience.Position.Y.ShouldBeGreaterThan(bar.GetRect().End.Y);
+            experience.Position.Y.ShouldBeGreaterThan(design.GetNode<Control>("Health").GetRect().End.Y);
+            experience.Position.Y.ShouldBeGreaterThan(design.GetNode<Control>("Mana").GetRect().End.Y);
+            experience.GetRect().End.Y.ShouldBeLessThanOrEqualTo(design.Size.Y);
+            experience.Value.ShouldBe(0);
+
+            foreach (var locale in new[] { "en", "uk" })
+            {
+                TranslationServer.SetLocale(locale);
+                experience.TooltipText.ShouldContain(locale == "en" ? "Experience: 0 / 100" : "Досвід: 0 / 100");
+                var capture = OS.GetEnvironment("RFH_EXPERIENCE_CAPTURE_DIRECTORY");
+
+                if (!string.IsNullOrWhiteSpace(capture))
+                {
+                    await TestScene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    TestScene.GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(capture, $"experience-{locale}.png")).ShouldBe(Error.Ok);
+                }
+            }
+        }
+        finally
+        {
+            arena.Free();
+            TranslationServer.SetLocale(previousLocale);
+        }
+    }
+
     private GreyboxArena Create()
     {
         var arena = GD.Load<PackedScene>("res://Arena.tscn").Instantiate<GreyboxArena>();

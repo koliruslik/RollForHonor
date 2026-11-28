@@ -33,6 +33,11 @@ public partial class AdminPanel : Control
     private SpinBox _value;
     private Label _resolved;
     private Label _status;
+    private SpinBox _goldAmount;
+    private SpinBox _experienceAmount;
+    private CheckButton _infiniteGold;
+    private Button _raiseLevel;
+    private Label _progression;
     private DynamicEntity[] _actorChoices = [];
     private StatKey[] _statChoices = [];
 
@@ -47,6 +52,7 @@ public partial class AdminPanel : Control
         BuildItems(Tab(tabs, "Items"));
         BuildEditor(Tab(tabs, "Edit item"));
         BuildStats(Tab(tabs, "Stats"));
+        BuildProgression(Tab(tabs, "Progression"));
         _status = UiLayout.Place(panel, UiLayout.Text("", 15, HonorTheme.Brass), new Rect2(20, 668, 700, 56));
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         Hide();
@@ -58,6 +64,7 @@ public partial class AdminPanel : Control
         if (Visible && _runtime is not null)
         {
             ArrangePanel();
+            RefreshProgression();
         }
     }
 
@@ -93,6 +100,75 @@ public partial class AdminPanel : Control
         ArrangePanel();
         Show();
         ReadStat();
+        RefreshProgression();
+    }
+
+    private void BuildProgression(Control page)
+    {
+        UiLayout.Place(page, UiLayout.Text(L.Text("Gold amount"), 18), new Rect2(12, 28, 190, 40));
+        _goldAmount = UiLayout.Place(page, new SpinBox { Name = "GoldAmount", MinValue = 1, MaxValue = 1_000_000_000, Step = 1, Value = 1000 }, new Rect2(210, 28, 210, 42));
+        UiLayout.Place(page, UiLayout.Button(L.Text("Add gold"), () => ApplyProgression(() =>
+        {
+            var amount = (long)_goldAmount.Value;
+            _runtime.CombatState.AddAdminGold(_arena.Player.CombatantId, amount);
+            RecordProgression(L.Format($"Admin: added {amount} gold."));
+        })), new Rect2(440, 28, 220, 42)).Name = "AddGold";
+        UiLayout.Place(page, UiLayout.Text(L.Text("Experience amount"), 18), new Rect2(12, 92, 190, 40));
+        _experienceAmount = UiLayout.Place(page, new SpinBox { Name = "ExperienceAmount", MinValue = 1, MaxValue = 1_000_000_000, Step = 1, Value = 100 }, new Rect2(210, 92, 210, 42));
+        UiLayout.Place(page, UiLayout.Button(L.Text("Add experience"), () => ApplyProgression(() =>
+        {
+            var amount = (long)_experienceAmount.Value;
+            _runtime.CombatState.AddAdminExperience(_arena.Player.CombatantId, amount, Content.Progression.ExperienceContent.Curve);
+            RecordProgression(L.Format($"Admin: added {amount} experience."));
+        })), new Rect2(440, 92, 220, 42)).Name = "AddExperience";
+        _infiniteGold = UiLayout.Place(page, new CheckButton { Name = "InfiniteGold" }, new Rect2(210, 166, 450, 48));
+        L.SetText(_infiniteGold, L.Text("Infinite gold"));
+        _infiniteGold.Toggled += enabled => ApplyProgression(() =>
+        {
+            _runtime.CombatState.SetInfiniteGold(_arena.Player.CombatantId, enabled);
+            RecordProgression(enabled ? L.Text("Admin: infinite gold enabled.") : L.Text("Admin: infinite gold disabled."));
+        });
+        _raiseLevel = UiLayout.Place(page, UiLayout.Button(L.Text("Raise level by 1"), () => ApplyProgression(() =>
+        {
+            var award = _runtime.CombatState.RaiseAdminLevel(_arena.Player.CombatantId, Content.Progression.ExperienceContent.Curve);
+            if (award is not null)
+            {
+                RecordProgression(L.Format($"Admin: reached level {award.Level}."));
+            }
+        })), new Rect2(210, 236, 450, 44));
+        _raiseLevel.Name = "RaiseLevel";
+        _progression = UiLayout.Place(page, UiLayout.Text("", 18, HonorTheme.Brass), new Rect2(12, 320, 648, 120));
+        _progression.Name = "ProgressionSummary";
+        _progression.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    }
+
+    private void ApplyProgression(Action action)
+    {
+        try
+        {
+            action();
+            RefreshProgression();
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
+        {
+            SetStatus(L.Text("Invalid progression value. No change was published."));
+        }
+    }
+
+    private void RecordProgression(string message)
+    {
+        _arena.GetNode<ArenaHud>("Presentation").RecordAction(message);
+        SetStatus(message);
+    }
+
+    private void RefreshProgression()
+    {
+        var owner = _arena.Player.CombatantId;
+        var wallet = _runtime.CombatState.ReadGoldWallet(owner);
+        var experience = _runtime.CombatState.ReadExperience(owner, Content.Progression.ExperienceContent.Curve);
+        _infiniteGold.SetPressedNoSignal(wallet.Infinite);
+        _raiseLevel.Disabled = experience.Level >= 10;
+        L.SetText(_progression, L.Format($"Gold: {wallet.Balance}\nTotal experience: {experience.Total}\nLevel {experience.Level} / 10"));
     }
 
     private void ArrangePanel()

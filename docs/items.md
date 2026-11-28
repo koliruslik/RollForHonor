@@ -34,8 +34,13 @@ pool, for example T1–T16, T1–T15 or T1–T4. This is independent of item rar
 Author higher required power for stronger tiers: the generator selects by power
 threshold, not by parsing the tier ID. Custom IDs remain supported. The current
 isolated legacy starter-kit fixtures contain only temporary T1. Live content uses
-364 live/prepared tier rows across 57 families after poison replacement. Every
-family uses T1 strongest through T7 weakest. Values and gates remain unchanged. See the [full catalog](loot-tables.md).
+413 live/prepared tier rows across 59 families. Every family now contains all
+seven ranks, T7 weakest through T1 strongest. Existing rows were retained and
+missing weaker ranks were completed. Previously captured items are unchanged.
+Discrete integer families that already begin at +1 can share values across
+adjacent weaker ranks. The new Projectile Speed and Increased Experience Gain
+families grant percentage
+Increased modifiers. The four unsupported leech/critical families remain disabled. See the [full catalog](loot-tables.md).
 
 `AffixInstance` retains its owned ID, definition/family/tier IDs, compatibility,
 natural/effective d100 quality, captured Luck/tier-roll context, concrete modifier values, captured selected-tier intervals and the
@@ -251,8 +256,8 @@ the remaining 84 show pending balance and cannot be generated. All 98 previous
 IDs remain hidden compatibility aliases and do not enter the current loot pool.
 Names use gender-correct rarity prefixes: Common bare, Uncommon Reinforced,
 Rare Improved, Epic Masterwork, Legendary Perfected. Rarity text and frames
-retain their color on hover/press. Equip requirements, affix-gating level and the
-future display rating are separate; the proposed display-ilvl formula is inactive.
+retain their color on hover/press. Equip requirements remain separate from the
+active ilvl formula, which now gates newly generated affix ranks.
 
 A playable run grants exactly one selected Common+0 bow, sword or wand with
 zero level/attribute requirements, already equipped. Bow, sword and wand use
@@ -269,13 +274,13 @@ Poison replaces `added-poison`, `dice-poison`, `increased-poison` and
 
 | Tier | Poison chance / dice | Ignite chance / dice | Bleed chance / dice |
 | --- | --- | --- | --- |
-| T1 | 40% / 3d4 | 50% / 3d4 | 40% / 3d4−3 |
-| T2 | 35% / 3d4 | 45% / 3d4 | 35% / 2d4−2 |
-| T3 | 30% / 2d4 | 40% / 2d4 | 30% / 2d4−2 |
-| T4 | 25% / 2d4 | 35% / 2d4 | 25% / 2d4−2 |
-| T5 | 20% / 1d4 | 30% / 1d4 | 20% / 1d4−1 |
-| T6 | 15% / 1d4 | 25% / 1d4 | 15% / 1d4−1 |
-| T7 | 10% / 1d4 | 20% / 1d4 | 10% / 1d4−1 |
+| T1 | 35–40% / 3d4 | 45–50% / 3d4 | 35–40% / 3d4−3 |
+| T2 | 30–35% / 3d4 | 40–45% / 3d4 | 30–35% / 2d4−2 |
+| T3 | 25–30% / 2d4 | 35–40% / 2d4 | 25–30% / 2d4−2 |
+| T4 | 20–25% / 2d4 | 30–35% / 2d4 | 20–25% / 2d4−2 |
+| T5 | 15–20% / 1d4 | 25–30% / 1d4 | 15–20% / 1d4−1 |
+| T6 | 10–15% / 1d4 | 20–25% / 1d4 | 10–15% / 1d4−1 |
+| T7 | 5–10% / 1d4 | 15–20% / 1d4 | 5–10% / 1d4−1 |
 
 These are authored chances at 1 attack/s. Actual chance is base chance ×
 reference attacks/s / accepted actual attacks/s, capped at 100% after
@@ -289,8 +294,10 @@ Affix chance/dice tables live in `Content/Loot/affixes.json`. Status duration,
 tick interval, dice sides, flat damage per die, movement slow, defense category,
 reapplication/source-scaling policy, reference speed and probability precision
 live in `Content/Combat/status-effects.json`. UI descriptions and generated
-loot tables read the same status content. Fixed tier values are not changed by
-quality or Luck; Luck still affects tier eligibility within existing gates.
+loot tables read the same status content. Quality and Luck interpolate chance
+inside these intervals with four decimal places; rank damage dice stay fixed.
+The previous fixed chances are the new upper endpoints. Captured old intervals
+remain captured; newly generated/replaced affixes use the updated ranges.
 
 All three statuses accept dedicated duration, damage, tick-rate and slow source
 coefficients through normal Flat/Increased/More stat modifiers. Chance and dice
@@ -301,8 +308,8 @@ talent system; no talent tree is implemented. See [combat](combat.md#production-
 
 The F3 composer uses the same live base, affix and rarity rules as loot. It
 filters families by enabled state and equipment slot. Status families expose
-all T1–T7 tiers at every administrative ilvl; other families retain their ilvl
-gates. Administrative T0 is available only for poison, ignite and bleed: it uses
+all T1–T7 tiers at every administrative rank-gate override; other families retain their gate
+requirements. Administrative T0 is available only for poison, ignite and bleed: it uses
 T1 dice and guarantees application on each successful hit at any attack speed.
 T0 is composed outside the live loot catalog, so it cannot drop or enter the
 normal reference tier tables. Its guarantee is an equipped stat contribution;
@@ -317,6 +324,60 @@ Unrelated combat updates do not invalidate the draft; another item edit or loss
 of ownership does. This admin path remains free; paid crafting has a separate
 window. Sales are not implemented.
 
+## Weapon roles and integer damage progression
+
+Live bow, sword and wand bases use 4/3/1 attacks per second respectively, before
+character attack-speed bonuses. Bow has the lowest mean base hit, sword is
+intermediate, wand has the highest. Prepared wand primaries still use ×2 skill
+scaling after one attack-speed-scaled second; automatic release adds the fixed
+200 ms grace. Early release remains ×0.5. These are starting role values, not a
+claim of equal DPS or complete weapon balance.
+
+`WeaponProperties.UsesDiceProgression` opts current weapon bases into actual
+integer dice/flat progression. JSON uses `diceProgression: true`. The captured
+seed uses g base dice (bow d6, sword d8, wand d10), +3 flat and generation budget
+coefficient `C = 1.5^(g-1) × ((N+1)/2 + 3) / (g×(N+1)/2 + 3)`.
+Rarity/enhancement still determines the mean budget, but that budget becomes the
+actual rolled formula rather than a fractional multiplier on each roll.
+
+`ItemBaseScaling` rounds the target mean budget to six decimal places, grows the
+dice count once the budget supports another die while keeping the seed flat
+bonus as the preferred floor, then rounds the remaining flat bonus to an integer.
+The seed dice count is the minimum. This makes dice count and mean nondecreasing;
+some adjacent enhancement levels repeat a formula. This implementation chooses
+close existing power over guaranteed damage gain on every single enhancement.
+Rounding changes mean, spread and endpoints relative to the old scaled die.
+
+First-generation Legendary +0 rolls bow 4d6+5, sword 4d8+4 and wand 3d10+8;
+Legendary +10 rolls 7d6+4, 6d8+6 and 6d10+4 respectively. All emitted weapon-base
+components have multiplier 1. These formulas are used by actual attacks, cards,
+upgrade previews and rarity-aware Reference weapon properties. Skill coefficients
+and source-added affix damage/dice remain separate.
+
+Legendary generation g and Epic generation g+1 at matched enhancement without
+affixes project to the same integer dice/flat formula. This rule does not imply
+equality for every same-ilvl rarity pair. Generations 2–5 remain unreleased and
+disabled for live drops/paid crafting; their other base stats and encounters
+remain unapproved. Legacy/authored bases omit the opt-in and retain captured
+multiplication semantics. Existing starter fixture JSON is preserved.
+
+## Current item level
+
+`ItemDefinition.Generation` is the base generation (1–5). `ItemInstance.ItemLevel`
+is `10 × generation + 10 × rarityIndex + enhancement`, with rarity indices 0–4.
+First-generation Common +0 has ilvl 10, Uncommon +0 has 20, Legendary +10 has
+60; fifth-generation Legendary +10 has 100. This is separate from character/equip
+requirements. Live drops, paid affix additions and full rerolls use this ilvl to
+admit ranks at existing 1/5/10/20/35/50/70 thresholds. Evolution and enhancement
+increase the available gate without rerolling captured affixes. Value-only rerolls
+preserve their existing ranks and captured ranges. `GenerationLevel` retains
+legacy source provenance and administrative fixture overrides; it is not the
+ordinary crafting gate. The generic explicit-request generator still accepts an
+externally supplied gate for fixtures; runtime callers supply current ilvl.
+
+Cards show “Item level (ilvl)” and upgrades show its current/next value. The
+admin editor's independent rank gate is an explicit sandbox override.
+
 ## Paid item upgrades
 
 Open **Upgrade items** from the arena HUD. The inventory remains available beside
@@ -329,7 +390,10 @@ Operations are embedded in the item's properties rather than separate tabs.
 Current base values show the next result in green; the Enhance button is below
 them. At the current rarity's cap it becomes disabled and Evolve appears in
 the same block. Occupied affix rows include lock icons; click any empty row to
-pay for one random addition. The full unlocked reroll is below all affixes.
+pay for one random addition. The reroll action is below all affixes. Its value-only
+toggle preserves every affix family and tier, clears current locks and disables
+locking until the mode is turned off. Hold Alt to reveal each affix's captured
+range, effective quality percentage and tier.
 
 `Content/Items/upgrade-rules.json` configures the initial gold resource, ten
 step prices, four evolution gates/fees, enhancement coefficient and affix prices.
@@ -341,6 +405,7 @@ Unreleased later generations cannot use these prices.
 | Enhance | Raises enhancement by one, stopping at Common +3, Uncommon +5, Rare +7, Epic +10 or Legendary +10. Step prices: 14/20/27/39/54/77/108/153/216/305. |
 | Evolve | Common +3 → Uncommon, Uncommon +5 → Rare, Rare +7 → Epic, Epic +10 → Legendary. Fees: 35/70/140/280. |
 | Reroll | Regenerates family, tier and quality/values for every unlocked affix, retaining occupied count. Base fee `48 + 12 × max(0, count - 1)`; each lock multiplies it by 1.5, rounded upward once at the end. |
+| Reroll values | Rerolls a new quality d100 for every existing affix inside its captured tier intervals, retaining identity, family, tier, count and progression. Uses the full-reroll base fee without locks; locks are rejected. Current Luck affects quality only. |
 | Add affix | Adds one random eligible affix below current capacity. Costs eight times the base full-reroll fee before addition, independently of locks. |
 
 Enhancement/evolution always succeed for a valid paid request. Evolution keeps
@@ -352,32 +417,37 @@ enhancement cannot exceed that rarity's gate. The first +0 → +3 → Uncommon +
 not a guarantee of enough gold on the tenth kill.
 
 `ItemProgression` captures enhancement, rarity-base multiplier and linear step.
-Enhancement adds 5% of that rarity's +0 base per step. Each evolution's base
-multiplier incorporates the old rarity's required enhancement, preserving its
+Enhancement adds 5% of that rarity's +0 budget per step; integer weapon formulas may repeat on adjacent steps. Equipped world weapons
+share the inventory glow thresholds: green +3, blue +5, violet +7 and gold +10.
+The live mesh tint, depth-tested soft halo and local light update on enhancement,
+evolution and equipment changes, including Compatibility rendering.
+Each evolution's base multiplier incorporates the old rarity's required enhancement, preserving its
 strength at the gate. Newly generated live rarity items use the same cumulative
 base curve. Existing captured/legacy unscaled snapshots are preserved.
 
 `ItemBaseScaling` scales flat base HP, mana, armor, evasion, accuracy, recovery
 and added damage, retaining fractional stat values for existing projection.
 It does not scale attributes, requirements, cadence, mana cost or affix rolls.
-Weapon dice remain unchanged: `(base roll + flat base) × captured multiplier`
-is clamped at zero and rounded upward to integer damage before separate source
-affix damage/dice, quality, criticals and defenses. Actual dice and multiplier
-remain in the component trace. Item cards, inspection and upgrade properties
-show readable integer damage intervals, with green next-result endpoints in
-the upgrade preview. Endpoints include captured base scaling and actual upward
-rounding; flat item damage is added after that scaling in item cards.
+Opted-in live weapons convert the budget to actual integer dice and a flat
+bonus before admission; no fractional base multiplier remains in that payload.
+Legacy bases keep `(base roll + flat base) × captured multiplier`, clamped and
+rounded upward. Separate source affix damage/dice, skill scaling, quality,
+criticals and defenses retain their own stages. Cards, inspection and upgrade
+properties show intervals derived from the actual emitted components, with green
+next-result endpoints; flat affix damage is added separately in item cards.
 Hold Alt to reveal the retained dice-plus-flat formula; opening the property's
 detailed explanation also shows it alongside the range. The upgrade preview
 switches between ranges and formulas while Alt is held. Dice are still rolled
 in combat; the interval is a presentation of the possible integer endpoints.
 
-Random crafting uses the enabled, slot-compatible live pool, the item's immutable
-generation-level gates and current resolved Luck. Tier thresholds match the live
+Family rerolls and affix additions use the enabled, slot-compatible live pool, the item's
+current item-level gates and resolved Luck. Tier thresholds match the live
 loot rank selection; administrative T0 cannot be crafted. Locked affixes retain
 identity, family, tier, quality and values; their families are excluded from the
 remaining pool. No compatible pool, no unlocked affixes and full capacity reject
-before payment. Locks are free selection controls; they affect only reroll cost.
+before payment. Locks are free selection controls for family reroll only. Value-only
+rerolls use captured ranges without consulting the live pool or selecting tiers;
+all existing affixes are rerolled together, including administrative tiers.
 
 Application `ItemUpgradeService` quotes without rolling/spending and captures
 one random result per executed quote. `IItemUpgradeStateAdapter` reads coherent

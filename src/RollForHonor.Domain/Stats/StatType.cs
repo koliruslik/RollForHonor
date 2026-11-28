@@ -142,5 +142,11 @@ public enum StatType
     IgniteGuaranteed,
 
     /// <summary>Positive values guarantee bleed on successful hits independently of attack cadence.</summary>
-    BleedGuaranteed
+    BleedGuaranteed,
+
+    /// <summary>Multiplicative projectile travel-speed coefficient; neutral one, independent of attack cadence.</summary>
+    ProjectileSpeed,
+
+    /// <summary>Multiplicative experience-reward coefficient; neutral one, captured when a defeat is rewarded.</summary>
+    ExperienceGain
 }

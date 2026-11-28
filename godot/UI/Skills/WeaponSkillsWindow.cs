@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Godot;
 using RollForHonor.Application.Combat.Models;
+using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Content.Combat;
 using RollForHonor.Godot.Gameplay.Input;
 using RollForHonor.Godot.UI.Common;
@@ -10,7 +11,7 @@ using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.UI.Skills;
 
-/// <summary>Browses shared weapon skills, their actual parameters and future upgrade directions without spending progression resources.</summary>
+/// <summary>Browses weapon skills and spends versioned character-owned skill points on secondary upgrades.</summary>
 public partial class WeaponSkillsWindow : Panel
 {
     /// <summary>Raised when the user closes the skill browser.</summary>
@@ -21,6 +22,15 @@ public partial class WeaponSkillsWindow : Panel
 
     private HBoxContainer _cards;
     private Label _equipped;
+    private Label _skillPoints;
+    private Label _note;
+    private Func<(long Version, SkillAdvancement Budget)> _advancement;
+    private Func<long, string, bool> _upgrade;
+    private Func<long, string, bool> _refund;
+    private static readonly Color UpgradeColor = new("91cba5");
+    private (long Version, SkillAdvancement Budget) _read;
+    private Func<decimal> _attackSpeed = () => 1;
+    private Func<decimal> _projectileSpeed = () => 1;
     private Func<WeaponSkillTemplate> _current;
     private Func<AttackDefinition> _primary;
 
@@ -29,7 +39,10 @@ public partial class WeaponSkillsWindow : Panel
     {
         Size = new(1100, 860);
         AddThemeStyleboxOverride("panel", HonorTheme.Panel(HonorTheme.Ink, HonorTheme.Brass));
-        UiLayout.Place(this, UiLayout.Text(L.Text("SKILLS"), 28, HonorTheme.Brass, true), new Rect2(24, 18, 880, 44));
+        UiLayout.Place(this, UiLayout.Text(L.Text("SKILLS"), 28, HonorTheme.Brass, true), new Rect2(24, 18, 460, 44));
+        _skillPoints = UiLayout.Place(this, UiLayout.Text("", 20, HonorTheme.Brass), new Rect2(590, 24, 420, 32));
+        _skillPoints.Name = "SkillPoints";
+        _skillPoints.HorizontalAlignment = HorizontalAlignment.Right;
         UiLayout.Place(this, UiLayout.CloseButton(Close), new Rect2(1036, 14, 40, 40));
         _equipped = UiLayout.Place(this, UiLayout.Text("", 17, HonorTheme.Muted), new Rect2(24, 66, 1052, 28));
         for (var index = 0; index < WeaponSkillCatalog.All.Count; index++)
@@ -48,8 +61,8 @@ public partial class WeaponSkillsWindow : Panel
         _cards = new HBoxContainer { Name = "Cards", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _cards.AddThemeConstantOverride("separation", 20);
         scroll.AddChild(_cards);
-        var note = UiLayout.Place(this, UiLayout.Text(L.Text("Skill upgrades are not available yet."), 17, HonorTheme.Muted), new Rect2(24, 800, 1052, 36));
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _note = UiLayout.Place(this, UiLayout.Text(L.Text("Green parameters improve with rank. Return one rank to recover one skill point."), 17, HonorTheme.Muted), new Rect2(24, 800, 1052, 36));
+        _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         L.OnChanged(this, Refresh);
         Hide();
     }
@@ -57,10 +70,22 @@ public partial class WeaponSkillsWindow : Panel
     /// <summary>Connects actual equipped template and primary values without owning gameplay or progression state.</summary>
     /// <param name="current">Reads the actor's currently equipped template.</param>
     /// <param name="primary">Captures the actor's actual primary attack content.</param>
-    public void Configure(Func<WeaponSkillTemplate> current, Func<AttackDefinition> primary)
+    /// <param name="advancement">Reads the actor's versioned unspent points and learned secondary ranks.</param>
+    /// <param name="attackSpeed">Reads the current attack-speed coefficient for charge presentation.</param>
+    /// <param name="projectileSpeed">Reads the current projectile-speed coefficient.</param>
+    /// <param name="upgrade">Attempts one atomic point/rank change against the displayed version.</param>
+    /// <param name="refund">Returns one paid rank and its point against the displayed version.</param>
+    public void Configure(Func<WeaponSkillTemplate> current, Func<AttackDefinition> primary,
+        Func<(long Version, SkillAdvancement Budget)> advancement,
+        Func<decimal> attackSpeed, Func<decimal> projectileSpeed, Func<long, string, bool> upgrade, Func<long, string, bool> refund)
     {
         _current = current;
         _primary = primary;
+        _advancement = advancement;
+        _upgrade = upgrade;
+        _refund = refund;
+        _attackSpeed = attackSpeed;
+        _projectileSpeed = projectileSpeed;
     }
 
     /// <summary>Opens on the equipped weapon; all registered weapon templates remain inspectable.</summary>
@@ -99,10 +124,14 @@ public partial class WeaponSkillsWindow : Panel
 
         foreach (var child in _cards.GetChildren())
         {
-            child.Free();
+            _cards.RemoveChild(child);
+            child.QueueFree();
         }
 
-        var template = WeaponSkillCatalog.Get(SelectedBranch);
+        _read = _advancement();
+        var template = WeaponSkillCatalog.Get(SelectedBranch, _read.Budget.GetRank(SelectedBranch));
+        L.SetText(_skillPoints, L.Format($"Skill points: {_read.Budget.AvailablePoints}"));
+        L.SetText(_note, L.Text("Green parameters improve with rank. Return one rank to recover one skill point."));
         _equipped.Text = L.Format($"Equipped weapon: {L.Text(BranchName(_current().Branch))}");
         BuildCard(template, false);
         BuildCard(template, true);
@@ -143,6 +172,19 @@ public partial class WeaponSkillsWindow : Panel
         var primary = template.Branch == _current().Branch ? _primary() : template.CreateAttack(null, 1, false);
         Text(rows, L.Format($"Mana cost: {(secondary ? template.Mana : 0):0.##}"), 18);
         Text(rows, L.Format($"Cooldown: {(secondary ? template.Cooldown : primary.Cooldown.TotalSeconds):0.##} s"), 18);
+        if (!secondary && template.Branch == "wand")
+        {
+            var charge = template.PrimaryReadyDuration(template.Branch == _current().Branch ? _attackSpeed() : 1);
+            Text(rows, L.Format($"Charge time: {charge:0.##} s"), 18);
+            Text(rows, L.Format($"Weapon base multiplier: ×{template.Parameters.GetProperty("primaryDamage").GetDecimal():0.##}"), 18);
+        }
+
+        if (template.Branch == "bow" || template.Branch == "wand" && !secondary)
+        {
+            var speed = template.Parameters.GetProperty("projectileSpeed").GetDecimal()
+                * (template.Branch == _current().Branch ? Math.Max(0.01m, _projectileSpeed()) : 1);
+            Text(rows, L.Format($"Projectile speed: {speed:0.##} m/s"), 18);
+        }
         if (!secondary)
         {
             Text(rows, L.Format($"Maximum range: {data.GetProperty("primaryRange").GetSingle():0.##} m"), 18);
@@ -153,28 +195,83 @@ public partial class WeaponSkillsWindow : Panel
             Text(rows, L.Format($"Weapon base multiplier: ×{data.GetProperty("damage").GetDecimal():0.##}"), 18);
             if (template.Branch == "wand")
             {
-                Text(rows, L.Format($"Initial range: {data.GetProperty("range").GetSingle():0.##} m"), 18);
-                Text(rows, L.Format($"Jump range: {data.GetProperty("jumpRange").GetSingle():0.##} m"), 18);
-                Text(rows, L.Format($"Jumps: {data.GetProperty("targets").GetInt32() - 1} · Targets: {data.GetProperty("targets").GetInt32()}"), 18);
+                Text(rows, L.Format($"Initial range: {data.GetProperty("range").GetSingle():0.##} m"), 18, UpgradeColor).Name = "InitialRange";
+                Text(rows, L.Format($"Jump range: {data.GetProperty("jumpRange").GetSingle():0.##} m"), 18, UpgradeColor).Name = "JumpRange";
+                Text(rows, L.Format($"Jumps: {data.GetProperty("targets").GetInt32() - 1} · Targets: {data.GetProperty("targets").GetInt32()}"), 18, UpgradeColor).Name = "Jumps";
             }
             else
             {
-                Text(rows, L.Format($"Travel distance: {data.GetProperty("distance").GetSingle():0.##} m"), 18);
+                Text(rows, L.Format($"Travel distance: {data.GetProperty("distance").GetSingle():0.##} m"), 18, UpgradeColor);
                 if (template.Branch == "bow")
                 {
-                    Text(rows, L.Format($"Exposed: +{data.GetProperty("damageTakenIncrease").GetDecimal() * 100:0.##}% damage taken for {data.GetProperty("debuffDuration").GetDouble():0.##} s"), 18, HonorTheme.Brass);
+                    Text(rows, L.Format($"Exposed: +{data.GetProperty("damageTakenIncrease").GetDecimal() * 100:0.##}% damage taken for {data.GetProperty("debuffDuration").GetDouble():0.##} s"), 18, UpgradeColor);
                 }
             }
         }
 
-        Text(rows, L.Text("FUTURE UPGRADES"), 14, HonorTheme.Muted);
+        Text(rows, L.Text(secondary ? "UPGRADES" : "FUTURE UPGRADES"), 14, HonorTheme.Muted);
         Text(rows, secondary ? L.Text(data.GetProperty("upgrade").GetString()) : L.Text("Primary attack upgrades will be defined later."), 17);
+        if (secondary)
+        {
+            var rank = Text(rows, L.Format($"Rank {template.Rank} / {SkillAdvancement.MaximumRank}"), 18, HonorTheme.Brass);
+            rows.MoveChild(rank, 3);
+            if (template.Rank < SkillAdvancement.MaximumRank)
+            {
+                Text(rows, L.Format($"Next rank: {RankEffect(WeaponSkillCatalog.Get(template.Branch, template.Rank + 1))}"), 16, UpgradeColor);
+            }
+        }
+
         rows.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
-        var upgrade = UiLayout.Button(L.Text("Upgrade — coming later"), () => { });
+        var maximum = template.Rank >= SkillAdvancement.MaximumRank;
+        var upgrade = UiLayout.Button(L.Text(!secondary ? "Upgrade — coming later" : maximum ? "Maximum rank" : "Upgrade · 1 skill point"), () =>
+        {
+            if (!secondary || maximum || _read.Budget.AvailablePoints == 0)
+            {
+                return;
+            }
+
+            var applied = _upgrade(_read.Version, template.Branch);
+            Refresh();
+            if (!applied)
+            {
+                L.SetText(_note, L.Text("Character state changed. Try the upgrade again."));
+            }
+        });
         upgrade.Name = "Upgrade";
-        upgrade.Disabled = true;
+        upgrade.Disabled = !secondary || maximum || _read.Budget.AvailablePoints == 0;
+        upgrade.TooltipText = !secondary ? L.Text("Primary attack upgrades will be defined later.")
+            : maximum ? L.Text("Maximum rank") : _read.Budget.AvailablePoints == 0 ? L.Text("Not enough skill points.") : L.Text("Upgrade · 1 skill point");
         rows.AddChild(upgrade);
+        if (secondary)
+        {
+            rows.MoveChild(upgrade, 4);
+            var refund = UiLayout.Button(L.Text("Return 1 rank · +1 skill point"), () =>
+            {
+                if (template.Rank <= 1)
+                {
+                    return;
+                }
+
+                var applied = _refund(_read.Version, template.Branch);
+                Refresh();
+                if (!applied)
+                {
+                    L.SetText(_note, L.Text("Character state changed. Try the upgrade again."));
+                }
+            });
+            refund.Name = "Refund";
+            refund.Disabled = template.Rank <= 1;
+            rows.AddChild(refund);
+            rows.MoveChild(refund, 5);
+        }
     }
+
+    private static string RankEffect(WeaponSkillTemplate template) => template.Branch switch
+    {
+        "bow" => L.Format($"Exposed: +{template.Parameters.GetProperty("damageTakenIncrease").GetDecimal() * 100:0.##}% damage taken · Retreat distance: {template.Parameters.GetProperty("distance").GetDouble():0.##} m"),
+        "sword" => L.Format($"Lunge distance: {template.Parameters.GetProperty("distance").GetDouble():0.##} m"),
+        _ => L.Format($"Lightning jumps: {template.Parameters.GetProperty("targets").GetInt32() - 1} · Initial range: {template.Parameters.GetProperty("range").GetDouble():0.##} m · Jump range: {template.Parameters.GetProperty("jumpRange").GetDouble():0.##} m")
+    };
 
     private static Label Text(VBoxContainer rows, string text, int size, Color? color = null)
     {

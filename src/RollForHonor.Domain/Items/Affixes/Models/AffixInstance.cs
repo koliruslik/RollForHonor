@@ -38,6 +38,20 @@ public sealed class AffixInstance
     /// <summary>Gets the captured tier identifiers defined for this affix, independently of the selected roll.</summary>
     public IReadOnlyList<string> AvailableTierIds { get; }
 
+    internal AffixInstance(AffixInstance basis, IEnumerable<ItemModifier> modifiers, AffixRollContext context)
+    {
+        Id = basis.Id;
+        DefinitionId = basis.DefinitionId;
+        FamilyId = basis.FamilyId;
+        RequiredItemTags = basis.RequiredItemTags;
+        TierId = basis.TierId;
+        QualityRoll = context.QualityRoll.Total;
+        RollContext = context;
+        Modifiers = Array.AsReadOnly(modifiers.ToArray());
+        Ranges = basis.Ranges;
+        AvailableTierIds = basis.AvailableTierIds;
+    }
+
     internal AffixInstance(string id, AffixDefinition definition, string tierId, int qualityRoll,
         IEnumerable<ItemModifier> modifiers, AffixRollContext rollContext)
     {

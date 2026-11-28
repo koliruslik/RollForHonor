@@ -4,6 +4,7 @@
 	"name_en": "Sentinel",
 	"name_uk": "Вартовий",
 	"item_level": 1,
+	"experience": 10,
 	"gold": {
 	  "minimum": 6,
 	  "maximum": 14

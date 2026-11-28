@@ -72,6 +72,16 @@ and resources are not saved. Settings persistence is separate from game saving.
 
 ## HUD and character information
 
+A level increase displays a localized four-game-second banner with the reached
+level and actual available attribute/skill points. Paused overlays temporarily
+hide it and preserve its remaining lifetime.
+
+The combat HUD includes a thin experience track below the action block and
+resource orbs. Confirmed monster defeats credit experience immediately; the
+localized tooltip shows current and required XP, and the level cap reads MAX.
+Skill cooldowns use a translucent black square mask that clears clockwise from
+twelve o'clock as cooldown expires. Remaining seconds appear beneath each skill.
+
 The HUD displays current health/mana reservoirs, the last committed combat d20,
 the selected target's actual HP/state, the current objective and the attack cooldown
 state. The minimap draws current map footprints and real player/opponent
@@ -134,6 +144,12 @@ cells. Its amount is retained across rejected pickups. Sentinel guarantees 6–1
 gold on the ground and optional equipment; see [rewards](rewards.md).
 
 ## Action journal and admin tools
+
+F3 → Progression provides separate gold and exact-XP additions, an infinite-gold
+toggle and a +1-level button (disabled at level ten). Infinite gold preserves the
+real wallet and bypasses upgrade payments; turning it off restores normal costs.
+The level button advances exactly one level and synchronizes its XP floor and
+ordinary point awards without healing. Administrative actions enter the journal.
 
 The bounded action journal uses consecutive rows without blank separators and retains combat calculations and dice links alongside
 defeats, pickups, dropped items, equipment changes and admin mutations. Noncombat
@@ -381,10 +397,12 @@ The separate Skills icon in the utility row, or K,
 opens the Skills window, pausing the world and
 restoring its previous pause state on close. Bow, Sword and Wand tabs each show
 two cards with descriptions, bindings, mana/cooldown, range and skill-specific
-parameters from the shared runtime templates. Future upgrade directions are
-visible: bow received-damage penalty, sword lunge distance and lightning jump
-count. Upgrade buttons remain disabled; learned ranks and a point budget are
-future work. EN/UK text refreshes live. Custom inventory/character bindings take
+parameters from the shared runtime templates. Secondary cards show the learned
+rank, a one-point upgrade button and the next effect. Ranks start at one and cap
+at five: bow +5 percentage points of Exposed and +0.25 m retreat, sword +0.5 m
+lunge, wand +1 lightning jump, +0.5 m initial range and +0.25 m jump range per rank.
+Green parameters identify the values changed by ranks. A separate button returns
+one paid rank and its point, down to the free first rank. Primary upgrades remain disabled. EN/UK text refreshes live. Custom inventory/character bindings take
 priority if they share the default skill-window key.
 
 Inventory, Character, Skills, Item upgrades and Reference form one row of equal
@@ -464,7 +482,7 @@ this list; generation probabilities remain unchanged.
 
 Items are ordered by generation, then rarity, then branch. The table shows only
 item name, ilvl, requirements and properties. Rarity is encoded by the name/frame
-color, with a rarity filter available. ilvl displays the actual affix gate, separate
+color, with a rarity filter available. ilvl displays 10 × base generation + 10 × rarity index at +0, separate
 from the character's required equipment level; unreleased values show a dash.
 Repeated page titles and introductory paragraphs are omitted. Column headings
 and cells open captured inspection cards with nested links to damage, defenses,
@@ -476,9 +494,9 @@ plus slot/search filters. Switching tiers preserves search/filter state. All
 families have the same presentation; no status column or drop-status paragraph
 is shown. This UI choice does not enable additional families in generation.
 F3 lists the 21 released generation-1 bases. Items selects a base, rarity and
-item level, then up to the rarity's configured affix capacity. Each row selects
+administrative rank-gate override, then up to the rarity's configured affix capacity. Each row selects
 an enabled, slot-compatible family, a tier and explicit quality. Poison, ignite
-and bleed expose all T1–T7 tiers at any administrative item level, plus an
+and bleed expose all T1–T7 tiers at any administrative rank-gate override, plus an
 admin-only T0 with T1 damage and guaranteed application on every successful hit
 regardless of attack speed. Other families retain their ilvl tier gates.
 Duplicate families, unavailable tiers and overflow beyond rarity capacity are

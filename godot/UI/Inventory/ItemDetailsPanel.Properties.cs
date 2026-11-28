@@ -17,6 +17,9 @@ public partial class ItemDetailsPanel
         _properties.Clear();
         _sources.Clear();
         _inspections.Clear();
+        _properties.AddText(L.Format($"Item level (ilvl): {_item.ItemLevel}") + "\n\n");
+        Heading(L.Text("Requirements"));
+        _properties.AddText(ItemPresentation.Requirements(_item.Base.Requirements) + "\n\n");
         Heading(L.Text("BASE PROPERTIES"));
         WriteWeapon();
         WriteModifiers();
@@ -48,8 +51,6 @@ public partial class ItemDetailsPanel
         }
 
         _properties.AddText(L.Format($"Attack speed  {weapon.AttacksPerSecond:0.##}/s\n"));
-
-        _properties.AddText(L.Text("Basic attack — no mana cost") + "\n");
 
         foreach (var damage in RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(_item))
         {

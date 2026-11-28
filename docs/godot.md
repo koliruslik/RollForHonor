@@ -140,8 +140,10 @@ Movement uses native character collision against terrain, walls and targets.
 There is no automatic obstacle routing.
 
 Primary attacks cost no mana, including when current mana is zero. Their cooldown
-comes from the equipped weapon cadence and resolved attack speed. Bow arrows and
-wand bolts travel at 16 units/second and live for at most 4 game seconds.
+comes from equipped weapon cadence and attack speed; the wand interval is at
+least its scaled full-power time. Bow arrows travel at 32 units/second and wand
+bolts at 16; both retain 4 game
+seconds of flight. Resolved projectile speed multiplies these values.
 It uses the current source/target state at contact and the same Application
 commit and result-based journal path as the workbench. The separate d20 repeats
 the natural roll of the latest newly committed impact.
@@ -158,11 +160,37 @@ The primary cooldown key is `arena-shot`; all secondary skills share
 | --- | --- | --- |
 | Bow | Piercing arrow; no mana | Retreating shot: 40 mana, 4 s cooldown, 3.2-unit retreat over 0.28 s, base damage ×1.75; on hit, Exposed (+20% damage taken for 5 s) |
 | Sword | Slashing melee swing; no mana | Lunging strike: 60 mana, 4 s cooldown, up to 4 units over 0.24 s, 2.8-unit front contact range, base damage ×2.5 |
-| Wand | Lightning bolt; no mana | Chain lightning: 100 mana, 5 s cooldown, base damage ×3.5 per recipient, initial range 14, jump range 5, up to 4 distinct recipients, 0.12 s between jumps |
+| Wand | Charged lightning bolt; early ×0.5 or prepared ×2 weapon-base damage, no mana | Chain lightning: 100 mana, 5 s cooldown, base damage ×3.5 per recipient, initial range 14, jump range 5, up to 4 distinct recipients, 0.12 s between jumps |
+
+Weapon timing and skill scaling come from `Content/Combat/weapon-skills.json`.
+First-generation equipped base dice come from the item: bow 1d6 + 3, sword 1d8 + 3, wand
+1d10 + 3 at Common +0. Rarity/enhancement grows actual integer dice and flat
+bonuses. Primaries and secondaries share those equipped weapon components.
+Base primary rates are bow 4/s, sword 3/s and wand 1/s (with its charge/grace).
+Wand full power begins at `primaryCharge / attackSpeed` (base one second).
+The visual gauge ends and automatically fires after that time plus `chargeGrace`
+(base 0.2 seconds), without a readiness indicator. Button release before full
+power selects the captured ×0.5 payload; later release selects ×2. The gauge
+and growing arcane charge visual use paused physics time.
+
+`ChargedWeaponDelivery` is host-owned preparation, not an admitted attack.
+`AttackStartStatus.Charging` carries no instance, costs or committed cooldown.
+Actual admission occurs once at release, with the selected immutable payload;
+only then does its four-second flight lifetime begin. Primary cooldown is at
+least the scaled full-power time, preventing rapid weak-shot spam. Weapon,
+attack-speed timing and projectile speed are captured at charge start. The
+player refreshes pending world-space aim from the current cursor after movement
+each physics frame. Early and automatic release use the latest valid aim; the
+projectile captures its fixed flight direction only when spawned. Repeated
+controller requests also refresh pending aim. Defeat or round cleanup cancels
+preparation without launching.
 
 These secondary values are playtest tuning in `Content/Combat/weapon-skills.json`.
-Exposed increases damage taken by 20% for five seconds. Future bow upgrades
-increase this penalty; learned ranks and point spending remain separate work.
+Exposed increases damage taken by 20% for five seconds at rank one, rising
+by five percentage points per paid rank to 40% at rank five. Secondary upgrades
+cost one skill point; bow also gains 0.25 m retreat, sword gains 0.5 m lunge and
+wand gains one jump, 0.5 m initial range and 0.25 m jump range per rank. The
+skill browser highlights these parameters and can return one paid rank at a time.
 Melee and lightning reuse one accepted attack with once-per-target admission;
 each target still gets an independent ordinary combat resolution, including a
 possible natural-one miss. The chain starts near the captured aim point, then
@@ -186,7 +214,7 @@ Sword arcs lie in the horizontal hit plane and use the same configured radius
 and angle as contact selection, so mirrored attacks have matching projected size.
 
 `WeaponSkillCatalog` loads immutable `WeaponSkillTemplate` objects from that JSON.
-Descriptions, future upgrade directions, execution and delivery share these objects.
+Descriptions, rank previews, execution and delivery share these objects.
 `WeaponSkills` is also present on `Arena/Enemy.tscn` and has no player-input dependency.
 Enemy composition selects `EnemyController.WeaponBranch` (bow/sword/wand), optional
 authored primary content, and a target-eligibility predicate shared by projectiles,

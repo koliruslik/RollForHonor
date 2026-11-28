@@ -158,6 +158,8 @@ public sealed partial class InMemoryCombatState
             Resources = data.Resources.SetItem(ownerId, resources),
             Profiles = data.Profiles.SetItem(ownerId, profile),
             Stats = data.Stats.SetItem(ownerId, stats),
+            AttributeAdvancement = data.AttributeAdvancement.SetItem(ownerId, data.AttributeAdvancement[ownerId].ReachLevel((int)allocated.Get(new(StatType.CharacterLevel)))),
+            SkillAdvancement = data.SkillAdvancement.SetItem(ownerId, data.SkillAdvancement[ownerId].ReachLevel((int)allocated.Get(new(StatType.CharacterLevel)))),
             Equipment = data.Equipment.SetItem(ownerId, equipment)
         };
     }

@@ -39,7 +39,8 @@ public static class LootReference
     {
         using var definition = ResourceLoader.Load<ActorStatDefinition>(monster.GetProperty("stats_resource").GetString(), cacheMode: ResourceLoader.CacheMode.Ignore);
         var stats = new StatCalculator().Calculate(definition.CreateProfile());
-        var description = L.Format($"Health {stats.Get(new(StatType.MaxHealth)):0} · Armor {stats.Get(new(StatType.Armor)):0} · Evasion {stats.Get(new(StatType.Evasion)):0} · Speed {stats.Get(new(StatType.MovementSpeed)):0.##}\nItem level {monster.GetProperty("item_level").GetInt32()}");
+        var description = L.Format($"Health {stats.Get(new(StatType.MaxHealth)):0} · Armor {stats.Get(new(StatType.Armor)):0} · Evasion {stats.Get(new(StatType.Evasion)):0} · Speed {stats.Get(new(StatType.MovementSpeed)):0.##}\nMonster level {monster.GetProperty("item_level").GetInt32()}");
+        description += "\n" + L.Format($"Experience reward: {monster.GetProperty("experience").GetInt64()}");
         var attack = SentinelAttackContent.Create();
         var attackText = L.Format($"Arrow: {L.Damage(attack.Attack.Damage[0])} · Attack roll +{attack.Attack.AttackModifier} · Every {attack.Cooldown.TotalSeconds:0.##} s");
         var chances = EquipmentChances(monster, luck);
@@ -106,7 +107,7 @@ public static class LootReference
                     var itemChance = chance * slotChance * entry.GetProperty("weight").GetInt32() / baseWeight;
                     var id = entry.GetProperty("id").GetString();
                     rows.Add(new($"{name}.{id}", [ItemPresentation.Name(entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString(), rarity), L.Text(name), Percent(itemChance), "1", affixCount],
-                        ItemPresentation.RarityColor(rarity), name + "|" + slotId, entry.GetProperty("name").GetString() + " " + entry.GetProperty("name_uk").GetString(), BaseTopic(entry)));
+                        ItemPresentation.RarityColor(rarity), name + "|" + slotId, entry.GetProperty("name").GetString() + " " + entry.GetProperty("name_uk").GetString(), BaseTopic(entry, rarity)));
                 }
             }
         }
@@ -129,15 +130,15 @@ public static class LootReference
                 var rarity = value.Rarity;
                 var released = entry.GetProperty("released").GetBoolean();
                 var requirements = RequirementsTopic(entry);
-                var properties = PropertiesTopic(entry);
+                var properties = PropertiesTopic(entry, rarity);
                 return new ReferenceTableRow($"{entry.GetProperty("id").GetString()}.{rarity}",
                     [ItemPresentation.Name(entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString(), rarity),
-                     released ? entry.GetProperty("item_level").GetInt32().ToString(CultureInfo.InvariantCulture) : "—",
-                     released ? Requirements(entry) : "—",
-                     released ? BaseProperties(entry) : "—"],
+                     BaseItemLevel(entry, rarity).ToString(CultureInfo.InvariantCulture),
+                     Requirements(entry),
+                     released ? BaseProperties(entry, rarity) : "—"],
                     ItemPresentation.RarityColor(rarity), entry.GetProperty("slot").GetString() + "|" + rarity + "|" + entry.GetProperty("branch").GetString(),
-                    entry.GetProperty("name").GetString() + " " + entry.GetProperty("name_uk").GetString(), BaseTopic(entry),
-                    [BaseTopic(entry), ItemLevelTopic(), requirements, properties]);
+                    entry.GetProperty("name").GetString() + " " + entry.GetProperty("name_uk").GetString(), BaseTopic(entry, rarity),
+                    [BaseTopic(entry, rarity), ItemLevelTopic(), requirements, properties]);
             });
 
         return new([new("Item", 300), new("ilvl", 100, ItemLevelTopic()),
@@ -190,10 +191,10 @@ public static class LootReference
     private static string Requirements(JsonElement entry) => L.Format($"Lv {entry.GetProperty("required_level").GetInt32()} · {L.Text(entry.GetProperty("branch").GetString())} {entry.GetProperty("required_attribute_value").GetInt32()}");
 
     private static InspectionTopic RequirementsTopic(JsonElement entry) => new(L.Text("Requirements"),
-        entry.GetProperty("released").GetBoolean() ? Requirements(entry) : L.Text("Requirements have not been approved yet."), HonorTheme.Brass,
+        Requirements(entry) + (entry.GetProperty("released").GetBoolean() ? "" : "\n" + L.Text("This item is not available yet.")), HonorTheme.Brass,
         [CombatGlossary.Link(new(StatType.CharacterLevel)), CombatGlossary.Link(new(Enum.Parse<StatType>(entry.GetProperty("branch").GetString())))]);
 
-    private static InspectionTopic PropertiesTopic(JsonElement entry)
+    private static InspectionTopic PropertiesTopic(JsonElement entry, ItemRarity rarity = ItemRarity.Common)
     {
         var links = new List<InspectionLink>();
         var facts = new List<InspectionFact>();
@@ -218,11 +219,9 @@ public static class LootReference
 
         if (entry.TryGetProperty("weapon", out var weapon))
         {
-            foreach (var part in weapon.GetProperty("damage").EnumerateArray())
+            foreach (var part in ProjectedWeaponDamage(entry, rarity))
             {
-                var type = Enum.Parse<DamageType>(part.GetProperty("type").GetString());
-                Add(L.Damage(new(new(part.GetProperty("count").GetInt32(), part.GetProperty("sides").GetInt32()),
-                    part.GetProperty("flat").GetInt32(), type)), CombatGlossary.Damage(type));
+                Add(L.Damage(part), CombatGlossary.Damage(part.Type));
             }
 
             Add(L.Format($"{weapon.GetProperty("attacksPerSecond").GetDecimal():0.##} atk/s · {weapon.GetProperty("manaCost").GetDecimal() * weapon.GetProperty("attacksPerSecond").GetDecimal():0.##} mana/s"),
@@ -235,10 +234,21 @@ public static class LootReference
         return new(L.Text("Properties"), facts.Count == 0 ? "—" : "", HonorTheme.Secondary, links, facts);
     }
 
-    private static InspectionTopic BaseTopic(JsonElement entry)
+    private static System.Collections.Generic.IReadOnlyList<DamageComponent> ProjectedWeaponDamage(JsonElement entry, ItemRarity rarity)
     {
-        var properties = PropertiesTopic(entry);
-        var level = entry.GetProperty("released").GetBoolean() ? entry.GetProperty("item_level").GetInt32().ToString(CultureInfo.InvariantCulture) : "—";
+        var item = new RollForHonor.Domain.Items.Services.ItemFactory(ItemRuleContent.LoadRarityRules(), RollForHonor.Domain.Items.Configuration.ItemStatRules.Default)
+            .Create("reference", GameLootCatalog.ReadBase(entry), rarity,
+                progression: new(0, ItemUpgradeContent.Rules.RarityMultiplier(rarity)));
+        return RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(item);
+    }
+
+    private static int BaseItemLevel(JsonElement entry, ItemRarity rarity) => new ItemProgression().ItemLevel(
+        entry.TryGetProperty("generation", out var generation) ? generation.GetInt32() : 1, rarity);
+
+    private static InspectionTopic BaseTopic(JsonElement entry, ItemRarity rarity = ItemRarity.Common)
+    {
+        var properties = PropertiesTopic(entry, rarity);
+        var level = BaseItemLevel(entry, rarity).ToString(CultureInfo.InvariantCulture);
         var links = new List<InspectionLink>
         {
             new(L.Text("ilvl"), HonorTheme.Brass, ItemLevelTopic),
@@ -254,7 +264,7 @@ public static class LootReference
         return new(L.Text(entry.GetProperty("name").GetString()), properties.Description, HonorTheme.Parchment, links, facts);
     }
 
-    private static string BaseProperties(JsonElement entry)
+    private static string BaseProperties(JsonElement entry, ItemRarity rarity = ItemRarity.Common)
     {
         var values = entry.GetProperty("modifiers").EnumerateArray()
             .Select(value => ItemPresentation.Modifier(new(new(Enum.Parse<StatType>(value.GetProperty("type").GetString())),
@@ -263,9 +273,7 @@ public static class LootReference
 
         if (entry.TryGetProperty("weapon", out var weapon))
         {
-            values.AddRange(weapon.GetProperty("damage").EnumerateArray()
-                .Select(part => L.Damage(new(new(part.GetProperty("count").GetInt32(), part.GetProperty("sides").GetInt32()),
-                    part.GetProperty("flat").GetInt32(), Enum.Parse<DamageType>(part.GetProperty("type").GetString())))));
+            values.AddRange(ProjectedWeaponDamage(entry, rarity).Select(L.Damage));
             values.Add(L.Format($"{weapon.GetProperty("attacksPerSecond").GetDecimal():0.##} atk/s · {weapon.GetProperty("manaCost").GetDecimal() * weapon.GetProperty("attacksPerSecond").GetDecimal():0.##} mana/s"));
         }
 
@@ -318,7 +326,7 @@ public static class LootReference
             var kind = Enum.Parse<RollForHonor.Domain.Combat.Effects.Models.StatusEffectKind>(family.GetProperty("effect").GetString(), true);
             var rule = RollForHonor.Godot.Content.Combat.StatusEffectContent.Rules.Single(value => value.Kind == kind);
             var formula = StatusEffectPresentation.Damage(rule, tier.GetProperty("status_dice").GetInt32());
-            return L.Format($"{Percent(tier.GetProperty("minimum").GetDecimal())} · {formula} · {rule.Duration.TotalSeconds:0.##} s / {rule.TickInterval.TotalSeconds:0.##} s");
+            return L.Format($"{Percent(tier.GetProperty("minimum").GetDecimal())}–{Percent(tier.GetProperty("maximum").GetDecimal())} · {formula} · {rule.Duration.TotalSeconds:0.##} s / {rule.TickInterval.TotalSeconds:0.##} s");
         }
 
         if (family.GetProperty("effect").GetString() == "dice")

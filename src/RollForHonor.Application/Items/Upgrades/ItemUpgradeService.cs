@@ -73,6 +73,9 @@ public sealed class ItemUpgradeService
         {
             switch (operation)
             {
+                case ItemUpgradeOperation.RerollValues when item.Affixes.Count > 0:
+                    price = _rules.RerollPrice(item.Affixes.Count, 0);
+                    break;
                 case ItemUpgradeOperation.Enhance when item.Progression.Enhancement < _rules.EnhancementLimit(item.Rarity):
                     price = _rules.EnhancementPrice(item.Progression.Enhancement + 1);
                     preview = Copy(item, item.Rarity, item.Affixes, new(item.Progression.Enhancement + 1,
@@ -93,12 +96,12 @@ public sealed class ItemUpgradeService
                     pool = _affixes.GetAffixes(item)
                         .Where(definition => definition.RequiredItemTags.IsSubsetOf(item.Base.Tags))
                         .Where(definition => !retained.Any(affix => affix.FamilyId == definition.FamilyId))
-                        .Where(definition => definition.Tiers.Any(tier => tier.RequiredItemLevel <= item.GenerationLevel))
+                        .Where(definition => definition.Tiers.Any(tier => tier.RequiredItemLevel <= item.ItemLevel))
                         .ToArray();
                     var needed = operation == ItemUpgradeOperation.AddAffix ? 1 : item.Affixes.Count - locked.Length;
                     if (pool.Select(definition => definition.FamilyId).Distinct().Count() < needed
                         || pool.Any(definition => !definition.Tiers.Any(tier => tier.RequiredPower <= 1
-                            && tier.RequiredItemLevel <= item.GenerationLevel)))
+                            && tier.RequiredItemLevel <= item.ItemLevel)))
                     {
                         status = ItemUpgradeStatus.NoEligibleAffixes;
                     }
@@ -149,7 +152,7 @@ public sealed class ItemUpgradeService
                 return ItemUpgradeStatus.Stale;
             }
 
-            if (read.Balance < quote.Cost.Amount)
+            if (!read.InfiniteFunds && read.Balance < quote.Cost.Amount)
             {
                 return ItemUpgradeStatus.InsufficientFunds;
             }
@@ -162,13 +165,20 @@ public sealed class ItemUpgradeService
     private ItemInstance Generate(ItemUpgradeQuote quote)
     {
         var item = quote.Item;
+        if (quote.Operation == ItemUpgradeOperation.RerollValues)
+        {
+            var dice = _dice();
+            var roller = new AffixRoller();
+            return Copy(item, item.Rarity, item.Affixes.Select(affix => roller.RerollQuality(affix, dice, quote.Luck)), item.Progression);
+        }
+
         var add = quote.Operation == ItemUpgradeOperation.AddAffix;
         var retained = add ? item.Affixes : quote.Locked;
         var count = add ? 1 : item.Affixes.Count - retained.Count;
         var catalog = new ItemCatalog([item.Base], quote.Pool, ItemStatRules.Default);
         var generated = new ItemGenerator(catalog, _factory, new AffixRoller(), AffixTierSelection.HighestEligible)
             .GenerateWithLuck(new(quote.Id.ToString("N"), item.Base.Id, item.Rarity, count, int.MaxValue,
-                item.GenerationLevel), quote.Luck, _dice());
+                item.ItemLevel), quote.Luck, _dice());
         if (add)
         {
             return Copy(item, item.Rarity, item.Affixes.Concat(generated.Affixes), item.Progression);

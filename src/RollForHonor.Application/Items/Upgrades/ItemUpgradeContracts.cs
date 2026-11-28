@@ -14,7 +14,9 @@ public enum ItemUpgradeOperation
     /// <summary>Regenerates every unlocked affix.</summary>
     Reroll,
     /// <summary>Adds exactly one compatible random affix.</summary>
-    AddAffix
+    AddAffix,
+    /// <summary>Rerolls values of every affix inside its captured tier, without locks.</summary>
+    RerollValues
 }
 
 /// <summary>Describes the admission or commit result of a paid operation.</summary>
@@ -51,7 +53,8 @@ public sealed record ItemUpgradeCost(string ResourceId, long Amount);
 /// <param name="Balance">The available resource balance.</param>
 /// <param name="Luck">Current resolved Luck.</param>
 /// <param name="Defeated">Whether the owner can no longer craft.</param>
-public sealed record ItemUpgradeRead(long Version, ItemInstance? Item, long Balance, decimal Luck, bool Defeated);
+/// <param name="InfiniteFunds">Whether administrative free-gold mode bypasses payment without changing the exact balance.</param>
+public sealed record ItemUpgradeRead(long Version, ItemInstance? Item, long Balance, decimal Luck, bool Defeated, bool InfiniteFunds = false);
 
 /// <summary>Reads and atomically publishes crafting through a resource-identified session boundary.</summary>
 public interface IItemUpgradeStateAdapter

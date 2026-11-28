@@ -19,7 +19,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 - Defeat captures outcomes once. Placement, inspection and pickup retries do not reroll them.
 - Four prepared leech/critical affix families remain excluded from drops. Independent base critical checks are active; enabling those affix families is a separate decision.
 - Prices and research probability exports are not runtime inputs. Base templates supply implicit stats; existing bow damage/cadence/mana and inventory shapes are retained.
-- A playable run grants one selected Common bow, sword or wand, once. All three temporarily use the same bow attack. The legacy full kit is only a fixture.
+- A playable run grants one selected Common bow, sword or wand, once. Each uses its shared weapon-skill templates. The legacy full kit is only a fixture.
 
 ## Loot by monster
 
@@ -27,7 +27,7 @@ Sentinel is currently the only reward-bearing monster type. Sandbox Sentinel use
 
 ### Sentinel / Вартовий
 
-ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14.
+ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14. Immediate base XP: 10.
 
 | Equipment outcome | Per kill | Affix capacity |
 | --- | ---: | ---: |
@@ -64,114 +64,114 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14.
 | ID | Name | Branch | Generation | Live | Required level | Attribute requirement | Affix level | Implicit stats | Weapon | Bag cells |
 | --- | --- | --- | ---: | --- | ---: | --- | --- | --- | --- | --- |
 | `dexterity-weapon-travel` | Wooden Bow | Dexterity | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
-| `dexterity-weapon-field` | Hunting Bow | Dexterity | 2 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
-| `dexterity-weapon-watch` | Longbow | Dexterity | 3 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
-| `dexterity-weapon-garrison` | Composite Bow | Dexterity | 4 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
-| `dexterity-weapon-fortress` | War Bow | Dexterity | 5 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-field` | Hunting Bow | Dexterity | 2 | False | 3 | 3 | pending | — | (2d6+3) ×0.975 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-watch` | Longbow | Dexterity | 3 | False | 5 | 6 | pending | — | (3d6+3) ×1.08333 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-garrison` | Composite Bow | Dexterity | 4 | False | 7 | 9 | pending | — | (4d6+3) ×1.29044 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-fortress` | War Bow | Dexterity | 5 | False | 9 | 12 | pending | — | (5d6+3) ×1.60518 Piercing; 4/s; mana 0 | 2×3 |
 | `dexterity-body-travel` | Quilted Jacket | Dexterity | 1 | True | 0 | 0 | 1 | Evasion 50 | — | 2×3 |
-| `dexterity-body-field` | Leather Jacket | Dexterity | 2 | False | pending | pending | pending | — | — | 2×3 |
-| `dexterity-body-watch` | Leather Vest | Dexterity | 3 | False | pending | pending | pending | — | — | 2×3 |
-| `dexterity-body-garrison` | Leather Coat | Dexterity | 4 | False | pending | pending | pending | — | — | 2×3 |
-| `dexterity-body-fortress` | Leather Armour | Dexterity | 5 | False | pending | pending | pending | — | — | 2×3 |
+| `dexterity-body-field` | Leather Jacket | Dexterity | 2 | False | 3 | 3 | pending | — | — | 2×3 |
+| `dexterity-body-watch` | Leather Vest | Dexterity | 3 | False | 5 | 6 | pending | — | — | 2×3 |
+| `dexterity-body-garrison` | Leather Coat | Dexterity | 4 | False | 7 | 9 | pending | — | — | 2×3 |
+| `dexterity-body-fortress` | Leather Armour | Dexterity | 5 | False | 9 | 12 | pending | — | — | 2×3 |
 | `dexterity-helmet-travel` | Cloth Hood | Dexterity | 1 | True | 0 | 0 | 1 | Evasion 30 | — | 2×2 |
-| `dexterity-helmet-field` | Leather Hood | Dexterity | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-helmet-watch` | Hunting Hood | Dexterity | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-helmet-garrison` | Watch Hood | Dexterity | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-helmet-fortress` | Scout Hood | Dexterity | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `dexterity-helmet-field` | Leather Hood | Dexterity | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `dexterity-helmet-watch` | Hunting Hood | Dexterity | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `dexterity-helmet-garrison` | Watch Hood | Dexterity | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `dexterity-helmet-fortress` | Scout Hood | Dexterity | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `dexterity-boots-travel` | Leather Boots | Dexterity | 1 | True | 0 | 0 | 1 | Evasion 20 | — | 2×2 |
-| `dexterity-boots-field` | Travel Boots | Dexterity | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-boots-watch` | High Boots | Dexterity | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-boots-garrison` | Soldier Boots | Dexterity | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `dexterity-boots-fortress` | Ranger Boots | Dexterity | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `dexterity-boots-field` | Travel Boots | Dexterity | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `dexterity-boots-watch` | High Boots | Dexterity | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `dexterity-boots-garrison` | Soldier Boots | Dexterity | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `dexterity-boots-fortress` | Ranger Boots | Dexterity | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `dexterity-amulet-travel` | Copper Amulet | Dexterity | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `dexterity-amulet-field` | Bronze Amulet | Dexterity | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-amulet-watch` | Iron Amulet | Dexterity | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-amulet-garrison` | Steel Amulet | Dexterity | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-amulet-fortress` | Silver Amulet | Dexterity | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `dexterity-amulet-field` | Bronze Amulet | Dexterity | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `dexterity-amulet-watch` | Iron Amulet | Dexterity | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `dexterity-amulet-garrison` | Steel Amulet | Dexterity | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `dexterity-amulet-fortress` | Silver Amulet | Dexterity | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `dexterity-ring-travel` | Copper Ring | Dexterity | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `dexterity-ring-field` | Bronze Ring | Dexterity | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-ring-watch` | Iron Ring | Dexterity | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-ring-garrison` | Steel Ring | Dexterity | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `dexterity-ring-fortress` | Silver Ring | Dexterity | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `dexterity-ring-field` | Bronze Ring | Dexterity | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `dexterity-ring-watch` | Iron Ring | Dexterity | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `dexterity-ring-garrison` | Steel Ring | Dexterity | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `dexterity-ring-fortress` | Silver Ring | Dexterity | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `dexterity-offhand-travel` | Leather Quiver | Dexterity | 1 | True | 0 | 0 | 1 | AttackModifier 1 | — | 1×3 |
-| `dexterity-offhand-field` | Stitched Quiver | Dexterity | 2 | False | pending | pending | pending | — | — | 1×3 |
-| `dexterity-offhand-watch` | Thick-leather Quiver | Dexterity | 3 | False | pending | pending | pending | — | — | 1×3 |
-| `dexterity-offhand-garrison` | Riveted Quiver | Dexterity | 4 | False | pending | pending | pending | — | — | 1×3 |
-| `dexterity-offhand-fortress` | Framed Quiver | Dexterity | 5 | False | pending | pending | pending | — | — | 1×3 |
-| `strength-weapon-travel` | Training Sword | Strength | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
-| `strength-weapon-field` | Iron Sword | Strength | 2 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
-| `strength-weapon-watch` | Steel Sword | Strength | 3 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
-| `strength-weapon-garrison` | Longsword | Strength | 4 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
-| `strength-weapon-fortress` | War Sword | Strength | 5 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
+| `dexterity-offhand-field` | Stitched Quiver | Dexterity | 2 | False | 3 | 3 | pending | — | — | 1×3 |
+| `dexterity-offhand-watch` | Thick-leather Quiver | Dexterity | 3 | False | 5 | 6 | pending | — | — | 1×3 |
+| `dexterity-offhand-garrison` | Riveted Quiver | Dexterity | 4 | False | 7 | 9 | pending | — | — | 1×3 |
+| `dexterity-offhand-fortress` | Framed Quiver | Dexterity | 5 | False | 9 | 12 | pending | — | — | 1×3 |
+| `strength-weapon-travel` | Training Sword | Strength | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d8+3 Slashing; 3/s; mana 0 | 2×3 |
+| `strength-weapon-field` | Iron Sword | Strength | 2 | False | 3 | 3 | pending | — | (2d8+3) ×0.9375 Slashing; 3/s; mana 0 | 2×3 |
+| `strength-weapon-watch` | Steel Sword | Strength | 3 | False | 5 | 6 | pending | — | (3d8+3) ×1.02273 Slashing; 3/s; mana 0 | 2×3 |
+| `strength-weapon-garrison` | Longsword | Strength | 4 | False | 7 | 9 | pending | — | (4d8+3) ×1.20536 Slashing; 3/s; mana 0 | 2×3 |
+| `strength-weapon-fortress` | War Sword | Strength | 5 | False | 9 | 12 | pending | — | (5d8+3) ×1.48897 Slashing; 3/s; mana 0 | 2×3 |
 | `strength-body-travel` | Iron Cuirass | Strength | 1 | True | 0 | 0 | 1 | Armor 65 | — | 2×3 |
-| `strength-body-field` | Chainmail | Strength | 2 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-body-watch` | Steel Cuirass | Strength | 3 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-body-garrison` | Scale Armour | Strength | 4 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-body-fortress` | Plate Armour | Strength | 5 | False | pending | pending | pending | — | — | 2×3 |
+| `strength-body-field` | Chainmail | Strength | 2 | False | 3 | 3 | pending | — | — | 2×3 |
+| `strength-body-watch` | Steel Cuirass | Strength | 3 | False | 5 | 6 | pending | — | — | 2×3 |
+| `strength-body-garrison` | Scale Armour | Strength | 4 | False | 7 | 9 | pending | — | — | 2×3 |
+| `strength-body-fortress` | Plate Armour | Strength | 5 | False | 9 | 12 | pending | — | — | 2×3 |
 | `strength-helmet-travel` | Iron Helmet | Strength | 1 | True | 0 | 0 | 1 | Armor 39 | — | 2×2 |
-| `strength-helmet-field` | Steel Helmet | Strength | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-helmet-watch` | Steel Cap | Strength | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-helmet-garrison` | Guard Helmet | Strength | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-helmet-fortress` | Closed Helmet | Strength | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `strength-helmet-field` | Steel Helmet | Strength | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `strength-helmet-watch` | Steel Cap | Strength | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `strength-helmet-garrison` | Guard Helmet | Strength | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `strength-helmet-fortress` | Closed Helmet | Strength | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `strength-boots-travel` | Iron-plated Boots | Strength | 1 | True | 0 | 0 | 1 | Armor 26 | — | 2×2 |
-| `strength-boots-field` | Mail Boots | Strength | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-boots-watch` | Steel-plated Boots | Strength | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-boots-garrison` | Soldier Greaves | Strength | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `strength-boots-fortress` | Plate Greaves | Strength | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `strength-boots-field` | Mail Boots | Strength | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `strength-boots-watch` | Steel-plated Boots | Strength | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `strength-boots-garrison` | Soldier Greaves | Strength | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `strength-boots-fortress` | Plate Greaves | Strength | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `strength-amulet-travel` | Stone Amulet | Strength | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `strength-amulet-field` | Iron Amulet | Strength | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-amulet-watch` | Steel Amulet | Strength | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-amulet-garrison` | Iron Medallion | Strength | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-amulet-fortress` | Steel Medallion | Strength | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `strength-amulet-field` | Iron Amulet | Strength | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `strength-amulet-watch` | Steel Amulet | Strength | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `strength-amulet-garrison` | Iron Medallion | Strength | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `strength-amulet-fortress` | Steel Medallion | Strength | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `strength-ring-travel` | Iron Band | Strength | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `strength-ring-field` | Steel Band | Strength | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-ring-watch` | Iron Signet | Strength | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-ring-garrison` | Steel Signet | Strength | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `strength-ring-fortress` | Silver Signet | Strength | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `strength-ring-field` | Steel Band | Strength | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `strength-ring-watch` | Iron Signet | Strength | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `strength-ring-garrison` | Steel Signet | Strength | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `strength-ring-fortress` | Silver Signet | Strength | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `strength-offhand-travel` | Wooden Shield | Strength | 1 | True | 0 | 0 | 1 | AttackModifier 1 | — | 2×3 |
-| `strength-offhand-field` | Bound Shield | Strength | 2 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-offhand-watch` | Board Shield | Strength | 3 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-offhand-garrison` | Steel-bound Shield | Strength | 4 | False | pending | pending | pending | — | — | 2×3 |
-| `strength-offhand-fortress` | Steel Shield | Strength | 5 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
-| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
-| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
-| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
-| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
+| `strength-offhand-field` | Bound Shield | Strength | 2 | False | 3 | 3 | pending | — | — | 2×3 |
+| `strength-offhand-watch` | Board Shield | Strength | 3 | False | 5 | 6 | pending | — | — | 2×3 |
+| `strength-offhand-garrison` | Steel-bound Shield | Strength | 4 | False | 7 | 9 | pending | — | — | 2×3 |
+| `strength-offhand-fortress` | Steel Shield | Strength | 5 | False | 9 | 12 | pending | — | — | 2×3 |
+| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d10+3 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | False | 3 | 3 | pending | — | (2d10+3) ×0.910714 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | False | 5 | 6 | pending | — | (3d10+3) ×0.980769 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | False | 7 | 9 | pending | — | (4d10+3) ×1.1475 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | False | 9 | 12 | pending | — | (5d10+3) ×1.41086 Lightning; 1/s; mana 0 | 2×3 |
 | `intelligence-body-travel` | Linen Robe | Intelligence | 1 | True | 0 | 0 | 1 | Armor 22.5; Evasion 22.5 | — | 2×3 |
-| `intelligence-body-field` | Wool Robe | Intelligence | 2 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-body-watch` | Cloth Robe | Intelligence | 3 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-body-garrison` | Silk Robe | Intelligence | 4 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-body-fortress` | Layered Robe | Intelligence | 5 | False | pending | pending | pending | — | — | 2×3 |
+| `intelligence-body-field` | Wool Robe | Intelligence | 2 | False | 3 | 3 | pending | — | — | 2×3 |
+| `intelligence-body-watch` | Cloth Robe | Intelligence | 3 | False | 5 | 6 | pending | — | — | 2×3 |
+| `intelligence-body-garrison` | Silk Robe | Intelligence | 4 | False | 7 | 9 | pending | — | — | 2×3 |
+| `intelligence-body-fortress` | Layered Robe | Intelligence | 5 | False | 9 | 12 | pending | — | — | 2×3 |
 | `intelligence-helmet-travel` | Linen Cap | Intelligence | 1 | True | 0 | 0 | 1 | Armor 13.5; Evasion 13.5 | — | 2×2 |
-| `intelligence-helmet-field` | Wool Cap | Intelligence | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-helmet-watch` | Cloth Cowl | Intelligence | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-helmet-garrison` | Silk Cowl | Intelligence | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-helmet-fortress` | Lined Cowl | Intelligence | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `intelligence-helmet-field` | Wool Cap | Intelligence | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `intelligence-helmet-watch` | Cloth Cowl | Intelligence | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `intelligence-helmet-garrison` | Silk Cowl | Intelligence | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `intelligence-helmet-fortress` | Lined Cowl | Intelligence | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `intelligence-boots-travel` | Linen Shoes | Intelligence | 1 | True | 0 | 0 | 1 | Armor 9; Evasion 9 | — | 2×2 |
-| `intelligence-boots-field` | Felt Shoes | Intelligence | 2 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-boots-watch` | Cloth Boots | Intelligence | 3 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-boots-garrison` | Lined Shoes | Intelligence | 4 | False | pending | pending | pending | — | — | 2×2 |
-| `intelligence-boots-fortress` | Soft Boots | Intelligence | 5 | False | pending | pending | pending | — | — | 2×2 |
+| `intelligence-boots-field` | Felt Shoes | Intelligence | 2 | False | 3 | 3 | pending | — | — | 2×2 |
+| `intelligence-boots-watch` | Cloth Boots | Intelligence | 3 | False | 5 | 6 | pending | — | — | 2×2 |
+| `intelligence-boots-garrison` | Lined Shoes | Intelligence | 4 | False | 7 | 9 | pending | — | — | 2×2 |
+| `intelligence-boots-fortress` | Soft Boots | Intelligence | 5 | False | 9 | 12 | pending | — | — | 2×2 |
 | `intelligence-amulet-travel` | Glass Amulet | Intelligence | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `intelligence-amulet-field` | Bone Amulet | Intelligence | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-amulet-watch` | Quartz Amulet | Intelligence | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-amulet-garrison` | Crystal Pendant | Intelligence | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-amulet-fortress` | Silver Pendant | Intelligence | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `intelligence-amulet-field` | Bone Amulet | Intelligence | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `intelligence-amulet-watch` | Quartz Amulet | Intelligence | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `intelligence-amulet-garrison` | Crystal Pendant | Intelligence | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `intelligence-amulet-fortress` | Silver Pendant | Intelligence | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `intelligence-ring-travel` | Tin Ring | Intelligence | 1 | True | 0 | 0 | 1 | — | — | 1×1 |
-| `intelligence-ring-field` | Bone Ring | Intelligence | 2 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-ring-watch` | Quartz Ring | Intelligence | 3 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-ring-garrison` | Crystal Ring | Intelligence | 4 | False | pending | pending | pending | — | — | 1×1 |
-| `intelligence-ring-fortress` | Silver Seal | Intelligence | 5 | False | pending | pending | pending | — | — | 1×1 |
+| `intelligence-ring-field` | Bone Ring | Intelligence | 2 | False | 3 | 3 | pending | — | — | 1×1 |
+| `intelligence-ring-watch` | Quartz Ring | Intelligence | 3 | False | 5 | 6 | pending | — | — | 1×1 |
+| `intelligence-ring-garrison` | Crystal Ring | Intelligence | 4 | False | 7 | 9 | pending | — | — | 1×1 |
+| `intelligence-ring-fortress` | Silver Seal | Intelligence | 5 | False | 9 | 12 | pending | — | — | 1×1 |
 | `intelligence-offhand-travel` | Wooden Focus | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | — | 2×3 |
-| `intelligence-offhand-field` | Bone Focus | Intelligence | 2 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-offhand-watch` | Bronze Focus | Intelligence | 3 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-offhand-garrison` | Quartz Focus | Intelligence | 4 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-offhand-fortress` | Crystal Focus | Intelligence | 5 | False | pending | pending | pending | — | — | 2×3 |
+| `intelligence-offhand-field` | Bone Focus | Intelligence | 2 | False | 3 | 3 | pending | — | — | 2×3 |
+| `intelligence-offhand-watch` | Bronze Focus | Intelligence | 3 | False | 5 | 6 | pending | — | — | 2×3 |
+| `intelligence-offhand-garrison` | Quartz Focus | Intelligence | 4 | False | 7 | 9 | pending | — | — | 2×3 |
+| `intelligence-offhand-fortress` | Crystal Focus | Intelligence | 5 | False | 9 | 12 | pending | — | — | 2×3 |
 
 ## Affix catalog
 
-57 families; 364 tiers. Fractions are coefficients (0.1 = 10%). Flat grouped damage/resistance grants the listed value to each listed damage type.
+59 families; 413 tiers. Fractions are coefficients (0.1 = 10%). Flat grouped damage/resistance grants the listed value to each listed damage type.
 
 ### Maximum Health / Максимальне здоров’я
 
@@ -673,6 +673,7 @@ Damage types: Piercing, Bludgeoning, Slashing.
 | T4 | 20 | 3–4 | flat |
 | T5 | 10 | 2–3 | flat |
 | T6 | 5 | 1–2 | flat |
+| T7 | 1 | 1–1 | flat |
 
 ### Increased Physical Damage / Збільшення фізичної шкоди
 
@@ -690,6 +691,7 @@ Damage types: Piercing, Bludgeoning, Slashing.
 | T4 | 20 | 0.14–0.19 | fraction |
 | T5 | 10 | 0.09–0.13 | fraction |
 | T6 | 5 | 0.05–0.08 | fraction |
+| T7 | 1 | 0.03–0.03 | fraction |
 
 ### Added Elemental Damage / Додаткова стихійна шкода
 
@@ -707,6 +709,7 @@ Damage types: Fire, Cold, Lightning.
 | T4 | 20 | 3–4 | flat |
 | T5 | 10 | 2–3 | flat |
 | T6 | 5 | 1–2 | flat |
+| T7 | 1 | 1–1 | flat |
 
 ### Increased Elemental Damage / Збільшення стихійної шкоди
 
@@ -724,6 +727,7 @@ Damage types: Fire, Cold, Lightning.
 | T4 | 20 | 0.14–0.19 | fraction |
 | T5 | 10 | 0.09–0.13 | fraction |
 | T6 | 5 | 0.05–0.08 | fraction |
+| T7 | 1 | 0.03–0.03 | fraction |
 
 ### Increased Damage / Збільшення всієї шкоди
 
@@ -738,6 +742,10 @@ Damage types: Piercing, Bludgeoning, Slashing, Fire, Cold, Lightning.
 | T1 | 70 | 0.19–0.25 | fraction |
 | T2 | 50 | 0.13–0.18 | fraction |
 | T3 | 35 | 0.08–0.12 | fraction |
+| T4 | 20 | 0.06–0.06 | fraction |
+| T5 | 10 | 0.05–0.05 | fraction |
+| T6 | 5 | 0.03–0.03 | fraction |
+| T7 | 1 | 0.02–0.02 | fraction |
 
 ### Life Leech / Викрадення здоров’я
 
@@ -751,6 +759,9 @@ Prepared; excluded from generation until separately enabled.
 | T2 | 50 | 0.014–0.02 | fraction |
 | T3 | 35 | 0.009–0.013 | fraction |
 | T4 | 20 | 0.005–0.008 | fraction |
+| T5 | 10 | 0.0037–0.0037 | fraction |
+| T6 | 5 | 0.0025–0.0025 | fraction |
+| T7 | 1 | 0.0013–0.0013 | fraction |
 
 ### Mana Leech / Викрадення мани
 
@@ -764,6 +775,9 @@ Prepared; excluded from generation until separately enabled.
 | T2 | 50 | 0.03–0.05 | fraction |
 | T3 | 35 | 0.02–0.03 | fraction |
 | T4 | 20 | 0.01–0.02 | fraction |
+| T5 | 10 | 0.01–0.01 | fraction |
+| T6 | 5 | 0.01–0.01 | fraction |
+| T7 | 1 | 0.01–0.01 | fraction |
 
 ### Strength / Сила
 
@@ -840,6 +854,10 @@ Enabled.
 | T1 | 70 | 5–6 | flat |
 | T2 | 50 | 3–4 | flat |
 | T3 | 35 | 1–2 | flat |
+| T4 | 20 | 1–1 | flat |
+| T5 | 10 | 1–1 | flat |
+| T6 | 5 | 1–1 | flat |
+| T7 | 1 | 1–1 | flat |
 
 ### Piercing Resistance / Опір колючій шкоді
 
@@ -965,6 +983,7 @@ Damage types: Piercing, Bludgeoning, Slashing.
 | T4 | 20 | 0.06–0.08 | fraction |
 | T5 | 10 | 0.04–0.05 | fraction |
 | T6 | 5 | 0.02–0.03 | fraction |
+| T7 | 1 | 0.01–0.01 | fraction |
 
 ### All Elemental Resistances / Опір усій стихійній шкоді
 
@@ -982,6 +1001,7 @@ Damage types: Fire, Cold, Lightning.
 | T4 | 20 | 0.06–0.08 | fraction |
 | T5 | 10 | 0.04–0.05 | fraction |
 | T6 | 5 | 0.02–0.03 | fraction |
+| T7 | 1 | 0.01–0.01 | fraction |
 
 ### All Resistances / Усі опори
 
@@ -996,6 +1016,10 @@ Damage types: Piercing, Bludgeoning, Slashing, Fire, Cold, Lightning.
 | T1 | 70 | 0.09–0.12 | fraction |
 | T2 | 50 | 0.06–0.08 | fraction |
 | T3 | 35 | 0.03–0.05 | fraction |
+| T4 | 20 | 0.02–0.02 | fraction |
+| T5 | 10 | 0.02–0.02 | fraction |
+| T6 | 5 | 0.01–0.01 | fraction |
+| T7 | 1 | 0.01–0.01 | fraction |
 
 ### Health Regeneration / Відновлення здоров’я
 
@@ -1040,6 +1064,10 @@ Enabled.
 | T1 | 70 | 3–3 | flat |
 | T2 | 50 | 2–2 | flat |
 | T3 | 35 | 1–1 | flat |
+| T4 | 20 | 1–1 | flat |
+| T5 | 10 | 1–1 | flat |
+| T6 | 5 | 1–1 | flat |
+| T7 | 1 | 1–1 | flat |
 
 ### Critical Roll Bonus / Бонус критичного кидка
 
@@ -1052,6 +1080,10 @@ Prepared; excluded from generation until separately enabled.
 | T1 | 70 | 3–3 | flat |
 | T2 | 50 | 2–2 | flat |
 | T3 | 35 | 1–1 | flat |
+| T4 | 20 | 1–1 | flat |
+| T5 | 10 | 1–1 | flat |
+| T6 | 5 | 1–1 | flat |
+| T7 | 1 | 1–1 | flat |
 
 ### Critical Damage Multiplier / Множник критичної шкоди
 
@@ -1065,6 +1097,9 @@ Prepared; excluded from generation until separately enabled.
 | T2 | 50 | 0.23–0.3 | multiplier |
 | T3 | 35 | 0.16–0.22 | multiplier |
 | T4 | 20 | 0.1–0.15 | multiplier |
+| T5 | 10 | 0.08–0.08 | multiplier |
+| T6 | 5 | 0.05–0.05 | multiplier |
+| T7 | 1 | 0.03–0.03 | multiplier |
 
 ### Chance to Poison on Hit / Шанс отруїти при влучанні
 
@@ -1074,13 +1109,13 @@ Enabled.
 
 | Tier | Minimum ilvl | Value range | Unit |
 | --- | ---: | --- | --- |
-| T1 | 70 | 40%; 3d4; 5s, every 1s | chance; d4 per tick |
-| T2 | 50 | 35%; 3d4; 5s, every 1s | chance; d4 per tick |
-| T3 | 35 | 30%; 2d4; 5s, every 1s | chance; d4 per tick |
-| T4 | 20 | 25%; 2d4; 5s, every 1s | chance; d4 per tick |
-| T5 | 10 | 20%; 1d4; 5s, every 1s | chance; d4 per tick |
-| T6 | 5 | 15%; 1d4; 5s, every 1s | chance; d4 per tick |
-| T7 | 1 | 10%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T1 | 70 | 35–40%; 3d4; 5s, every 1s | chance; d4 per tick |
+| T2 | 50 | 30–35%; 3d4; 5s, every 1s | chance; d4 per tick |
+| T3 | 35 | 25–30%; 2d4; 5s, every 1s | chance; d4 per tick |
+| T4 | 20 | 20–25%; 2d4; 5s, every 1s | chance; d4 per tick |
+| T5 | 10 | 15–20%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T6 | 5 | 10–15%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T7 | 1 | 5–10%; 1d4; 5s, every 1s | chance; d4 per tick |
 
 ### Chance to Ignite on Hit / Шанс горіння при влучанні
 
@@ -1090,13 +1125,13 @@ Enabled.
 
 | Tier | Minimum ilvl | Value range | Unit |
 | --- | ---: | --- | --- |
-| T1 | 70 | 50%; 3d4; 5s, every 1s | chance; d4 per tick |
-| T2 | 50 | 45%; 3d4; 5s, every 1s | chance; d4 per tick |
-| T3 | 35 | 40%; 2d4; 5s, every 1s | chance; d4 per tick |
-| T4 | 20 | 35%; 2d4; 5s, every 1s | chance; d4 per tick |
-| T5 | 10 | 30%; 1d4; 5s, every 1s | chance; d4 per tick |
-| T6 | 5 | 25%; 1d4; 5s, every 1s | chance; d4 per tick |
-| T7 | 1 | 20%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T1 | 70 | 45–50%; 3d4; 5s, every 1s | chance; d4 per tick |
+| T2 | 50 | 40–45%; 3d4; 5s, every 1s | chance; d4 per tick |
+| T3 | 35 | 35–40%; 2d4; 5s, every 1s | chance; d4 per tick |
+| T4 | 20 | 30–35%; 2d4; 5s, every 1s | chance; d4 per tick |
+| T5 | 10 | 25–30%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T6 | 5 | 20–25%; 1d4; 5s, every 1s | chance; d4 per tick |
+| T7 | 1 | 15–20%; 1d4; 5s, every 1s | chance; d4 per tick |
 
 ### Chance to Bleed on Hit / Шанс спричинити кровотечу при влучанні
 
@@ -1106,10 +1141,42 @@ Enabled.
 
 | Tier | Minimum ilvl | Value range | Unit |
 | --- | ---: | --- | --- |
-| T1 | 70 | 40%; 3d4-3; 10s, every 1s | chance; d4 per tick |
-| T2 | 50 | 35%; 2d4-2; 10s, every 1s | chance; d4 per tick |
-| T3 | 35 | 30%; 2d4-2; 10s, every 1s | chance; d4 per tick |
-| T4 | 20 | 25%; 2d4-2; 10s, every 1s | chance; d4 per tick |
-| T5 | 10 | 20%; 1d4-1; 10s, every 1s | chance; d4 per tick |
-| T6 | 5 | 15%; 1d4-1; 10s, every 1s | chance; d4 per tick |
-| T7 | 1 | 10%; 1d4-1; 10s, every 1s | chance; d4 per tick |
+| T1 | 70 | 35–40%; 3d4-3; 10s, every 1s | chance; d4 per tick |
+| T2 | 50 | 30–35%; 2d4-2; 10s, every 1s | chance; d4 per tick |
+| T3 | 35 | 25–30%; 2d4-2; 10s, every 1s | chance; d4 per tick |
+| T4 | 20 | 20–25%; 2d4-2; 10s, every 1s | chance; d4 per tick |
+| T5 | 10 | 15–20%; 1d4-1; 10s, every 1s | chance; d4 per tick |
+| T6 | 5 | 10–15%; 1d4-1; 10s, every 1s | chance; d4 per tick |
+| T7 | 1 | 5–10%; 1d4-1; 10s, every 1s | chance; d4 per tick |
+
+### Projectile Speed / Швидкість снарядів
+
+`projectile-speed` · suffix · weight 35 · slots: weapon, offhand, amulet.
+
+Enabled.
+
+| Tier | Minimum ilvl | Value range | Unit |
+| --- | ---: | --- | --- |
+| T1 | 70 | 0.66–0.8 | fraction |
+| T2 | 50 | 0.51–0.65 | fraction |
+| T3 | 35 | 0.41–0.5 | fraction |
+| T4 | 20 | 0.31–0.4 | fraction |
+| T5 | 10 | 0.23–0.3 | fraction |
+| T6 | 5 | 0.16–0.22 | fraction |
+| T7 | 1 | 0.1–0.15 | fraction |
+
+### Increased Experience Gain / Збільшення отримуваного досвіду
+
+`experience-gain` · suffix · weight 35 · slots: helmet, amulet, ring1, ring2.
+
+Enabled.
+
+| Tier | Minimum ilvl | Value range | Unit |
+| --- | ---: | --- | --- |
+| T1 | 70 | 0.46–0.6 | fraction |
+| T2 | 50 | 0.36–0.45 | fraction |
+| T3 | 35 | 0.26–0.35 | fraction |
+| T4 | 20 | 0.21–0.25 | fraction |
+| T5 | 10 | 0.16–0.2 | fraction |
+| T6 | 5 | 0.11–0.15 | fraction |
+| T7 | 1 | 0.05–0.1 | fraction |

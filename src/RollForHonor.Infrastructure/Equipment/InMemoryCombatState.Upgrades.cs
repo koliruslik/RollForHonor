@@ -17,7 +17,8 @@ public sealed partial class InMemoryCombatState
         {
             var equipment = _data.Equipment[owner];
             return new(_data.Version, equipment.OwnedItems.GetValueOrDefault(itemId),
-                _data.GoldBalances.GetValueOrDefault(owner), GetStats(owner).Get(new(StatType.Luck)), _data.Actors[owner].IsDefeated);
+                _data.GoldBalances.GetValueOrDefault(owner), GetStats(owner).Get(new(StatType.Luck)), _data.Actors[owner].IsDefeated,
+                _data.InfiniteGoldOwners.Contains(owner));
         }
     }
 
@@ -51,7 +52,7 @@ public sealed partial class InMemoryCombatState
                 return ItemUpgradeStatus.Defeated;
             }
 
-            if (read.Balance < quote.Cost.Amount)
+            if (!read.InfiniteFunds && read.Balance < quote.Cost.Amount)
             {
                 return ItemUpgradeStatus.InsufficientFunds;
             }
@@ -59,7 +60,7 @@ public sealed partial class InMemoryCombatState
             var next = StageOwnedItemChange(_data, quote.Owner, quote.Item, replacement);
             _data = next with
             {
-                GoldBalances = next.GoldBalances.SetItem(quote.Owner, checked(read.Balance - quote.Cost.Amount)),
+                GoldBalances = next.GoldBalances.SetItem(quote.Owner, read.InfiniteFunds ? read.Balance : checked(read.Balance - quote.Cost.Amount)),
                 UpgradeReceipts = next.UpgradeReceipts.Add(quote.Id)
             };
             return ItemUpgradeStatus.Applied;

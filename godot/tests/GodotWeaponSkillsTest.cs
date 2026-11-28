@@ -57,17 +57,22 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
                 };
                 var definition = arena.Player.GetRequiredComponent<WeaponSkills>().CreateDefinition(false);
                 secondaries.Add(arena.Player.GetRequiredComponent<WeaponSkills>().CreateDefinition(true));
+                var sides = branch == "strength" ? 8 : branch == "intelligence" ? 10 : 6;
+                definition.Attack.Damage.Single().Dice.Sides.ShouldBe(sides);
+                secondaries[^1].Attack.Damage.Single().Dice.Sides.ShouldBe(sides);
                 definition.BaseCosts.ShouldBeEmpty();
                 definition.Attack.Tags.HasFlag(branch == "strength" ? AttackTags.Melee : AttackTags.Projectile).ShouldBeTrue();
                 var start = arena.Player.GetRequiredComponent<ProjectileAttack>().RequestAttack(target.AimPoint);
-                start.Status.ShouldBe(AttackStartStatus.Started);
-                arena.GetChildren().OfType<AirborneProjectile>().Count().ShouldBe(branch == "strength" ? 0 : 1);
+                start.Status.ShouldBe(branch == "intelligence" ? AttackStartStatus.Charging : AttackStartStatus.Started);
+                arena.GetChildren().OfType<AirborneProjectile>().Count().ShouldBe(branch == "dexterity" ? 1 : 0);
                 await Frames(3);
                 await Capture(arena, $"primary-{branch}");
-                await Frames(45);
+                await Frames(branch == "intelligence" ? 110 : 45);
                 contacts.ShouldBe(1);
                 Mana(arena).ShouldBe(0);
-                start.Attack.IsActive.ShouldBeFalse();
+                arena.Player.GetRequiredComponent<ProjectileAttack>().LastAttack.IsActive.ShouldBeFalse();
+                arena.Player.GetRequiredComponent<ProjectileAttack>().LastAttack.Attack.Damage.Single().Dice.Sides.ShouldBe(sides);
+                arena.Player.GetRequiredComponent<ProjectileAttack>().LastAttack.AttacksPerSecond.Value.ShouldBe(branch == "dexterity" ? 4m : branch == "strength" ? 3m : 1m, 0.000001m);
             }
             finally
             {
