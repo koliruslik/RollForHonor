@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://Gameplay/Actors/Enemy.cs" id="1"]
 [ext_resource type="Script" path="res://Gameplay/Movement/MovementMotor.cs" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Gameplay/AI/EnemyController.cs" id="5"]
 [ext_resource type="Script" path="res://Gameplay/Commands/CommandProcessor.cs" id="6"]
 [ext_resource type="Script" path="res://Gameplay/Combat/ProjectileAttack.cs" id="7"]
+[ext_resource type="Script" path="res://Gameplay/Combat/WeaponSkills.cs" id="skills"]
 
 [ext_resource type="Script" path="res://Gameplay/Stats/ActorStats.cs" id="stats_script"]
 [ext_resource type="Resource" path="res://Arena/SentinelStats.tres" id="stats_definition"]
@@ -95,6 +96,9 @@ script = ExtResource("6")
 
 [node name="Combat" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="WeaponSkills" type="Node" parent="."]
+script = ExtResource("skills")
 
 [node name="Status" type="Label3D" parent="."]
 position = Vector3(0, 2.4, 0)

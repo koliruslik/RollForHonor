@@ -70,7 +70,7 @@ public partial class GameBootstrap : Node3D
             impacts, () => _gameTime, diagnostics);
         _ticks = new PeriodicEffectService(CombatState,
             new CombatPipeline([new RawDamageStep(new RawDamageResolver()), new StatusDamageStep(), new SourceDamageStep(),
-                new DefenseStep(new DefenseResolver(new RatingArmorFormula()))]), () => new RandomDiceRoller());
+                new DefenseStep(new DefenseResolver(new RatingArmorFormula())), new TargetDamageTakenStep()]), () => new RandomDiceRoller());
         PeriodicEffects = new(CombatState, _ticks);
     }
 

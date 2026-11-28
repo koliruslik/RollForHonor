@@ -15,6 +15,9 @@ public partial class AirborneProjectile : CharacterBody3D
     /// <summary>Gets the launch direction, which remains unchanged during flight.</summary>
     public Vector3 Direction { get; private set; }
 
+    /// <summary>Raised at the swept collision position before forwarding the first contact.</summary>
+    public event Action<Vector3>? Collided;
+
     private AttackInstance _attack = null!;
 
     private PhysicsBody3D _source = null!;
@@ -48,6 +51,7 @@ public partial class AirborneProjectile : CharacterBody3D
 
         if (collision.GetCollider() is Node3D body)
         {
+            Collided?.Invoke(collision.GetPosition());
             _contact(body);
         }
 

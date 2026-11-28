@@ -241,7 +241,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(490m);
+            Balance(arena).ShouldBe(500m);
             arena.GetNode<RollForHonor.Godot.UI.Hud.ArenaHud>("Presentation").FindChild("DamageNumbers", true, false)
                 .GetChildCount().ShouldBeGreaterThan(0);
         }
@@ -270,7 +270,7 @@ public sealed class GodotArenaTest : TestClass
             arena.Player.GetRequiredComponent<MouseFacing>().TryGetAttackPoint(screen, out var aim).ShouldBeTrue();
             aim.ShouldBe(target.GlobalPosition + Vector3.Up * 0.9f);
 
-            arena.Player._UnhandledInput(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Right, Position = screen });
+            arena.Player._UnhandledInput(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left, Position = screen });
 
             Balance(arena).ShouldBe(500m);
             for (var frame = 0; frame < 120 && !committed; frame++)
@@ -279,7 +279,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(490m);
+            Balance(arena).ShouldBe(500m);
             arena.GetNode<Label>("HUD/Die").Text.ShouldNotBe("d20\n-");
         }
         finally
@@ -382,10 +382,10 @@ public sealed class GodotArenaTest : TestClass
         }
     }
 
-    /// <summary>A left click no longer issues locomotion or launches a shot.</summary>
+    /// <summary>A middle click does not issue locomotion or launch an attack.</summary>
     /// <returns>Completes after physics has had time to consume any queued mouse command.</returns>
     [Test]
-    public async Task LeftClickDoesNotMoveOrAttack()
+    public async Task MiddleClickDoesNotMoveOrAttack()
     {
         var arena = Create();
 
@@ -395,7 +395,7 @@ public sealed class GodotArenaTest : TestClass
             arena.Player.Controls.HardwareInput = true;
             var origin = arena.Player.Position;
             var screen = arena.CameraRig.Camera.UnprojectPosition(origin + Vector3.Forward * 5);
-            arena.Player._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
+            arena.Player._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Middle, Pressed = true, Position = screen });
             await Frames(30);
 
             arena.Player.Position.DistanceTo(origin).ShouldBeLessThan(0.03f);
@@ -427,7 +427,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             started.Attack!.EndReason.ShouldBe(AttackEndReason.EnvironmentContact);
-            Balance(arena).ShouldBe(490m);
+            Balance(arena).ShouldBe(500m);
             arena.GetNode<Label>("HUD/Die").Text.ShouldContain("-");
         }
         finally
@@ -591,7 +591,7 @@ public sealed class GodotArenaTest : TestClass
             await Frames(40);
 
             launches.ShouldBe(2);
-            Balance(arena).ShouldBe(490m);
+            Balance(arena).ShouldBe(500m);
             HorizontalSpeed(arena).ShouldBeInRange(5.9f, 6.1f);
         }
         finally
@@ -775,7 +775,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(490m);
+            Balance(arena).ShouldBe(500m);
             started.Attack!.EndReason.ShouldBe(AttackEndReason.CombatantContact);
         }
         finally

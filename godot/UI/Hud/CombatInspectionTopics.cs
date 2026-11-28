@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RollForHonor.Domain.Combat.Damage.Models;
 using RollForHonor.Domain.Combat.Resolution.Models;
@@ -26,7 +27,7 @@ public static class CombatInspectionTopics
             [CombatGlossary.Link(new StatKey(StatType.AttackModifier))], facts);
     }
 
-    /// <summary>Captures typed totals and links to every recorded arithmetic stage.</summary>
+    /// <summary>Captures actual rolls and effective damage changes in one compact card.</summary>
     /// <param name="result">The committed target result.</param>
     /// <returns>A damage explanation, including an explicit absent-stage state.</returns>
     public static InspectionTopic Damage(TargetCombatResult result)
@@ -36,18 +37,67 @@ public static class CombatInspectionTopics
             return new(L.Text("Damage"), L.Text("This action did not include a damage stage."), HonorTheme.Secondary);
         }
 
-        var links = damage.AfterDefenses.Breakdown.Steps
-            .Select(step => new InspectionLink(StepName(step.Type), HonorTheme.Secondary, () => Stage(step)));
+        var facts = new List<InspectionFact>
+        {
+            new(L.Format($"Total damage: {damage.AfterDefenses.Damage.Components.Sum(component => component.Amount)}"), HonorTheme.Parchment)
+        };
+        facts.AddRange(damage.AfterDefenses.Damage.Components
+            .Select(component => component.Type)
+            .Distinct()
+            .Order()
+            .Select(type => new InspectionFact(L.Format($"{type}: {Amount(damage.AfterDefenses.Damage, type)}"), CombatGlossary.DamageColor(type))));
 
-        return new(L.Text("Damage breakdown"), L.Text("Recorded values before and after target defenses."), HonorTheme.Secondary, links,
-            TypedFacts(damage.BeforeDefenses.Damage, damage.AfterDefenses.Damage));
+        foreach (var step in damage.AfterDefenses.Breakdown.Steps)
+        {
+            var changes = TypedFacts(step.Input, step.Output);
+            if (step.Type != DamageStepType.WeaponRoll && changes.Length == 0)
+            {
+                continue;
+            }
+
+            facts.Add(new(StepName(step.Type), HonorTheme.Parchment));
+            if (step.Type != DamageStepType.SkillBaseMultiplier)
+            {
+                for (var index = 0; index < step.ComponentRolls.Count; index++)
+                {
+                    var recorded = step.ComponentRolls[index];
+                    var component = recorded.Component;
+                    var faces = string.Join(", ", recorded.Roll.Results);
+                    facts.Add(new(L.Format($"{component.Type}: {recorded.Roll.Formula} [{faces}] {component.FlatDamage:+0;-0;0} → {recorded.Amount}"), CombatGlossary.DamageColor(component.Type)));
+                    if (component.Multiplier != 1)
+                    {
+                        facts.Add(new(L.Format($"Damage multiplier: ×{component.Multiplier:0.####}"), HonorTheme.Secondary));
+                    }
+                }
+            }
+
+            if (step.Multiplier is { } coefficient && coefficient != 1)
+            {
+                facts.Add(new(L.Format($"Damage multiplier: ×{coefficient:0.####}"), HonorTheme.Secondary));
+            }
+
+            if (step.DecisionRoll is null && step.FlatBonus is { } flat && flat != 0)
+            {
+                facts.Add(new(L.Format($"Added flat damage: {flat:+0;-0;0}"), HonorTheme.Secondary));
+            }
+
+            if (step.Type != DamageStepType.WeaponRoll)
+            {
+                facts.AddRange(changes);
+            }
+        }
+
+        return new(L.Text("Damage breakdown"), "",
+            HonorTheme.Secondary, facts: facts);
     }
 
     private static string StepName(DamageStepType type) => type switch
     {
         DamageStepType.WeaponRoll => L.Text("Weapon dice"),
+        DamageStepType.SkillBaseMultiplier => L.Text("Skill base damage"),
         DamageStepType.AttackerModifier => L.Text("Source modifiers"),
-        DamageStepType.CriticalCheck => L.Text("Critical check"),
+        DamageStepType.TargetModifier => L.Text("Damage taken penalty"),
+        DamageStepType.CriticalCheck => L.Text("Critical damage"),
         DamageStepType.AttackQuality => L.Text("Attack quality"),
         DamageStepType.ArmorMitigation => L.Text("Armor reduction"),
         DamageStepType.ResistanceMitigation => L.Text("Resistance reduction"),
@@ -55,26 +105,12 @@ public static class CombatInspectionTopics
         _ => type.ToString()
     };
 
-    private static InspectionTopic Stage(DamageStep step)
-    {
-        var types = step.Input.Components
-            .Concat(step.Output.Components)
-            .Select(component => component.Type)
-            .Distinct()
-            .Select(type => new InspectionLink(L.Format($"{type} damage"), CombatGlossary.DamageColor(type), () => CombatGlossary.Damage(type)));
-
-        var description = step.DecisionRoll is { } roll
-            ? L.Format($"Critical d20 {roll.Total} + {step.FlatBonus} · damage ×{step.Multiplier:0.##}")
-            : L.Text("Input → output for this recorded stage.");
-
-        return new(StepName(step.Type), description, HonorTheme.Secondary, types, TypedFacts(step.Input, step.Output));
-    }
-
     private static InspectionFact[] TypedFacts(DamagePacket before, DamagePacket after) => before.Components
         .Concat(after.Components)
         .Select(component => component.Type)
         .Distinct()
         .Order()
+        .Where(type => Amount(before, type) != Amount(after, type))
         .Select(type => new InspectionFact(L.Format($"{type}  {Amount(before, type)} → {Amount(after, type)}"), CombatGlossary.DamageColor(type)))
         .ToArray();
 

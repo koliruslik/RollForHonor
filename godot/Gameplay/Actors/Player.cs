@@ -24,12 +24,14 @@ public partial class Player : DynamicEntity
     /// <inheritdoc />
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (!IsConfigured || !Controls.HardwareInput || !@event.IsActionPressed("rfh_primary"))
+        var secondary = @event.IsActionPressed("rfh_skill2");
+        if (!IsConfigured || !Controls.HardwareInput || GetTree().Paused
+            || !secondary && !@event.IsActionPressed("rfh_primary"))
         {
             return;
         }
 
-        Controls.ShootAtCursor(@event is InputEventMouseButton mouse ? mouse.Position : GetViewport().GetMousePosition());
+        Controls.ShootAtCursor(@event is InputEventMouseButton mouse ? mouse.Position : GetViewport().GetMousePosition(), secondary);
         GetViewport().SetInputAsHandled();
     }
 }

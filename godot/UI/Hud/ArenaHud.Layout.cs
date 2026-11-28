@@ -1,14 +1,18 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.UI.Localization;
+using RollForHonor.Godot.Gameplay.Input;
 
 namespace RollForHonor.Godot.UI.Hud;
 
 public partial class ArenaHud
 {
+    private readonly List<(Button Button, Label Binding, string Action, string Title)> _navigationButtons = [];
+
     private void BuildHud()
     {
         _worldDropTarget = UiLayout.Place(_design, new WorldDropTarget
@@ -112,19 +116,40 @@ public partial class ArenaHud
         _roll.Requested += () => OpenInspection(_history.CreateDiceHistoryTopic());
         _attack = UiLayout.Place(bar, UiLayout.Text("", 12, HonorTheme.Muted), new Rect2(280, 82, 286, 18));
         _attack.Name = "Recovery";
-        UiLayout.Place(_design, UiLayout.Button(L.Text("Inventory"), ToggleInventory), new Rect2(16, 974, 193, 51));
-        var reference = UiLayout.Place(_design, UiLayout.Button(L.Text("Reference"), ToggleReference), new Rect2(225, 974, 193, 51));
-        reference.Name = "ReferenceButton";
+        BuildNavigationButton("InventoryButton", "Inventory", "bag", "rfh_inventory", ToggleInventory, new(16, 967));
+        BuildNavigationButton("CharacterButton", "Character", "character", "rfh_character", ToggleCharacter, new(86, 967));
+        BuildNavigationButton("SkillsButton", "Skills", "nav-skills", "rfh_skills", ToggleSkills, new(156, 967));
+        BuildNavigationButton("UpgradeItemsButton", "Upgrade items", "nav-upgrades", "rfh_upgrades", ToggleUpgrades, new(226, 967));
+        BuildNavigationButton("ReferenceButton", "Reference", "skills", "rfh_reference", ToggleReference, new(296, 967));
         BuildAbilities(bar);
-        UiLayout.Place(_design, UiLayout.Button(L.Text("Character"), ToggleCharacter), new Rect2(16, 914, 193, 51));
-        UiLayout.Place(_design, UiLayout.Button(L.Text("Upgrade items"), ToggleUpgrades), new Rect2(225, 914, 193, 51)).Name = "UpgradeItemsButton";
-        var menu = UiLayout.Place(_design, UiLayout.Button(L.Text("Menu"), Escape), new Rect2(1693, 974, 190, 51));
-        menu.Name = "MenuButton";
-        var hints = UiLayout.Panel(_design, "Hints", new Rect2(1637, 766, 250, 184));
+        BuildNavigationButton("MenuButton", "Menu", "nav-menu", "rfh_menu", Escape, new(1840, 967));
+        RefreshNavigationButtons();
+        var hints = UiLayout.Panel(_design, "Hints", new Rect2(1637, 822, 250, 128));
         hints.MouseFilter = Control.MouseFilterEnum.Ignore;
         hints.AddThemeStyleboxOverride("panel", HonorTheme.Panel(new Color(HonorTheme.Ink, 0.25f), new Color(HonorTheme.Border, 0.15f)));
-        _hints = UiLayout.Place(hints, UiLayout.Text("", 12, new Color(HonorTheme.Secondary, 0.55f)), new Rect2(14, 14, 222, 156));
+        _hints = UiLayout.Place(hints, UiLayout.Text("", 12, new Color(HonorTheme.Secondary, 0.55f)), new Rect2(14, 10, 222, 108));
         _hints.VerticalAlignment = VerticalAlignment.Bottom;
+    }
+
+    private void BuildNavigationButton(string name, string title, string icon, string action, Action pressed, Vector2 position)
+    {
+        var button = UiLayout.Place(_design, UiLayout.Button("", pressed), new Rect2(position, new(64, 64)));
+        button.Name = name;
+        UiLayout.Place(button, UiLayout.Icon(icon), new Rect2(12, 8, 40, 40)).Name = "Icon";
+        var binding = UiLayout.Place(button, UiLayout.Text("", 12, HonorTheme.Parchment), new Rect2(3, 45, 58, 16));
+        binding.Name = "Binding";
+        binding.HorizontalAlignment = HorizontalAlignment.Center;
+        _navigationButtons.Add((button, binding, action, title));
+    }
+
+    private void RefreshNavigationButtons()
+    {
+        foreach (var item in _navigationButtons)
+        {
+            var binding = GameInputBindings.Name(item.Action);
+            item.Binding.Text = binding;
+            item.Button.TooltipText = L.Text(item.Title) + " — " + binding;
+        }
     }
 
     private void BuildAbilities(Control bar)
@@ -138,14 +163,27 @@ public partial class ArenaHud
                 {
                     LaunchPrimary();
                 }
+                else if (slot == 1)
+                {
+                    _combat.LaunchSecondary();
+                }
             });
-            button.Name = index == 0 ? "PrimaryAttack" : $"LockedSkill{index}";
+            button.Name = index == 0 ? "PrimaryAttack" : index == 1 ? "SecondaryAttack" : $"LockedSkill{index}";
             var tooltip = index == 0 ? "Basic attack" : "Locked skill slot";
             button.TooltipText = L.Text(tooltip);
             L.OnChanged(button, () => button.TooltipText = L.Text(tooltip));
-            button.Disabled = index > 0;
+            button.Disabled = index > 1;
             UiLayout.Place(bar, button, new Rect2(280 + index * 72, 16, 64, 64));
-            UiLayout.Place(button, UiLayout.Icon(index == 0 ? "weapon" : "lock"), new Rect2(12, 12, 40, 40)).Name = "Icon";
+            UiLayout.Place(button, UiLayout.Icon(index < 2 ? "weapon" : "lock"), new Rect2(12, 12, 40, 40)).Name = "Icon";
+            if (index < 2)
+            {
+                UiLayout.Place(button, UiLayout.Text("", 10, HonorTheme.Parchment), new Rect2(3, 44, 58, 18)).Name = "Binding";
+            }
+
+            if (index < 2)
+            {
+                UiLayout.Place(button, UiLayout.Text("", 17, HonorTheme.Parchment), new Rect2(7, 12, 50, 25)).Name = "Cooldown";
+            }
         }
     }
 
@@ -197,10 +235,16 @@ public partial class ArenaHud
         _health.Position = new Vector2(center - 400 + 16, 934);
         _mana.Position = new Vector2(center + 400 - 156, 934);
         _actorBars.Size = _design.Size;
-        _design.GetNode<Panel>("Hints").Position = new Vector2(width - 283, 766);
+        var navigationY = width < 1552 ? 855 : 967;
+        foreach (var entry in _navigationButtons)
+        {
+            entry.Button.Position = new Vector2(entry.Button.Position.X, navigationY);
+        }
+
+        _design.GetNode<Panel>("Hints").Position = new Vector2(width - 283, navigationY - 145);
         _map.Position = new Vector2(width - 269, 28);
         _design.GetNode<Label>("North").Position = new Vector2(width - 162, 8);
-        _design.GetNode<Button>("MenuButton").Position = new Vector2(width - 227, 974);
+        _design.GetNode<Button>("MenuButton").Position = new Vector2(width - 80, navigationY);
         _design.GetNode<Panel>("Objective").Position = new Vector2(width - 370, 248);
     }
 

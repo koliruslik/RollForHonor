@@ -1,0 +1,28 @@
+{
+  "bow": {
+    "name": "Retreating shot", "primaryName": "Arrow shot",
+    "primaryDescription": "Fire an arrow toward the cursor. The arrow stops at its first collision.",
+    "description": "Fire an empowered arrow and leap backward. On hit, expose the enemy to increased damage from all sources. Reapplication refreshes the debuff without stacking.",
+    "upgrade": "Future upgrades increase the received-damage penalty.",
+    "mana": 40, "cooldown": 4, "damage": 1.75, "distance": 3.2, "duration": 0.28,
+    "damageTakenIncrease": 0.20, "debuffDuration": 5,
+    "primaryRange": 64, "projectileSpeed": 16, "projectileLifetime": 4
+  },
+  "sword": {
+    "name": "Lunging strike", "primaryName": "Sword swing",
+    "primaryDescription": "Swing the sword through the sector in front of you. Walls block the strike.",
+    "description": "Dash toward the cursor and strike enemies in front of you once each. Terrain and bodies can stop the dash; it grants no invulnerability.",
+    "upgrade": "Future upgrades increase the lunge distance.",
+    "mana": 60, "cooldown": 4, "damage": 2.5, "distance": 4, "duration": 0.24,
+    "primaryRange": 2.4, "strikeRange": 2.8, "primaryWindow": 0.18, "secondaryWindow": 0.34,
+    "sectorDot": 0.35, "projectileSpeed": 16, "projectileLifetime": 4
+  },
+  "wand": {
+    "name": "Chain lightning", "primaryName": "Arcane bolt",
+    "primaryDescription": "Fire a lightning bolt toward the cursor. The bolt stops at its first collision.",
+    "description": "Strike an enemy near the cursor, then jump to nearby visible enemies. Each enemy can be struck once; walls block each link.",
+    "upgrade": "Future upgrades increase the number of lightning jumps.",
+    "mana": 100, "cooldown": 5, "damage": 3.5, "range": 14, "jumpRange": 5, "targets": 4, "jumpDelay": 0.12,
+    "primaryRange": 64, "projectileSpeed": 16, "projectileLifetime": 4
+  }
+}

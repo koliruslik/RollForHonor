@@ -42,17 +42,14 @@ public partial class ArenaHud
 
     private void RefreshHints()
     {
-        _hints.GetParent<Control>().Visible = !_inventory.Visible && !_character.Visible && !_pause.Visible && !_settings.Visible && !_reference.Visible;
+        _hints.GetParent<Control>().Visible = !_inventory.Visible && !_character.Visible && !_pause.Visible && !_settings.Visible && !_reference.Visible && !_skillsWindow.Visible;
         _hints.Text = string.Join("\n",
         [
             L.Format($"{Binding("arena_forward")} {Binding("arena_left")} {Binding("arena_back")} {Binding("arena_right")}  Move"),
             L.Format($"{Binding("rfh_zoom_in")} / {Binding("rfh_zoom_out")}  Zoom"),
-            L.Format($"{Binding("rfh_inventory")}  Inventory"),
-            L.Format($"{Binding("rfh_character")}  Character"),
-            L.Format($"{Binding("rfh_menu")}  Menu"),
-            L.Format($"{Binding("rfh_reference")}  Reference"),
             L.Format($"{Binding("rfh_auto_gold")}  Auto gold pickup"),
             L.Format($"{Binding("rfh_primary")}  Attack"),
+            L.Format($"{Binding("rfh_skill2")}  Secondary attack"),
             L.Format($"{Binding("rfh_target")}  Select / clear target")
         ]);
     }

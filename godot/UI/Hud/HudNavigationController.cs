@@ -4,6 +4,7 @@ using Godot;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Reference;
 using RollForHonor.Godot.UI.Settings;
+using RollForHonor.Godot.UI.Skills;
 
 namespace RollForHonor.Godot.UI.Hud;
 
@@ -22,10 +23,12 @@ internal sealed class HudNavigationController
     private bool _ownsPause;
     private bool _previousPause;
     private bool _referenceReturnToPause;
+    private readonly WeaponSkillsWindow _skills;
+    private bool _skillsReturnToPause;
 
     internal HudNavigationController(SceneTree tree, Panel pause, ColorRect shade, SettingsPanel settings,
         ReferencePanel reference, InspectionStack inspector, Action prepareReference,
-        Func<IReadOnlyList<ReferenceEntry>> captureReference, Action changed, Action reloadPreferences)
+        Func<IReadOnlyList<ReferenceEntry>> captureReference, Action changed, Action reloadPreferences, WeaponSkillsWindow skills)
     {
         _tree = tree;
         _pause = pause;
@@ -37,8 +40,10 @@ internal sealed class HudNavigationController
         _captureReference = captureReference;
         _changed = changed;
         _reloadPreferences = reloadPreferences;
+        _skills = skills;
         settings.Closed += ReturnToPause;
         reference.Closed += CloseReference;
+        skills.Closed += CloseSkills;
     }
 
     internal void TogglePause()
@@ -62,7 +67,7 @@ internal sealed class HudNavigationController
 
     internal void ToggleReference()
     {
-        if (_settings.Visible)
+        if (_settings.Visible || _skills.Visible)
         {
             return;
         }
@@ -80,11 +85,31 @@ internal sealed class HudNavigationController
         Refresh();
     }
 
+    internal void ToggleSkills()
+    {
+        if (_settings.Visible || _reference.Visible)
+        {
+            return;
+        }
+
+        if (_skills.Visible)
+        {
+            _skills.Close();
+            return;
+        }
+
+        _skillsReturnToPause = _pause.Visible;
+        _pause.Hide();
+        _prepareReference();
+        _skills.Open();
+        Refresh();
+    }
+
     internal void Refresh()
     {
-        _shade.Visible = _pause.Visible || _reference.Visible;
+        _shade.Visible = _pause.Visible || _reference.Visible || _skills.Visible;
         _inspector.Visible = _inspector.Count > 0 && !_pause.Visible && !_settings.Visible;
-        var active = _pause.Visible || _settings.Visible || _reference.Visible;
+        var active = _pause.Visible || _settings.Visible || _reference.Visible || _skills.Visible;
 
         if (active && !_ownsPause)
         {
@@ -111,6 +136,7 @@ internal sealed class HudNavigationController
     {
         _settings.Closed -= ReturnToPause;
         _reference.Closed -= CloseReference;
+        _skills.Closed -= CloseSkills;
         ReleasePause();
     }
 
@@ -125,6 +151,12 @@ internal sealed class HudNavigationController
     {
         _inspector.Clear();
         _pause.Visible = _referenceReturnToPause;
+        Refresh();
+    }
+
+    private void CloseSkills()
+    {
+        _pause.Visible = _skillsReturnToPause;
         Refresh();
     }
 

@@ -1,11 +1,17 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Chickensoft.GoDotTest;
 using Godot;
+using RollForHonor.Application.Equipment.Services;
+using RollForHonor.Domain.Items.Equipment.Models;
+using RollForHonor.Domain.Combat.Resolution.Models;
+using RollForHonor.Domain.Combat.Damage.Models;
 using RollForHonor.Godot;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.CombatDemo;
+using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Hud;
 using RollForHonor.Godot.UI.Inventory;
@@ -144,15 +150,140 @@ public sealed class GodotPinnedInspectionTest : TestClass
             stack.Count.ShouldBe(2);
             stack.GetNode<Label>("Level0/Card/Title").Text.ShouldBe("Damage breakdown");
             var breakdown = stack.GetNode<RichTextLabel>("Level0/Card/Body");
-            breakdown.GetParsedText().ShouldContain("Armor reduction");
+            breakdown.GetParsedText().ShouldContain("Weapon dice");
+            breakdown.GetParsedText().ShouldNotContain("ceil(");
+            breakdown.GetParsedText().ShouldNotContain("Critical check");
+            breakdown.GetParsedText().ShouldNotContain("Critical d20");
             breakdown.EmitSignal(RichTextLabel.SignalName.MetaClicked, "0");
-            stack.Count.ShouldBe(3);
+            stack.Count.ShouldBe(2);
+            CombatInspectionTopics.Damage(((ResolvedCombat)combat.LastContact.Impact.Outcome).Resolution.Result.Target).Links.Count.ShouldBe(0);
             history.CreateDiceHistoryTopic().Links.Count.ShouldBe(1);
         }
         finally
         {
             combat.Free();
             arena.Free();
+        }
+    }
+
+    /// <summary>A real secondary hit retains its skill stage in one scrollable card across a locale change and pinning.</summary>
+    /// <returns>Completes after physical contact and native card rendering.</returns>
+    [Test]
+    public async Task SecondaryDamageUsesOneLocalizedScrollableCard()
+    {
+        var arena = CreateArena();
+        try
+        {
+            var state = arena.GetParent<GameBootstrap>().CombatState;
+            var bow = state.ReadEquipment(arena.Player.CombatantId).OwnedItems.Values.Single(item => item.Base.Id == "ashen-longbow");
+            new EquipmentService(state).EquipItem(arena.Player.CombatantId, bow.Id, EquipmentSlot.Weapon)
+                .ShouldBe(RollForHonor.Application.Equipment.Models.EquipmentChangeStatus.Applied);
+            var ring = state.ReadEquipment(arena.Player.CombatantId).OwnedItems.Values.Single(item => item.Base.Id == "oathkeeper-ring");
+            new EquipmentService(state).EquipItem(arena.Player.CombatantId, ring.Id, EquipmentSlot.RingLeft)
+                .ShouldBe(RollForHonor.Application.Equipment.Models.EquipmentChangeStatus.Applied);
+            var target = arena.GetNode<DemoCombatant>("Targets/CourtyardTarget");
+            target.Position = arena.Player.Position + Vector3.Forward * 4;
+            ResolvedCombat committed = null;
+            arena.Player.GetRequiredComponent<ProjectileAttack>().ContactCompleted += (contact, _, _) =>
+            {
+                if (contact.Impact is { IsCommitted: true, Outcome: ResolvedCombat result })
+                {
+                    committed = result;
+                }
+            };
+            var start = arena.Player.GetRequiredComponent<WeaponSkills>().RequestSecondary(target.AimPoint);
+            for (var frame = 0; frame < 180 && committed is null; frame++)
+            {
+                await TestScene.ToSignal(TestScene.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            }
+
+            committed.ShouldNotBeNull();
+            var result = committed.Resolution.Result.Target;
+            var stage = result.DamageResolution.AfterDefenses.Breakdown.Steps.Single(step => step.Type == DamageStepType.SkillBaseMultiplier);
+            stage.Multiplier.ShouldBe(1.75m);
+            var topic = CombatInspectionTopics.Damage(result);
+            topic.Links.ShouldBeEmpty();
+            var stack = arena.GetNode<InspectionStack>("Presentation/Root/Design/Inspections");
+            stack.Open(topic, new Vector2(440, 24));
+            var pane = stack.GetNode<InspectionPane>("Level0");
+            pane.GetNode<Button>("Card/Pin").EmitSignal(BaseButton.SignalName.Pressed);
+            var body = pane.GetNode<RichTextLabel>("Card/Body");
+
+            foreach (var locale in new[] { "en", "uk" })
+            {
+                TranslationServer.SetLocale(locale);
+                await Frames(4);
+                stack.Count.ShouldBe(1);
+                pane.IsPinned.ShouldBeTrue();
+                body.GetParsedText().ShouldContain(locale == "en" ? "Skill base damage" : "Базова шкода навички");
+                body.GetParsedText().ShouldContain("×1.75");
+                body.ScrollActive.ShouldBeTrue();
+                pane.Size.Y.ShouldBeLessThanOrEqualTo(stack.Size.Y - 32);
+                body.GetVScrollBar().Value = 0;
+                await Capture($"damage-{locale}-top.png");
+                body.GetVScrollBar().Value = body.GetVScrollBar().MaxValue;
+                await Capture($"damage-{locale}-bottom.png");
+            }
+        }
+        finally
+        {
+            TranslationServer.SetLocale("en");
+            arena.Free();
+        }
+    }
+
+    /// <summary>No-op defenses and critical checks stay hidden; real mitigation, weakness and critical scaling remain visible.</summary>
+    [Test]
+    public void DamageCardOnlyShowsEffectiveChanges()
+    {
+        foreach (var changed in new[] { false, true })
+        {
+            var raw = new DamagePacket([new(DamageType.Slashing, 10), new(DamageType.Fire, 8)]);
+            var critical = changed ? new DamagePacket([new(DamageType.Slashing, 20), new(DamageType.Fire, 16)]) : raw;
+            var armored = changed ? new DamagePacket([new(DamageType.Slashing, 12), new(DamageType.Fire, 16)]) : raw;
+            var final = changed ? new DamagePacket([new(DamageType.Slashing, 12), new(DamageType.Fire, 20)]) : raw;
+            var stages = new DamageBreakdown([
+                new(DamageStepType.WeaponRoll, new DamagePacket([]), raw),
+                new(DamageStepType.CriticalCheck, raw, critical, changed ? 2 : 1,
+                    decisionRoll: new(new(1, 20), [20], 20)),
+                new(DamageStepType.ArmorMitigation, critical, armored),
+                new(DamageStepType.ResistanceMitigation, armored, final)
+            ]);
+            var result = new TargetCombatResult(new(Guid.NewGuid()), null, null,
+                new(new(new DamageBreakdown(stages.Steps.Take(2).ToArray()), critical), new(stages, final)), [], false);
+            var topic = CombatInspectionTopics.Damage(result);
+            var text = string.Join("\n", topic.Facts.Select(fact => fact.Text));
+            topic.Links.ShouldBeEmpty();
+            text.ShouldNotContain("ceil(");
+            text.ShouldNotContain("Critical check");
+            text.ShouldNotContain("Critical d20");
+            if (changed)
+            {
+                text.ShouldContain("Critical damage");
+                text.ShouldContain("×2");
+                text.ShouldContain("Armor reduction");
+                text.ShouldContain("Slashing  20 → 12");
+                text.ShouldContain("Resistance reduction");
+                text.ShouldContain("Fire  16 → 20");
+                text.ShouldNotContain("Fire  16 → 16");
+            }
+            else
+            {
+                text.ShouldNotContain("Critical damage");
+                text.ShouldNotContain("Armor reduction");
+                text.ShouldNotContain("Resistance reduction");
+                text.ShouldNotContain("×1");
+            }
+        }
+    }
+
+    private async Task Capture(string name)
+    {
+        var directory = OS.GetEnvironment("RFH_DAMAGE_BREAKDOWN_CAPTURE_DIRECTORY");
+        if (!string.IsNullOrEmpty(directory))
+        {
+            await TestScene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            TestScene.GetViewport().GetTexture().GetImage().SavePng(Path.Combine(directory, name)).ShouldBe(Error.Ok);
         }
     }
 

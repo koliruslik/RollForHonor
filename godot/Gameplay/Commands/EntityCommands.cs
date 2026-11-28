@@ -19,3 +19,11 @@ public sealed record AttackAt(Vector3 Point) : IEntityCommand
     /// <inheritdoc />
     public void Execute(DynamicEntity actor) => actor.GetRequiredComponent<ProjectileAttack>().RequestAttack(Point);
 }
+
+/// <summary>Requests the actor's secondary weapon skill independently of the input source.</summary>
+/// <param name="Point">World-space aim point captured by the controller.</param>
+public sealed record SecondaryAttackAt(Vector3 Point) : IEntityCommand
+{
+    /// <inheritdoc />
+    public void Execute(DynamicEntity actor) => actor.GetRequiredComponent<WeaponSkills>().RequestSecondary(Point);
+}

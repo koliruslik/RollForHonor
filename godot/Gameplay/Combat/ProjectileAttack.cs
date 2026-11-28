@@ -10,8 +10,7 @@ using RollForHonor.Godot.Gameplay.Projectiles;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
-/// <summary>Starts accepted attacks and maps physical contacts to the current Application combat session.</summary>
-/// <remarks>Temporary single-projectile implementation. When multiple attack types are introduced, extract a convenient attack selection and delivery model rather than expanding this component with attack-specific branches. The final format is not decided.</remarks>
+/// <summary>Starts attacks through Application and forwards contacts from the selected physical delivery.</summary>
 public partial class ProjectileAttack : EntityComponent
 {
     /// <summary>Gets the projectile launch height above the actor's feet in world units.</summary>
@@ -28,6 +27,12 @@ public partial class ProjectileAttack : EntityComponent
 
     /// <summary>Gets or sets an optional launch-time content provider, such as the currently equipped weapon.</summary>
     public Func<AttackDefinition>? AttackProvider { get; set; }
+
+    /// <summary>Gets or sets the primary delivery; null retains the scene's straight projectile.</summary>
+    public Action<AttackInstance, Vector3>? PrimaryDelivery { get; set; }
+
+    /// <summary>Gets or sets the actor's optional faction/target eligibility filter.</summary>
+    public Func<Node3D, bool>? CanHit { get; set; }
 
     private AttackInitiationService? _attacks;
 
@@ -49,12 +54,21 @@ public partial class ProjectileAttack : EntityComponent
         _projectile = projectile;
     }
 
-    /// <summary>Requests one straight projectile attack toward an actual world-space aim point, spawning only after acceptance.</summary>
+    /// <summary>Requests the current primary attack, creating its selected delivery only after acceptance.</summary>
     /// <param name="point">World-space aim point, including the desired flight height.</param>
     /// <returns>The Application launch response.</returns>
     /// <exception cref="InvalidOperationException">The actor has not been connected to its session.</exception>
     /// <exception cref="ArgumentException">The aim point cannot produce a finite nonzero flight direction.</exception>
-    public AttackStartResult RequestAttack(Vector3 point)
+    public AttackStartResult RequestAttack(Vector3 point) => RequestAttack(point, AttackProvider?.Invoke() ?? _attack, PrimaryDelivery);
+
+    /// <summary>Starts a selected skill once and creates its delivery only after admission.</summary>
+    /// <param name="point">Finite world-space aim point distinct from the launch origin.</param>
+    /// <param name="definition">Captured skill costs, damage, cooldown and contact rules.</param>
+    /// <param name="delivery">Accepted delivery callback, or null for the configured projectile.</param>
+    /// <returns>The actual launch response, including cost or cooldown rejection.</returns>
+    /// <exception cref="InvalidOperationException">The component has not been configured.</exception>
+    /// <exception cref="ArgumentException">The aim direction is zero or nonfinite.</exception>
+    public AttackStartResult RequestAttack(Vector3 point, AttackDefinition definition, Action<AttackInstance, Vector3>? delivery)
     {
         if (_attacks is null)
         {
@@ -68,7 +82,7 @@ public partial class ProjectileAttack : EntityComponent
             throw new ArgumentException("Aim must define a finite nonzero flight direction.", nameof(point));
         }
 
-        var started = _attacks.Start(Guid.NewGuid(), Host.CombatantId, AttackProvider?.Invoke() ?? _attack);
+        var started = _attacks.Start(Guid.NewGuid(), Host.CombatantId, definition);
         LaunchCompleted?.Invoke(started);
         if (started.Attack is not { } attack)
         {
@@ -76,16 +90,42 @@ public partial class ProjectileAttack : EntityComponent
         }
 
         LastAttack = attack;
-        var projectile = _projectile.Instantiate<AirborneProjectile>();
-        projectile.Initialize(attack, Host, direction, body => ResolveBody(attack, body));
-        Host.GetParent().AddChild(projectile);
-        projectile.GlobalPosition = origin;
+        if (delivery is not null)
+        {
+            delivery(attack, point);
+            return started;
+        }
+
+        SpawnProjectile(attack, point);
 
         return started;
     }
 
-    private void ResolveBody(AttackInstance attack, Node3D body)
+    /// <summary>Spawns the configured straight projectile for an already accepted launch.</summary>
+    /// <param name="attack">The accepted Application instance.</param>
+    /// <param name="point">World-space destination used to capture direction.</param>
+    /// <returns>The spawned projectile, allowing presentation to attach a matching visual.</returns>
+    public AirborneProjectile SpawnProjectile(AttackInstance attack, Vector3 point)
     {
+        var origin = Host.GlobalPosition + Vector3.Up * ShotHeight;
+        var projectile = _projectile.Instantiate<AirborneProjectile>();
+        projectile.Initialize(attack, Host, point - origin, body => ResolveBody(attack, body));
+        Host.GetParent().AddChild(projectile);
+        projectile.GlobalPosition = origin;
+
+        return projectile;
+    }
+
+    /// <summary>Forwards an observed physical contact and publishes the actual result to presentation.</summary>
+    /// <param name="attack">The accepted instance shared by this delivery's contacts.</param>
+    /// <param name="body">The physically observed recipient or environment body.</param>
+    public void ResolveBody(AttackInstance attack, Node3D body)
+    {
+        if (body is ICombatBody && CanHit?.Invoke(body) == false)
+        {
+            return;
+        }
+
         var target = body is ICombatBody combatant ? combatant.CombatantId : Host.CombatantId;
         var input = _state.Read(Host.CombatantId, target);
         var contact = body is ICombatBody ? attack.ResolveContact(target) : attack.ContactEnvironment();

@@ -247,10 +247,7 @@ public partial class ItemUpgradeWindow : Panel
         if (_selected.Base.Weapon is { } weapon)
         {
             PropertyLine(L.Format($"Attack speed  {weapon.AttacksPerSecond:0.##}/s"));
-            if (weapon.ManaCost > 0)
-            {
-                PropertyLine(L.Format($"Mana cost  {weapon.ManaCost:0.##}"));
-            }
+            PropertyLine(L.Text("Basic attack — no mana cost"));
 
             var before = ItemBaseScaling.WeaponDamage(_selected);
             var after = next is null ? before : ItemBaseScaling.WeaponDamage(next);

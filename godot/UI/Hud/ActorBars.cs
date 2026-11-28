@@ -80,6 +80,13 @@ public partial class ActorBars : Control
                                 fontSize: 11, modulate: HonorTheme.Parchment);
                         }
                     }
+
+                    if (state.Effects.Any(effect => effect.Definition is RollForHonor.Domain.Combat.Effects.Models.DamageTakenEffectDefinition))
+                    {
+                        var position = point + new Vector2(36 + index * 24, -6);
+                        DrawRect(new Rect2(position, new Vector2(20, 20)), HonorTheme.Ink);
+                        DrawTextureRect(GD.Load<Texture2D>("res://UI/Assets/skill-bow.svg"), new Rect2(position, new Vector2(20, 20)), false);
+                    }
                 }
             }
 

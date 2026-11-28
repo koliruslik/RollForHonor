@@ -29,6 +29,14 @@ public partial class EnemyController : EntityComponent
     [Export]
     public float AttackRange { get; set; } = 7;
 
+    /// <summary>Gets or sets the shared weapon template used by unequipped enemy instances.</summary>
+    [Export(PropertyHint.Enum, "bow,sword,wand")]
+    public string WeaponBranch { get; set; } = "bow";
+
+    /// <summary>Gets or sets whether the controller chooses ready, affordable secondary skills.</summary>
+    [Export]
+    public bool UseSecondarySkills { get; set; }
+
     /// <summary>Gets whether the latest decision observed a visible living target in detection range.</summary>
     public bool HasVisibleTarget { get; private set; }
 
@@ -39,6 +47,7 @@ public partial class EnemyController : EntityComponent
     private DynamicEntity? _target;
     private ICombatStateAdapter _state = null!;
     private Func<bool> _canAttack = null!;
+    private Func<bool>? _canSecondary;
 
     /// <inheritdoc />
     public override void OnComponentsInitialized()
@@ -71,6 +80,11 @@ public partial class EnemyController : EntityComponent
         }
 
         HasVisibleTarget = true;
+        if (_motor.IsBursting)
+        {
+            return;
+        }
+
         Host.GetRequiredComponent<CombatAwareness>().Selection.Select(_target.CombatantId);
         var horizontal = new Vector3(offset.X, 0, offset.Z);
 
@@ -79,7 +93,9 @@ public partial class EnemyController : EntityComponent
             _visual.Rotation = new Vector3(0, Mathf.Atan2(-horizontal.X, -horizontal.Z), 0);
         }
 
-        if (distance > AttackRange)
+        var skills = Host.GetRequiredComponent<WeaponSkills>();
+        var range = skills.Branch == "sword" ? Math.Min(AttackRange, skills.Template.Parameters.GetProperty("primaryRange").GetSingle()) : AttackRange;
+        if (distance > range)
         {
             _motor.MovementIntent = horizontal.Normalized();
             return;
@@ -87,7 +103,11 @@ public partial class EnemyController : EntityComponent
 
         _motor.StopHorizontalMotion();
 
-        if (_canAttack())
+        if (UseSecondarySkills && _canSecondary?.Invoke() == true)
+        {
+            _commands.Enqueue(new SecondaryAttackAt(_target.AimPoint));
+        }
+        else if (_canAttack())
         {
             _commands.Enqueue(new AttackAt(_target.AimPoint));
         }
@@ -97,9 +117,10 @@ public partial class EnemyController : EntityComponent
     /// <param name="target">The actor to detect and attack.</param>
     /// <param name="state">The current session's combat-state reader.</param>
     /// <param name="canAttack">Checks the configured attack cooldown against the shared game clock.</param>
+    /// <param name="canSecondary">Optional authoritative secondary readiness and affordability query.</param>
     /// <exception cref="ArgumentNullException">A required dependency is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Ranges are nonfinite, nonpositive or firing range exceeds detection range.</exception>
-    public void Configure(DynamicEntity target, ICombatStateAdapter state, Func<bool> canAttack)
+    public void Configure(DynamicEntity target, ICombatStateAdapter state, Func<bool> canAttack, Func<bool>? canSecondary = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(state);
@@ -114,6 +135,7 @@ public partial class EnemyController : EntityComponent
         _target = target;
         _state = state;
         _canAttack = canAttack;
+        _canSecondary = canSecondary;
     }
 
     private bool CanSeeTarget()

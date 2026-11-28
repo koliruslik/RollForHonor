@@ -12,16 +12,18 @@ public static class GameInputBindings
     {
         Add("rfh_inventory", Key.I);
         Add("rfh_character", Key.C);
+        Add("rfh_skills", Key.K);
+        Add("rfh_upgrades", Key.U);
         Add("rfh_reference", Key.H);
         Add("rfh_menu", Key.Escape);
         Add("rfh_details", Key.Alt);
         Add("rfh_pickup", Key.G);
         Add("rfh_auto_gold", Key.G, ctrl: true);
-        Add("rfh_skill2", Key.Q);
+        AddMouse("rfh_skill2", MouseButton.Right);
         Add("rfh_skill3", Key.E);
         Add("rfh_skill4", Key.F);
-        AddMouse("rfh_primary", MouseButton.Right);
-        AddMouse("rfh_target", MouseButton.Left);
+        AddMouse("rfh_primary", MouseButton.Left);
+        AddMouse("rfh_target", MouseButton.Middle);
         AddMouse("rfh_zoom_in", MouseButton.WheelUp);
         AddMouse("rfh_zoom_out", MouseButton.WheelDown);
     }
@@ -51,6 +53,7 @@ public static class GameInputBindings
         {
             MouseButton.Right => L.Text("RMB"),
             MouseButton.Left => L.Text("LMB"),
+            MouseButton.Middle => L.Text("MMB"),
             MouseButton.WheelUp => L.Text("Wheel up"),
             MouseButton.WheelDown => L.Text("Wheel down"),
             _ => "—"
