@@ -90,7 +90,7 @@ public static class CombatGlossary
         return key.Type switch
         {
             StatType.CriticalRollBonus => new(L.Text("Critical roll bonus"), L.Text("Added to a separate critical d20. A result of 20 or more is critical. +3 makes natural 17–20 critical. This bonus does not improve the primary attack roll."), HonorTheme.Brass, [new(L.Text("Critical damage bonus"), HonorTheme.Brass, CriticalDamage), new(L.Text("Hit quality"), HonorTheme.Parchment, HitQuality)]),
-            StatType.CharacterLevel => new(L.Text("Level"), L.Text("The current level cap is 10. Level changes do not automatically raise health, mana or combat stats and do not heal. XP and attribute-point awards are not configured yet."), HonorTheme.Brass),
+            StatType.CharacterLevel => new(L.Text("Level"), L.Text("The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."), HonorTheme.Brass),
             StatType.Strength => new(L.Text("Strength"), L.Text("Required to equip Strength-branch items. Allocated Strength does not directly increase physical damage."), HonorTheme.Brass),
             StatType.Dexterity => new(L.Text("Dexterity"), L.Text("Required to equip Dexterity-branch items. Allocated Dexterity does not directly add evasion or attack speed."), HonorTheme.Brass),
             StatType.Constitution => new(L.Text("Constitution"), L.Text("Planned role: maximum health and resistances. These allocated points do not change defenses yet; the conversion formulas are not configured."), HonorTheme.Brass),
@@ -104,7 +104,9 @@ public static class CombatGlossary
             StatType.AttackModifier => Accuracy(),
             StatType.MaxHealth => new(L.Text("Maximum health"), L.Text("The character's health limit. Raising the limit does not heal the character; lowering it clamps current health."), HonorTheme.Parchment),
             StatType.MaxMana => new(L.Text("Maximum mana"), L.Text("The character's mana limit. Raising the limit does not refill mana; lowering it clamps the current balance."), HonorTheme.Parchment),
-            StatType.AttackSpeed => new(L.Text("Attack speed"), L.Text("Multiplies the equipped weapon attack cadence. Increased bonuses add together; mana cost per attack stays the same."), HonorTheme.Parchment),
+            StatType.AttackSpeed => new(L.Text("Attack speed"), L.Text("Multiplies weapon attack cadence and shortens wand charge time. Increased bonuses add together; mana cost per attack stays the same."), HonorTheme.Parchment),
+            StatType.ProjectileSpeed => new(L.Text("Projectile speed"), L.Text("Multiplies projectile travel speed, captured when an attack starts. It does not shorten attack cooldowns or wand charging and does not accelerate melee or chain-lightning jumps."), HonorTheme.Parchment),
+            StatType.ExperienceGain => new(L.Text("Experience gain"), L.Text("Multiplies experience awarded immediately for a confirmed monster defeat. Increased bonuses add together, the result rounds upward, and each defeat awards experience once."), HonorTheme.Parchment),
             StatType.MovementSpeed => new(L.Text("Movement speed"), L.Text("Character movement speed. The character sheet shows its percentage change from the unmodified starting speed."), HonorTheme.Parchment),
             StatType.CriticalChance => new(L.Text("Critical chance"), L.Text("Reserved stat. The current attack rules use d20 quality; this independent chance is not rolled by combat yet."), HonorTheme.Parchment),
             StatType.CriticalMultiplier => CriticalDamage(),

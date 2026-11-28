@@ -13,6 +13,21 @@ namespace RollForHonor.Godot.UI.Inventory;
 /// <summary>Formats actual item data for the game interface without introducing separate stat arithmetic.</summary>
 public static class ItemPresentation
 {
+    /// <summary>Formats captured equipment requirements independently of rarity and displayed item level.</summary>
+    /// <param name="requirements">The item's minimum character level and branch attribute.</param>
+    /// <returns>A localized level/attribute row with any unreleased-content restriction.</returns>
+    public static string Requirements(EquipmentRequirement requirements)
+    {
+        var text = L.Format($"Required level: {requirements.Level}");
+
+        if (requirements.Attribute is { } attribute)
+        {
+            text += " · " + L.Format($"{attribute}: {requirements.Value}");
+        }
+
+        return requirements.Released ? text : text + "\n" + L.Text("This item is not available yet.");
+    }
+
     /// <summary>Shows the retained dice-plus-flat formula and captured scaling for detailed inspection.</summary>
     /// <param name="component">The actual captured base damage component.</param>
     /// <param name="addedDamage">Nonnegative flat item damage applied after base scaling.</param>
@@ -64,14 +79,8 @@ public static class ItemPresentation
     /// <summary>Gets the enhancement glow color independently of item rarity.</summary>
     /// <param name="enhancement">The captured enhancement level.</param>
     /// <returns>Green at +3, blue at +5, purple at +7, gold at +10, or transparent below +3.</returns>
-    public static Color EnhancementGlow(int enhancement) => enhancement switch
-    {
-        >= 10 => new("dfb76b"),
-        >= 7 => new("b39bd0"),
-        >= 5 => new("78a9c9"),
-        >= 3 => new("8fb697"),
-        _ => Colors.Transparent
-    };
+    public static Color EnhancementGlow(int enhancement) =>
+        RollForHonor.Godot.Content.Items.ItemEnhancementVisuals.Color(enhancement);
 
     /// <summary>Maps current rarity categories to distinguishable text and border colors.</summary>
     /// <param name="rarity">The item's explicit rarity.</param>
@@ -278,6 +287,8 @@ public static class ItemPresentation
             StatType.MaxHealth => L.Text("maximum health"),
             StatType.MaxMana => L.Text("maximum mana"),
             StatType.AttackSpeed => L.Text("attack speed"),
+            StatType.ProjectileSpeed => L.Text("projectile speed"),
+            StatType.ExperienceGain => L.Text("experience gain"),
             StatType.MovementSpeed => L.Text("movement speed"),
             StatType.AttackModifier => L.Text("accuracy"),
             StatType.CriticalMultiplier => L.Text("critical damage bonus"),

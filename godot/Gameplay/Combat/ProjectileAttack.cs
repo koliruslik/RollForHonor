@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using Godot;
 using RollForHonor.Application.Combat.Models;
 using RollForHonor.Application.Combat.Ports;
@@ -28,8 +29,8 @@ public partial class ProjectileAttack : EntityComponent
     /// <summary>Gets or sets an optional launch-time content provider, such as the currently equipped weapon.</summary>
     public Func<AttackDefinition>? AttackProvider { get; set; }
 
-    /// <summary>Gets or sets the primary delivery; null retains the scene's straight projectile.</summary>
-    public Action<AttackInstance, Vector3>? PrimaryDelivery { get; set; }
+    /// <summary>Gets or sets a host primary-request handler, allowing charge before launch admission.</summary>
+    public Func<Vector3, AttackStartResult>? PrimaryRequestProvider { get; set; }
 
     /// <summary>Gets or sets the actor's optional faction/target eligibility filter.</summary>
     public Func<Node3D, bool>? CanHit { get; set; }
@@ -40,26 +41,35 @@ public partial class ProjectileAttack : EntityComponent
     private AttackDefinition _attack = null!;
 
     private PackedScene _projectile = null!;
+    private readonly Dictionary<string, AttackInstance> _latestByKey = new();
 
     /// <summary>Supplies scene-owned combat services, attack content and delivery scene.</summary>
     /// <param name="attacks">The current session's launch service.</param>
     /// <param name="state">The adapter supplying consistent combat views for contact presentation.</param>
     /// <param name="attack">The attack definition selected by the scene.</param>
     /// <param name="projectile">The physical projectile scene instantiated after launch acceptance.</param>
+    /// <remarks>Explicit reconfiguration clears a previous host primary-request handler; weapon composition may attach a new one afterward.</remarks>
     public void Configure(AttackInitiationService attacks, ICombatStateAdapter state, AttackDefinition attack, PackedScene projectile)
     {
         _attacks = attacks;
         _state = state;
         _attack = attack;
         _projectile = projectile;
+        PrimaryRequestProvider = null;
     }
 
     /// <summary>Requests the current primary attack, creating its selected delivery only after acceptance.</summary>
     /// <param name="point">World-space aim point, including the desired flight height.</param>
-    /// <returns>The Application launch response.</returns>
+    /// <returns>The Application launch response, or Charging while a host-owned wind-up awaits release.</returns>
     /// <exception cref="InvalidOperationException">The actor has not been connected to its session.</exception>
     /// <exception cref="ArgumentException">The aim point cannot produce a finite nonzero flight direction.</exception>
-    public AttackStartResult RequestAttack(Vector3 point) => RequestAttack(point, AttackProvider?.Invoke() ?? _attack, PrimaryDelivery);
+    public AttackStartResult RequestAttack(Vector3 point) => PrimaryRequestProvider?.Invoke(point)
+        ?? RequestAttack(point, AttackProvider?.Invoke() ?? _attack, null);
+
+    /// <summary>Reads the latest accepted instance for one cooldown key, independently of later weapon changes.</summary>
+    /// <param name="key">The source-local cooldown key.</param>
+    /// <returns>The latest accepted attack, or null before that skill has launched.</returns>
+    public AttackInstance? LatestAttack(string key) => _latestByKey.GetValueOrDefault(key);
 
     /// <summary>Starts a selected skill once and creates its delivery only after admission.</summary>
     /// <param name="point">Finite world-space aim point distinct from the launch origin.</param>
@@ -83,13 +93,17 @@ public partial class ProjectileAttack : EntityComponent
         }
 
         var started = _attacks.Start(Guid.NewGuid(), Host.CombatantId, definition);
+        if (started.Attack is { } accepted)
+        {
+            LastAttack = accepted;
+            _latestByKey[definition.Key] = accepted;
+        }
         LaunchCompleted?.Invoke(started);
         if (started.Attack is not { } attack)
         {
             return started;
         }
 
-        LastAttack = attack;
         if (delivery is not null)
         {
             delivery(attack, point);

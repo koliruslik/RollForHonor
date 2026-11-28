@@ -88,6 +88,21 @@ public partial class GreyboxArena
 
     private void CreateMonsterLoot(Enemy enemy)
     {
+        var monster = GameLootCatalog.Monsters.Single(entry => entry.GetProperty("id").GetString() == "sentinel");
+        var experience = _runtime.CombatState.TryAwardExperience(Player.CombatantId, enemy.CombatantId,
+            monster.GetProperty("experience").GetInt64(), RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);
+
+        if (experience is not null)
+        {
+            var hud = GetNode<ArenaHud>("Presentation");
+            hud.RecordAction(L.Format($"Gained {experience.Amount} experience."));
+
+            if (experience.Level > experience.PreviousLevel)
+            {
+                hud.RecordAction(L.Format($"Reached level {experience.Level}."));
+            }
+        }
+
         var loot = GameLootCatalog.Roll("sentinel", enemy.CombatantId, new RandomDiceRoller(_roundRandom),
             _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck)));
         PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);

@@ -38,6 +38,7 @@ public partial class ItemUpgradeWindow : Panel
     private Button _enhance;
     private Button _evolve;
     private Button _reroll;
+    private CheckButton _valuesOnly;
     private readonly Dictionary<Button, ItemUpgradeQuote> _actions = [];
     private readonly HashSet<string> _locked = new(StringComparer.Ordinal);
     private string _selectedId;
@@ -84,10 +85,20 @@ public partial class ItemUpgradeWindow : Panel
         content.AddChild(_evolve);
         _affixHeading = UiLayout.Text("", 14, HonorTheme.Muted);
         content.AddChild(_affixHeading);
+        _valuesOnly = new CheckButton { Name = "RerollValuesOnly" };
+        L.SetText(_valuesOnly, L.Text("Reroll values only · keep tiers · no locks"));
+        _valuesOnly.Toggled += _ =>
+        {
+            _locked.Clear();
+            Rebuild();
+        };
+        content.AddChild(_valuesOnly);
         _affixRows = new VBoxContainer { Name = "AffixRows", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _affixRows.AddThemeConstantOverride("separation", 6);
         content.AddChild(_affixRows);
-        _reroll = ActionButton("Reroll", ItemUpgradeOperation.Reroll);
+        _reroll = UiLayout.Button("", () => Execute(_valuesOnly.ButtonPressed ? ItemUpgradeOperation.RerollValues : ItemUpgradeOperation.Reroll), true);
+        _reroll.Name = "Reroll";
+        _reroll.CustomMinimumSize = new(0, 42);
         content.AddChild(_reroll);
         _status = UiLayout.Place(this, UiLayout.Text("", 14, HonorTheme.Muted), new Rect2(20, 752, 740, 56));
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -216,9 +227,12 @@ public partial class ItemUpgradeWindow : Panel
         _luck = enhance.Luck;
         _actions[_enhance] = enhance;
         _actions[_evolve] = evolve;
-        _actions[_reroll] = Quote(ItemUpgradeOperation.Reroll);
+        _actions[_reroll] = Quote(_valuesOnly.ButtonPressed ? ItemUpgradeOperation.RerollValues : ItemUpgradeOperation.Reroll);
         var limit = ItemUpgradeContent.Rules.EnhancementLimit(_selected.Rarity);
-        _progression.Text = L.Format($"{_selected.Rarity} · Enhancement +{_selected.Progression.Enhancement}/{limit}");
+        var nextLevel = (enhance.Result ?? evolve.Result)?.ItemLevel;
+        _progression.Text = L.Format($"{_selected.Rarity} · Enhancement +{_selected.Progression.Enhancement}/{limit}")
+            + "\n" + L.Format($"Item level (ilvl): {_selected.ItemLevel}")
+            + (nextLevel is { } level ? L.Format($" → {level}") : "");
         _evolve.Visible = _selected.Rarity != ItemRarity.Legendary && _selected.Progression.Enhancement >= limit;
         BuildBaseProperties(enhance.Result ?? evolve.Result);
         var capacity = ItemRuleContent.LoadRarityRules().GetCapacity(_selected.Rarity);
@@ -247,7 +261,6 @@ public partial class ItemUpgradeWindow : Panel
         if (_selected.Base.Weapon is { } weapon)
         {
             PropertyLine(L.Format($"Attack speed  {weapon.AttacksPerSecond:0.##}/s"));
-            PropertyLine(L.Text("Basic attack — no mana cost"));
 
             var before = ItemBaseScaling.WeaponDamage(_selected);
             var after = next is null ? before : ItemBaseScaling.WeaponDamage(next);
@@ -299,10 +312,11 @@ public partial class ItemUpgradeWindow : Panel
         {
             Name = "Lock",
             ToggleMode = true,
+            Disabled = _valuesOnly.ButtonPressed,
             ButtonPressed = _locked.Contains(affix.Id),
             CustomMinimumSize = new(36, 36),
             Flat = true,
-            TooltipText = L.Text("Lock affix")
+            TooltipText = L.Text(_valuesOnly.ButtonPressed ? "Value reroll affects every affix. Locks are unavailable." : "Lock affix")
         };
         row.AddChild(toggle);
         var icon = UiLayout.Place(toggle, UiLayout.Icon("affix-lock"), new Rect2(2, 2, 32, 32));
@@ -310,13 +324,19 @@ public partial class ItemUpgradeWindow : Panel
         icon.Modulate = _locked.Contains(affix.Id) ? HonorTheme.Brass : new Color(1, 1, 1, 0.2f);
         var text = string.Join("\n", affix.Modifiers
             .Take(ItemInspectionTopics.GroupLabel(affix) is null ? affix.Modifiers.Count : 1)
-            .Select((modifier, index) => ItemInspectionTopics.FormatModifier(affix, modifier, index, false)));
+            .Select((modifier, index) => ItemInspectionTopics.FormatModifier(affix, modifier, index, _detailed)));
         var label = UiLayout.Text(text, 16);
+        label.Name = "AffixDetails";
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         row.AddChild(label);
         toggle.Toggled += value =>
         {
+            if (_valuesOnly.ButtonPressed)
+            {
+                return;
+            }
+
             if (value)
             {
                 _locked.Add(affix.Id);
@@ -340,8 +360,9 @@ public partial class ItemUpgradeWindow : Panel
             return;
         }
 
-        var balance = _state.ReadGoldWallet(_owner).Balance;
-        _wallet.Text = L.Format($"Gold: {balance}");
+        var wallet = _state.ReadGoldWallet(_owner);
+        var balance = wallet.Balance;
+        _wallet.Text = wallet.Infinite ? L.Text("Gold: ∞") : L.Format($"Gold: {balance}");
         var read = _selected is null ? null : _state.ReadUpgrade(_owner, _selected.Id, ItemUpgradeContent.Rules.ResourceId);
         foreach (var pair in _actions)
         {
@@ -351,7 +372,7 @@ public partial class ItemUpgradeWindow : Panel
             {
                 status = read.Defeated ? ItemUpgradeStatus.Defeated
                     : !ReferenceEquals(read.Item, quote.Item) || read.Luck != quote.Luck ? ItemUpgradeStatus.Stale
-                    : balance < quote.Cost.Amount ? ItemUpgradeStatus.InsufficientFunds : ItemUpgradeStatus.Ready;
+                    : !wallet.Infinite && balance < quote.Cost.Amount ? ItemUpgradeStatus.InsufficientFunds : ItemUpgradeStatus.Ready;
             }
 
             pair.Key.Disabled = status != ItemUpgradeStatus.Ready || GetTree().Paused;
@@ -367,7 +388,9 @@ public partial class ItemUpgradeWindow : Panel
         }
 
         _status.Text = _selected is null ? L.Text("Drag an item into the empty slot to upgrade it.") : _failure
-            ?? L.Text("Green values show the next upgrade. Click an empty affix slot to fill it.");
+            ?? L.Text(_valuesOnly.ButtonPressed
+                ? "Hold Alt for tier and quality. Reroll all values within their tiers; locks are unavailable."
+                : "Hold Alt for tier and quality. Green values show the next upgrade.");
     }
 
     private void Execute(ItemUpgradeOperation operation)
@@ -416,6 +439,7 @@ public partial class ItemUpgradeWindow : Panel
         ItemUpgradeOperation.Enhance => "Enhance",
         ItemUpgradeOperation.Evolve => "Evolve",
         ItemUpgradeOperation.Reroll => "Reroll unlocked affixes",
+        ItemUpgradeOperation.RerollValues => "Reroll all values within tiers",
         _ => "+ Empty affix slot"
     });
 

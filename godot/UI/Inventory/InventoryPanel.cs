@@ -116,7 +116,8 @@ public partial class InventoryPanel : Control
 
     /// <summary>Displays the current wallet without treating currency as a bag item.</summary>
     /// <param name="balance">The authoritative nonnegative gold quantity.</param>
-    public void RefreshGold(long balance) => L.SetText(_gold, L.Format($"Gold: {balance}"));
+    /// <param name="infinite">Whether administrative free-gold mode is active.</param>
+    public void RefreshGold(long balance, bool infinite = false) => L.SetText(_gold, infinite ? L.Text("Gold: ∞") : L.Format($"Gold: {balance}"));
 
     /// <summary>Shows feedback for a rejected item action above the inventory hints.</summary>
     /// <param name="message">The short action result.</param>

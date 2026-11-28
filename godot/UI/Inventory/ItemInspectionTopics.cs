@@ -19,11 +19,12 @@ public static class ItemInspectionTopics
         var facts = RollForHonor.Domain.Items.Services.ItemBaseScaling.Modifiers(item)
             .Select(modifier => new InspectionFact(ItemPresentation.Modifier(modifier), CombatGlossary.StatColor(modifier.Key)))
             .ToList();
+        facts.Insert(0, new(L.Format($"Item level (ilvl): {item.ItemLevel}"), HonorTheme.Brass));
+        facts.Insert(0, new(ItemPresentation.Requirements(item.Base.Requirements), HonorTheme.Muted));
 
         if (item.Base.Weapon is { } weapon)
         {
             facts.Insert(0, new(L.Format($"Attack speed {weapon.AttacksPerSecond:0.##}/s"), HonorTheme.Parchment));
-            facts.Insert(1, new(L.Text("Basic attack — no mana cost"), HonorTheme.Muted));
             facts.AddRange(RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(item)
                 .SelectMany(part => new[]
                 {

@@ -1818,389 +1818,473 @@
 	"enabled": true
   },
   {
-	"id": "added-physical",
-	"name_en": "Added Physical Damage",
-	"name_uk": "Додаткова фізична шкода",
-	"effect": "added",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "flat",
-	"precision": 0,
-	"category": "prefix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 1,
-		"maximum": 2,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 2,
-		"maximum": 3,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 3,
-		"maximum": 4,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 4,
-		"maximum": 6,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 5,
-		"maximum": 8,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 7,
-		"maximum": 10,
-		"tier_id": "T1"
-	  }
+  "id": "added-physical",
+  "name_en": "Added Physical Damage",
+  "name_uk": "Додаткова фізична шкода",
+  "effect": "added",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "flat",
+  "precision": 0,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Piercing",
-	  "Bludgeoning",
-      "Slashing"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 2,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 2,
+	  "maximum": 3,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 3,
+	  "maximum": 4,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 4,
+	  "maximum": 6,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 5,
+	  "maximum": 8,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 7,
+	  "maximum": 10,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Piercing",
+	"Bludgeoning",
+    "Slashing"
+  ],
+  "enabled": true
+},
   {
-	"id": "increased-physical",
-	"name_en": "Increased Physical Damage",
-	"name_uk": "Збільшення фізичної шкоди",
-	"effect": "increased",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "prefix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 0.05,
-		"maximum": 0.08,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 0.09,
-		"maximum": 0.13,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.14,
-		"maximum": 0.19,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.2,
-		"maximum": 0.27,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.28,
-		"maximum": 0.36,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.37,
-		"maximum": 0.48,
-		"tier_id": "T1"
-	  }
+  "id": "increased-physical",
+  "name_en": "Increased Physical Damage",
+  "name_uk": "Збільшення фізичної шкоди",
+  "effect": "increased",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.03,
+	  "maximum": 0.03,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Piercing",
-	  "Bludgeoning",
-      "Slashing"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.05,
+	  "maximum": 0.08,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.09,
+	  "maximum": 0.13,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.14,
+	  "maximum": 0.19,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.2,
+	  "maximum": 0.27,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.28,
+	  "maximum": 0.36,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.37,
+	  "maximum": 0.48,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Piercing",
+	"Bludgeoning",
+    "Slashing"
+  ],
+  "enabled": true
+},
   {
-	"id": "added-elemental",
-	"name_en": "Added Elemental Damage",
-	"name_uk": "Додаткова стихійна шкода",
-	"effect": "added",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "flat",
-	"precision": 0,
-	"category": "prefix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 1,
-		"maximum": 2,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 2,
-		"maximum": 3,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 3,
-		"maximum": 4,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 4,
-		"maximum": 6,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 5,
-		"maximum": 8,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 7,
-		"maximum": 10,
-		"tier_id": "T1"
-	  }
+  "id": "added-elemental",
+  "name_en": "Added Elemental Damage",
+  "name_uk": "Додаткова стихійна шкода",
+  "effect": "added",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "flat",
+  "precision": 0,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Fire",
-	  "Cold",
-      "Lightning"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 2,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 2,
+	  "maximum": 3,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 3,
+	  "maximum": 4,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 4,
+	  "maximum": 6,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 5,
+	  "maximum": 8,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 7,
+	  "maximum": 10,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Fire",
+	"Cold",
+    "Lightning"
+  ],
+  "enabled": true
+},
   {
-	"id": "increased-elemental",
-	"name_en": "Increased Elemental Damage",
-	"name_uk": "Збільшення стихійної шкоди",
-	"effect": "increased",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "prefix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 0.05,
-		"maximum": 0.08,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 0.09,
-		"maximum": 0.13,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.14,
-		"maximum": 0.19,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.2,
-		"maximum": 0.27,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.28,
-		"maximum": 0.36,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.37,
-		"maximum": 0.48,
-		"tier_id": "T1"
-	  }
+  "id": "increased-elemental",
+  "name_en": "Increased Elemental Damage",
+  "name_uk": "Збільшення стихійної шкоди",
+  "effect": "increased",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.03,
+	  "maximum": 0.03,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Fire",
-	  "Cold",
-      "Lightning"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.05,
+	  "maximum": 0.08,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.09,
+	  "maximum": 0.13,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.14,
+	  "maximum": 0.19,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.2,
+	  "maximum": 0.27,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.28,
+	  "maximum": 0.36,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.37,
+	  "maximum": 0.48,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Fire",
+	"Cold",
+    "Lightning"
+  ],
+  "enabled": true
+},
   {
-	"id": "global-damage",
-	"name_en": "Increased Damage",
-	"name_uk": "Збільшення всієї шкоди",
-	"effect": "increased",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 8,
-	"min_tier": 5,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "prefix",
-	"tiers": {
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.08,
-		"maximum": 0.12,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.13,
-		"maximum": 0.18,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.19,
-		"maximum": 0.25,
-		"tier_id": "T1"
-	  }
+  "id": "global-damage",
+  "name_en": "Increased Damage",
+  "name_uk": "Збільшення всієї шкоди",
+  "effect": "increased",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 8,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.02,
+	  "maximum": 0.02,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Piercing",
-	  "Bludgeoning",
-	  "Slashing",
-	  "Fire",
-	  "Cold",
-      "Lightning"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.03,
+	  "maximum": 0.03,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.05,
+	  "maximum": 0.05,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.06,
+	  "maximum": 0.06,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.08,
+	  "maximum": 0.12,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.13,
+	  "maximum": 0.18,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.19,
+	  "maximum": 0.25,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Piercing",
+	"Bludgeoning",
+	"Slashing",
+	"Fire",
+	"Cold",
+    "Lightning"
+  ],
+  "enabled": true
+},
   {
-	"id": "life-leech",
-	"name_en": "Life Leech",
-	"name_uk": "Викрадення здоров’я",
-	"effect": "life_leech",
-	"slots": [
-	  "weapon",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 10,
-	"min_tier": 4,
-	"unit": "fraction",
-	"precision": 4,
-	"category": "prefix",
-	"tiers": {
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.005,
-		"maximum": 0.008,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.009,
-		"maximum": 0.013,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.014,
-		"maximum": 0.02,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.021,
-		"maximum": 0.03,
-		"tier_id": "T1"
-	  }
+  "id": "life-leech",
+  "name_en": "Life Leech",
+  "name_uk": "Викрадення здоров’я",
+  "effect": "life_leech",
+  "slots": [
+	"weapon",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 10,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 4,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.0013,
+	  "maximum": 0.0013,
+	  "tier_id": "T7"
 	},
-	"enabled": false
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.0025,
+	  "maximum": 0.0025,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.0037,
+	  "maximum": 0.0037,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.005,
+	  "maximum": 0.008,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.009,
+	  "maximum": 0.013,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.014,
+	  "maximum": 0.02,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.021,
+	  "maximum": 0.03,
+	  "tier_id": "T1"
+	}
   },
+  "enabled": false
+},
   {
-	"id": "mana-leech",
-	"name_en": "Mana Leech",
-	"name_uk": "Викрадення мани",
-	"effect": "mana_leech",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 15,
-	"min_tier": 4,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "prefix",
-	"tiers": {
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.01,
-		"maximum": 0.02,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.02,
-		"maximum": 0.03,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.03,
-		"maximum": 0.05,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.05,
-		"maximum": 0.07,
-		"tier_id": "T1"
-	  }
+  "id": "mana-leech",
+  "name_en": "Mana Leech",
+  "name_uk": "Викрадення мани",
+  "effect": "mana_leech",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 15,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T7"
 	},
-	"enabled": false
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.01,
+	  "maximum": 0.02,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.02,
+	  "maximum": 0.03,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.03,
+	  "maximum": 0.05,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.05,
+	  "maximum": 0.07,
+	  "tier_id": "T1"
+	}
   },
+  "enabled": false
+},
   {
 	"id": "strength",
 	"name_en": "Strength",
@@ -2478,48 +2562,72 @@
 	"enabled": true
   },
   {
-	"id": "all-attributes",
-	"name_en": "All Attributes",
-	"name_uk": "Усі атрибути",
-	"effect": "attribute",
-	"slots": [
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 8,
-	"min_tier": 5,
-	"unit": "flat",
-	"precision": 0,
-	"category": "suffix",
-	"tiers": {
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 1,
-		"maximum": 2,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 3,
-		"maximum": 4,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 5,
-		"maximum": 6,
-		"tier_id": "T1"
-	  }
+  "id": "all-attributes",
+  "name_en": "All Attributes",
+  "name_uk": "Усі атрибути",
+  "effect": "attribute",
+  "slots": [
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 8,
+  "min_tier": 1,
+  "unit": "flat",
+  "precision": 0,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
 	},
-	"attributes": [
-	  "Strength",
-	  "Dexterity",
-	  "Intelligence",
-      "Luck"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 1,
+	  "maximum": 2,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 3,
+	  "maximum": 4,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 5,
+	  "maximum": 6,
+	  "tier_id": "T1"
+	}
   },
+  "attributes": [
+	"Strength",
+	"Dexterity",
+	"Intelligence",
+    "Luck"
+  ],
+  "enabled": true
+},
   {
 	"id": "resist-piercing",
 	"name_en": "Piercing Resistance",
@@ -2929,182 +3037,218 @@
 	"enabled": true
   },
   {
-	"id": "resist-physical",
-	"name_en": "All Physical Resistances",
-	"name_uk": "Опір усій фізичній шкоді",
-	"effect": "resistance",
-	"slots": [
-	  "body",
-	  "helmet",
-	  "boots",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "suffix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 0.02,
-		"maximum": 0.03,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 0.04,
-		"maximum": 0.05,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.06,
-		"maximum": 0.08,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.09,
-		"maximum": 0.12,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.13,
-		"maximum": 0.16,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.17,
-		"maximum": 0.21,
-		"tier_id": "T1"
-	  }
+  "id": "resist-physical",
+  "name_en": "All Physical Resistances",
+  "name_uk": "Опір усій фізичній шкоді",
+  "effect": "resistance",
+  "slots": [
+	"body",
+	"helmet",
+	"boots",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Piercing",
-	  "Bludgeoning",
-      "Slashing"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.02,
+	  "maximum": 0.03,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.04,
+	  "maximum": 0.05,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.06,
+	  "maximum": 0.08,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.09,
+	  "maximum": 0.12,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.13,
+	  "maximum": 0.16,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.17,
+	  "maximum": 0.21,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Piercing",
+	"Bludgeoning",
+    "Slashing"
+  ],
+  "enabled": true
+},
   {
-	"id": "resist-elemental",
-	"name_en": "All Elemental Resistances",
-	"name_uk": "Опір усій стихійній шкоді",
-	"effect": "resistance",
-	"slots": [
-	  "body",
-	  "helmet",
-	  "boots",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 25,
-	"min_tier": 2,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "suffix",
-	"tiers": {
-	  "2": {
-		"min_ilvl": 5,
-		"minimum": 0.02,
-		"maximum": 0.03,
-		"tier_id": "T6"
-	  },
-	  "3": {
-		"min_ilvl": 10,
-		"minimum": 0.04,
-		"maximum": 0.05,
-		"tier_id": "T5"
-	  },
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.06,
-		"maximum": 0.08,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.09,
-		"maximum": 0.12,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.13,
-		"maximum": 0.16,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.17,
-		"maximum": 0.21,
-		"tier_id": "T1"
-	  }
+  "id": "resist-elemental",
+  "name_en": "All Elemental Resistances",
+  "name_uk": "Опір усій стихійній шкоді",
+  "effect": "resistance",
+  "slots": [
+	"body",
+	"helmet",
+	"boots",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 25,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Fire",
-	  "Cold",
-      "Lightning"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.02,
+	  "maximum": 0.03,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.04,
+	  "maximum": 0.05,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.06,
+	  "maximum": 0.08,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.09,
+	  "maximum": 0.12,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.13,
+	  "maximum": 0.16,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.17,
+	  "maximum": 0.21,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Fire",
+	"Cold",
+    "Lightning"
+  ],
+  "enabled": true
+},
   {
-	"id": "resist-all",
-	"name_en": "All Resistances",
-	"name_uk": "Усі опори",
-	"effect": "resistance",
-	"slots": [
-	  "body",
-	  "helmet",
-	  "boots",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 8,
-	"min_tier": 5,
-	"unit": "fraction",
-	"precision": 2,
-	"category": "suffix",
-	"tiers": {
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.03,
-		"maximum": 0.05,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.06,
-		"maximum": 0.08,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.09,
-		"maximum": 0.12,
-		"tier_id": "T1"
-	  }
+  "id": "resist-all",
+  "name_en": "All Resistances",
+  "name_uk": "Усі опори",
+  "effect": "resistance",
+  "slots": [
+	"body",
+	"helmet",
+	"boots",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 8,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T7"
 	},
-	"types": [
-	  "Piercing",
-	  "Bludgeoning",
-	  "Slashing",
-	  "Fire",
-	  "Cold",
-      "Lightning"
-	],
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.01,
+	  "maximum": 0.01,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.02,
+	  "maximum": 0.02,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.02,
+	  "maximum": 0.02,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.03,
+	  "maximum": 0.05,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.06,
+	  "maximum": 0.08,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.09,
+	  "maximum": 0.12,
+	  "tier_id": "T1"
+	}
   },
+  "types": [
+	"Piercing",
+	"Bludgeoning",
+	"Slashing",
+	"Fire",
+	"Cold",
+    "Lightning"
+  ],
+  "enabled": true
+},
   {
 	"id": "hp-regen",
 	"name_en": "Health Regeneration",
@@ -3236,124 +3380,190 @@
 	"enabled": true
   },
   {
-	"id": "accuracy",
-	"name_en": "Accuracy",
-	"name_uk": "Точність",
-	"effect": "accuracy",
-	"slots": [
-	  "weapon",
-	  "offhand",
-      "amulet"
-	],
-	"weight": 8,
-	"min_tier": 5,
-	"unit": "flat",
-	"precision": 0,
-	"category": "suffix",
-	"tiers": {
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 1,
-		"maximum": 1,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 2,
-		"maximum": 2,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 3,
-		"maximum": 3,
-		"tier_id": "T1"
-	  }
+  "id": "accuracy",
+  "name_en": "Accuracy",
+  "name_uk": "Точність",
+  "effect": "accuracy",
+  "slots": [
+	"weapon",
+	"offhand",
+    "amulet"
+  ],
+  "weight": 8,
+  "min_tier": 1,
+  "unit": "flat",
+  "precision": 0,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
 	},
-	"enabled": true
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 2,
+	  "maximum": 2,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 3,
+	  "maximum": 3,
+	  "tier_id": "T1"
+	}
   },
+  "enabled": true
+},
   {
-	"id": "critical-bonus",
-	"name_en": "Critical Roll Bonus",
-	"name_uk": "Бонус критичного кидка",
-	"effect": "critical_bonus",
-	"slots": [
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 6,
-	"min_tier": 5,
-	"unit": "flat",
-	"precision": 0,
-	"category": "suffix",
-	"tiers": {
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 1,
-		"maximum": 1,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 2,
-		"maximum": 2,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 3,
-		"maximum": 3,
-		"tier_id": "T1"
-	  }
+  "id": "critical-bonus",
+  "name_en": "Critical Roll Bonus",
+  "name_uk": "Бонус критичного кидка",
+  "effect": "critical_bonus",
+  "slots": [
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 6,
+  "min_tier": 1,
+  "unit": "flat",
+  "precision": 0,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
 	},
-	"enabled": false
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 2,
+	  "maximum": 2,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 3,
+	  "maximum": 3,
+	  "tier_id": "T1"
+	}
   },
+  "enabled": false
+},
   {
-	"id": "critical-multiplier",
-	"name_en": "Critical Damage Multiplier",
-	"name_uk": "Множник критичної шкоди",
-	"effect": "critical_multiplier",
-	"slots": [
-	  "weapon",
-	  "offhand",
-	  "amulet",
-	  "ring1",
-      "ring2"
-	],
-	"weight": 15,
-	"min_tier": 4,
-	"unit": "multiplier",
-	"precision": 2,
-	"category": "suffix",
-	"tiers": {
-	  "4": {
-		"min_ilvl": 20,
-		"minimum": 0.1,
-		"maximum": 0.15,
-		"tier_id": "T4"
-	  },
-	  "5": {
-		"min_ilvl": 35,
-		"minimum": 0.16,
-		"maximum": 0.22,
-		"tier_id": "T3"
-	  },
-	  "6": {
-		"min_ilvl": 50,
-		"minimum": 0.23,
-		"maximum": 0.3,
-		"tier_id": "T2"
-	  },
-	  "7": {
-		"min_ilvl": 70,
-		"minimum": 0.31,
-		"maximum": 0.4,
-		"tier_id": "T1"
-	  }
+  "id": "critical-multiplier",
+  "name_en": "Critical Damage Multiplier",
+  "name_uk": "Множник критичної шкоди",
+  "effect": "critical_multiplier",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 15,
+  "min_tier": 1,
+  "unit": "multiplier",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.03,
+	  "maximum": 0.03,
+	  "tier_id": "T7"
 	},
-	"enabled": false
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.05,
+	  "maximum": 0.05,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.08,
+	  "maximum": 0.08,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.1,
+	  "maximum": 0.15,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.16,
+	  "maximum": 0.22,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.23,
+	  "maximum": 0.3,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.31,
+	  "maximum": 0.4,
+	  "tier_id": "T1"
+	}
   },
+  "enabled": false
+},
   {
 	"id": "poison-on-hit",
 	"name_en": "Chance to Poison on Hit",
@@ -3365,7 +3575,7 @@
 	"weight": 40,
 	"min_tier": 1,
 	"unit": "chance; d4 per tick",
-	"precision": 2,
+	"precision": 4,
 	"category": "prefix",
 	"enabled": true,
 	"description_en": "Successful hits can apply an independent poison stack. Each stack deals pure damage once per second for five seconds. Armor, resistances, criticals and damage bonuses do not change its ticks.",
@@ -3373,49 +3583,49 @@
 	"tiers": {
 	  "1": {
 		"min_ilvl": 1,
-		"minimum": 0.1,
+		"minimum": 0.05,
 		"maximum": 0.1,
 		"tier_id": "T7",
 		"status_dice": 1
 	  },
 	  "2": {
 		"min_ilvl": 5,
-		"minimum": 0.15,
+		"minimum": 0.10,
 		"maximum": 0.15,
 		"tier_id": "T6",
 		"status_dice": 1
 	  },
 	  "3": {
 		"min_ilvl": 10,
-		"minimum": 0.2,
+		"minimum": 0.15,
 		"maximum": 0.2,
 		"tier_id": "T5",
 		"status_dice": 1
 	  },
 	  "4": {
 		"min_ilvl": 20,
-		"minimum": 0.25,
+		"minimum": 0.20,
 		"maximum": 0.25,
 		"tier_id": "T4",
 		"status_dice": 2
 	  },
 	  "5": {
 		"min_ilvl": 35,
-		"minimum": 0.3,
+		"minimum": 0.25,
 		"maximum": 0.3,
 		"tier_id": "T3",
 		"status_dice": 2
 	  },
 	  "6": {
 		"min_ilvl": 50,
-		"minimum": 0.35,
+		"minimum": 0.30,
 		"maximum": 0.35,
 		"tier_id": "T2",
 		"status_dice": 3
 	  },
 	  "7": {
 		"min_ilvl": 70,
-		"minimum": 0.4,
+		"minimum": 0.35,
 		"maximum": 0.4,
 		"tier_id": "T1",
 		"status_dice": 3
@@ -3434,55 +3644,55 @@
 	"weight": 40,
 	"min_tier": 1,
 	"unit": "chance; d4 per tick",
-	"precision": 2,
+	"precision": 4,
 	"category": "prefix",
 	"enabled": true,
 	"tiers": {
 	  "1": {
 		"min_ilvl": 1,
-		"minimum": 0.2,
+		"minimum": 0.15,
 		"maximum": 0.2,
 		"tier_id": "T7",
 		"status_dice": 1
 	  },
 	  "2": {
 		"min_ilvl": 5,
-		"minimum": 0.25,
+		"minimum": 0.20,
 		"maximum": 0.25,
 		"tier_id": "T6",
 		"status_dice": 1
 	  },
 	  "3": {
 		"min_ilvl": 10,
-		"minimum": 0.3,
+		"minimum": 0.25,
 		"maximum": 0.3,
 		"tier_id": "T5",
 		"status_dice": 1
 	  },
 	  "4": {
 		"min_ilvl": 20,
-		"minimum": 0.35,
+		"minimum": 0.30,
 		"maximum": 0.35,
 		"tier_id": "T4",
 		"status_dice": 2
 	  },
 	  "5": {
 		"min_ilvl": 35,
-		"minimum": 0.4,
+		"minimum": 0.35,
 		"maximum": 0.4,
 		"tier_id": "T3",
 		"status_dice": 2
 	  },
 	  "6": {
 		"min_ilvl": 50,
-		"minimum": 0.45,
+		"minimum": 0.40,
 		"maximum": 0.45,
 		"tier_id": "T2",
 		"status_dice": 3
 	  },
 	  "7": {
 		"min_ilvl": 70,
-		"minimum": 0.5,
+		"minimum": 0.45,
 		"maximum": 0.5,
 		"tier_id": "T1",
 		"status_dice": 3
@@ -3501,59 +3711,182 @@
 	"weight": 40,
 	"min_tier": 1,
 	"unit": "chance; d4 per tick",
-	"precision": 2,
+	"precision": 4,
 	"category": "prefix",
 	"enabled": true,
 	"tiers": {
 	  "1": {
 		"min_ilvl": 1,
-		"minimum": 0.1,
+		"minimum": 0.05,
 		"maximum": 0.1,
 		"tier_id": "T7",
 		"status_dice": 1
 	  },
 	  "2": {
 		"min_ilvl": 5,
-		"minimum": 0.15,
+		"minimum": 0.10,
 		"maximum": 0.15,
 		"tier_id": "T6",
 		"status_dice": 1
 	  },
 	  "3": {
 		"min_ilvl": 10,
-		"minimum": 0.2,
+		"minimum": 0.15,
 		"maximum": 0.2,
 		"tier_id": "T5",
 		"status_dice": 1
 	  },
 	  "4": {
 		"min_ilvl": 20,
-		"minimum": 0.25,
+		"minimum": 0.20,
 		"maximum": 0.25,
 		"tier_id": "T4",
 		"status_dice": 2
 	  },
 	  "5": {
 		"min_ilvl": 35,
-		"minimum": 0.3,
+		"minimum": 0.25,
 		"maximum": 0.3,
 		"tier_id": "T3",
 		"status_dice": 2
 	  },
 	  "6": {
 		"min_ilvl": 50,
-		"minimum": 0.35,
+		"minimum": 0.30,
 		"maximum": 0.35,
 		"tier_id": "T2",
 		"status_dice": 2
 	  },
 	  "7": {
 		"min_ilvl": 70,
-		"minimum": 0.4,
+		"minimum": 0.35,
 		"maximum": 0.4,
 		"tier_id": "T1",
 		"status_dice": 3
 	  }
 	}
-  }
+  },
+{
+  "id": "projectile-speed",
+  "name_en": "Projectile Speed",
+  "name_uk": "Швидкість снарядів",
+  "effect": "projectile_speed",
+  "slots": [
+	"weapon",
+	"offhand",
+    "amulet"
+  ],
+  "weight": 35,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.1,
+	  "maximum": 0.15,
+	  "tier_id": "T7"
+	},
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.16,
+	  "maximum": 0.22,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.23,
+	  "maximum": 0.3,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.31,
+	  "maximum": 0.4,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.41,
+	  "maximum": 0.5,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.51,
+	  "maximum": 0.65,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.66,
+	  "maximum": 0.8,
+	  "tier_id": "T1"
+	}
+  },
+  "enabled": true
+},
+{
+  "id": "experience-gain",
+  "name_en": "Increased Experience Gain",
+  "name_uk": "Збільшення отримуваного досвіду",
+  "effect": "experience_gain",
+  "slots": [
+	"helmet",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 35,
+  "min_tier": 1,
+  "unit": "fraction",
+  "precision": 2,
+  "category": "suffix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 0.05,
+	  "maximum": 0.1,
+	  "tier_id": "T7"
+	},
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 0.11,
+	  "maximum": 0.15,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 0.16,
+	  "maximum": 0.2,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 0.21,
+	  "maximum": 0.25,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 0.26,
+	  "maximum": 0.35,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 0.36,
+	  "maximum": 0.45,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 0.46,
+	  "maximum": 0.6,
+	  "tier_id": "T1"
+	}
+  },
+  "enabled": true
+}
 ]

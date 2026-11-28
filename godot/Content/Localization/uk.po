@@ -1784,7 +1784,7 @@ msgid "critical multiplier"
 msgstr "Множник критичної шкоди"
 
 msgid "Gold and equipment roll independently. Gold is collected from the ground. Each equipment group grants at most one item; rarity, slot and base are separate choices. Each rarity affix slot has an independent 55% occupancy chance. Families are weighted without replacement.\n\nLuck affects affix tiers, quality and gold quantity. Occurrence and rarity keep the fixed probabilities shown here. T1 is strongest; T7 is weakest. High-level bases are available in admin tools, but Sentinel drops only item level 1. Training targets grant no loot."
-msgstr "Золото й екіпіровка розігруються незалежно. Золото потрібно підбирати із землі. Група екіпіровки дає щонайбільше один предмет; рідкість, слот і база обираються окремо. Кожне місце під афікс заповнюється незалежно із шансом 55%. Сімейства обираються за вагами без повторень.\n\nУдача впливає на тир, якість афіксів і кількість золота. Шанси випадіння та рідкості фіксовані й наведені в таблиці. T1 — найсильніший, T7 — найслабший. Бази високого рівня доступні в адмінінструментах; Вартовий дає лише предмети 1 рівня. Тренувальні цілі не дають здобичі."
+msgstr "Золото й екіпіровка розігруються незалежно. Золото потрібно підбирати із землі. Група екіпіровки дає щонайбільше один предмет; рідкість, слот і база обираються окремо. Кожне місце під афікс заповнюється незалежно із шансом 55%. Сімейства обираються за вагами без повторень.\n\nУдача впливає на ранг, якість афіксів і кількість золота. Шанси випадіння та рідкості фіксовані й наведені в таблиці. T1 — найсильніший, T7 — найслабший. Бази високого рівня доступні в адмінінструментах; Вартовий дає лише предмети 1 рівня. Тренувальні цілі не дають здобичі."
 
 msgid "Item level: {0}\nGold: 100%, {1}–{2}\nQuantity: min + floor((max − min) × (min(100, d100 + Luck) − 1) / 99)\n\nEquipment per kill:\n{3}\n\nSlot conditional on equipment:\n{4}\n\nBases within the selected slot have equal weights. Sandbox Sentinel uses this same profile."
 msgstr "Рівень предмета: {0}\nЗолото: 100%, {1}–{2}\nКількість: min + floor((max − min) × (min(100, d100 + Удача) − 1) / 99)\n\nЕкіпіровка за вбивство:\n{3}\n\nСлот за умови випадіння екіпіровки:\n{4}\n\nБази всередині обраного слота мають однакові ваги. Вартовий з адмінінструментів використовує цей самий профіль."
@@ -1793,7 +1793,7 @@ msgid "{0}\nSlot: {1}\nMinimum item level: {2}\nWeight within eligible slot pool
 msgstr "{0}\nСлот: {1}\nМінімальний рівень предмета: {2}\nВага серед доступних баз слота: {3}\n\n{4}{5}"
 
 msgid "{0}\n{1}\nSlots: {2}\nFamily weight: {3}\nCategory: {4}\n\n{5}\n\nT1 is strongest. Family weights are independent of tier and quality rolls."
-msgstr "{0}\n{1}\nСлоти: {2}\nВага сімейства: {3}\nКатегорія: {4}\n\n{5}\n\nT1 — найсильніший. Ваги сімейств не залежать від кидків тиру та якості."
+msgstr "{0}\n{1}\nСлоти: {2}\nВага сімейства: {3}\nКатегорія: {4}\n\n{5}\n\nT1 — найсильніший. Ваги сімейств не залежать від кидків рангу та якості."
 
 msgid "Multiplies the equipped weapon attack cadence. Increased bonuses add together; mana cost per attack stays the same."
 msgstr "Множить частоту атак спорядженої зброї. Бонуси Increased додаються; витрата мани за одну атаку не змінюється."
@@ -1940,13 +1940,13 @@ msgid "The bag has 12 columns and 5 rows. A 2×3 item needs six free cells in a 
 msgstr "Сумка має 12 стовпців і 5 рядків. Для предмета 2×3 потрібні шість вільних клітинок прямокутником. Перетягуй предмети, щоб змінити їхнє розміщення. Спорядження звільняє клітинки сумки; для зняття екіпіровки потрібне вільне місце. Розширення сумки та повороту предметів поки немає."
 
 msgid "Base properties are always on that base. Affixes add rolled bonuses on top, such as +8 health or +10% fire resistance. Base properties do not use affix slots. Hold Alt on an item to see each affix range, quality and tier. The Affixes tab lists every family."
-msgstr "Властивості бази є на кожному такому предметі. Афікси додають випадкові бонуси, наприклад +8 здоров’я або +10% опору вогню. Властивості бази не займають місць під афікси. Затисни Alt на предметі, щоб побачити діапазон, якість і тир кожного афікса. У вкладці «Афікси» є повна таблиця."
+msgstr "Властивості бази є на кожному такому предметі. Афікси додають випадкові бонуси, наприклад +8 здоров’я або +10% опору вогню. Властивості бази не займають місць під афікси. Затисни Alt на предметі, щоб побачити діапазон, якість і ранг кожного афікса. У вкладці «Афікси» є повна таблиця."
 
 msgid "T7 is the weakest tier and T1 is the strongest. A stronger tier has a higher item-level requirement. Level-1 drops use the weakest available tier. Luck improves the tier roll but cannot bypass the item-level requirement. The Affixes table shows every value range and level requirement."
-msgstr "T7 — найслабший тир, T1 — найсильніший. Для сильнішого тиру потрібен вищий рівень предмета. На предметах 1 рівня доступний найслабший тир. Удача покращує кидок тиру, але не скасовує вимогу до рівня. У таблиці афіксів наведені всі діапазони та вимоги."
+msgstr "T7 — найслабший ранг, T1 — найсильніший. Для сильнішого рангу потрібен вищий рівень предмета. На предметах 1 рівня доступний найслабший ранг. Удача покращує кидок рангу, але не скасовує вимогу до рівня. У таблиці афіксів наведені всі діапазони та вимоги."
 
 msgid "After choosing an affix tier, roll d100 and add Luck, up to 100. A result of 1 gives the minimum value; 100 gives the maximum. For example, a 6–10 health affix with quality 100 gives +10 health. Looking at or picking up an item never rerolls its bonuses."
-msgstr "Після вибору тиру кидається d100 і додається Удача, щонайбільше до 100. Результат 1 дає мінімальне значення, 100 — максимальне. Наприклад, афікс здоров’я з діапазоном 6–10 і якістю 100 дає +10 здоров’я. Перегляд і підбір предмета не змінюють його бонусів."
+msgstr "Після вибору рангу кидається d100 і додається Удача, щонайбільше до 100. Результат 1 дає мінімальне значення, 100 — максимальне. Наприклад, афікс здоров’я з діапазоном 6–10 і якістю 100 дає +10 здоров’я. Перегляд і підбір предмета не змінюють його бонусів."
 
 msgid "Flat adds a number: +5 health turns 100 health into 105. Increased bonuses add together: +10% and +20% make +30%. More bonuses multiply separately. +10 percentage points of fire resistance means 20% becomes 30%; it is not a 10% relative increase."
 msgstr "Flat додає число: +5 здоров’я перетворює 100 на 105. Бонуси Increased додаються: +10% і +20% разом дають +30%. Бонуси More множаться окремо. +10 відсоткових пунктів опору вогню перетворює 20% на 30%; це не відносне збільшення на 10%."
@@ -1955,7 +1955,7 @@ msgid "Common items have no affixes. Uncommon can have up to 2, Rare 4, Epic 6 a
 msgstr "Звичайні предмети не мають афіксів. Незвичайні можуть мати до 2, рідкісні — до 4, епічні — до 6, легендарні — до 8. Кожне місце під афікс має окремий шанс 55% заповнитися при випадінні предмета. Тому легендарний предмет може мати менше ніж 8 афіксів."
 
 msgid "Strength, Dexterity, Constitution, Intelligence and Luck appear on the character sheet. Luck already improves affix tier rolls, affix quality and gold quantity. The other four attributes do not yet add derived combat bonuses. Experience, level-ups and spending attribute points are planned."
-msgstr "У вікні персонажа є Сила, Спритність, Статура, Інтелект і Удача. Удача вже покращує кидки тиру й якості афіксів та кількість золота. Інші чотири характеристики поки не дають похідних бойових бонусів. Досвід, підвищення рівня та розподіл очок заплановані."
+msgstr "У вікні персонажа є Сила, Спритність, Статура, Інтелект і Удача. Удача вже покращує кидки рангу й якості афіксів та кількість золота. Інші чотири характеристики поки не дають похідних бойових бонусів. Досвід, підвищення рівня та розподіл очок заплановані."
 
 msgid "All equipment"
 msgstr "Уся екіпіровка"
@@ -3560,7 +3560,7 @@ msgid "Perfected Crystal Focus"
 msgstr "Довершений кришталевий фокус"
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves affix tiers, quality and gold quantity. Character level is capped at 10. XP rewards and attribute-point awards are not configured yet."
-msgstr "Сила, спритність та інтелект потрібні для спорядження відповідних предметів, але самі не підвищують бойові показники. Удача покращує тіри та якість афіксів і кількість золота. Максимальний рівень — 10. Досвід і очки характеристик за рівень ще не налаштовані."
+msgstr "Сила, спритність та інтелект потрібні для спорядження відповідних предметів, але самі не підвищують бойові показники. Удача покращує ранги та якість афіксів і кількість золота. Максимальний рівень — 10. Досвід і очки характеристик за рівень ще не налаштовані."
 
 msgid "Critical roll bonus"
 msgstr "Бонус критичного кидка"
@@ -3614,10 +3614,10 @@ msgid "Value range"
 msgstr "Діапазон значень"
 
 msgid "Tier T{0}"
-msgstr "Тір T{0}"
+msgstr "Ранг T{0}"
 
 msgid "Select an affix tier to view its value ranges."
-msgstr "Оберіть тір, щоб переглянути діапазони значень афіксів."
+msgstr "Оберіть ранг, щоб переглянути діапазони значень афіксів."
 
 msgid "\nClick for details and related explanations."
 msgstr "\nНатисніть, щоб відкрити подробиці та пов’язані пояснення."
@@ -3632,10 +3632,10 @@ msgid "T{0} · {1}\nItem level {2}"
 msgstr "T{0} · {1}\nilvl {2}"
 
 msgid "This family has no value range for the selected tier."
-msgstr "Для цього афікса немає значень у вибраному тірі."
+msgstr "Для цього афікса немає значень у вибраному ранзі."
 
 msgid "Item level determines which affix tiers an item can roll. It is separate from the character level required to equip it. T7 is the weakest tier and T1 is the strongest."
-msgstr "Рівень предмета (ilvl) визначає доступні тіри афіксів. Це окремий показник, а не потрібний для спорядження рівень персонажа. T7 — найслабший тір, T1 — найсильніший."
+msgstr "Рівень предмета (ilvl) визначає доступні ранги афіксів. Це окремий показник, а не потрібний для спорядження рівень персонажа. T7 — найслабший ранг, T1 — найсильніший."
 
 msgid "Lv {0} · {1} {2}"
 msgstr "Рів. {0} · {1} {2}"
@@ -3653,7 +3653,7 @@ msgid "Mana cost"
 msgstr "Витрата мани"
 
 msgid "Luck improves equipment drop chance and rarity. Sentinel equipment chance is 45% at Luck 0, 48.19% at 10, 59.21% at 50 and 69.75% at 100. Luck also adds up to +5 to affix tier rolls and boosts quality and gold d100 results up to 100. Slot, base, family and occupancy weights stay unchanged; item-level gates still apply."
-msgstr "Удача підвищує шанс випадіння спорядження та його рідкість. Для Вартового шанс предмета становить 45% за удачі 0, 48.19% за 10, 59.21% за 50 та 69.75% за 100. Удача також додає до +5 до кидка тіру афіксів і підвищує результати d100 якості та золота до 100. Ваги слотів, баз, афіксів і заповнення не змінюються; обмеження ilvl залишаються."
+msgstr "Удача підвищує шанс випадіння спорядження та його рідкість. Для Вартового шанс предмета становить 45% за удачі 0, 48.19% за 10, 59.21% за 50 та 69.75% за 100. Удача також додає до +5 до кидка рангу афіксів і підвищує результати d100 якості та золота до 100. Ваги слотів, баз, афіксів і заповнення не змінюються; обмеження ilvl залишаються."
 
 msgid "Luck {0:0.##} · Equipment {1:0.##}%"
 msgstr "Удача {0:0.##} · Спорядження {1:0.##}%"
@@ -3665,7 +3665,7 @@ msgid "Gold always drops. Luck improves the chance of equipment and shifts the r
 msgstr "Золото випадає завжди. Удача підвищує шанс спорядження та зміщує розподіл рідкості на користь кращих предметів. Для Вартового удача 100 підвищує шанс предмета з 45% до 69.75%, рідкісного — з 4% до 7.76%, легендарного — з 0.1% до 0.1999%. Таблиця моба враховує Вашу зафіксовану удачу. Ваги слотів і баз та обмеження ilvl не змінюються. Перегляд довідника й підбір здобичі не перекидають результат."
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. XP rewards and attribute-point awards are not configured yet."
-msgstr "Сила, спритність та інтелект потрібні для спорядження відповідних предметів, але самі не підвищують бойові показники. Удача покращує шанс випадіння, рідкість, тіри та якість афіксів і кількість золота. Максимальний рівень — 10. Досвід і очки характеристик за рівень ще не налаштовані."
+msgstr "Сила, спритність та інтелект потрібні для спорядження відповідних предметів, але самі не підвищують бойові показники. Удача покращує шанс випадіння, рідкість, ранги та якість афіксів і кількість золота. Максимальний рівень — 10. Досвід і очки характеристик за рівень ще не налаштовані."
 
 msgid "Automatic and manual pickup"
 msgstr "Автоматичний і ручний підбір"
@@ -3770,7 +3770,7 @@ msgid "Poison applied to {0}"
 msgstr "Накладено отруєння на {0}"
 
 msgid "Successful hits roll the equipped weapon’s poison chance. Each application adds an independent stack: five pure-damage ticks, one per second, beginning after one second. Stacks have no count cap. Armor, resistances, criticals and outgoing damage bonuses do not change poison ticks. Higher affix tiers increase chance and eventually damage per stack."
-msgstr "Успішні влучання перевіряють шанс отруїти зі спорядженої зброї. Кожне накладання додає незалежний стак: п’ять спрацювань чистої шкоди, раз на секунду, перший — через секунду. Кількість стаків необмежена. Броня, опори, критичні удари й бонуси вихідної шкоди не змінюють спрацювання отруєння. Вищі тіри афікса підвищують шанс, а згодом і шкоду стака."
+msgstr "Успішні влучання перевіряють шанс отруїти зі спорядженої зброї. Кожне накладання додає незалежний стак: п’ять спрацювань чистої шкоди, раз на секунду, перший — через секунду. Кількість стаків необмежена. Броня, опори, критичні удари й бонуси вихідної шкоди не змінюють спрацювання отруєння. Вищі ранги афікса підвищують шанс, а згодом і шкоду стака."
 
 msgid "{0} · {1}\nItem level {2}"
 msgstr "{0} · {1}\nРівень предмета {2}"
@@ -3833,7 +3833,7 @@ msgid "{0} · {1} · {2:0.##} s / {3:0.##} s"
 msgstr "{0} · {1} · {2:0.##} с / {3:0.##} с"
 
 msgid "T7 is the weakest tier and T1 is the strongest for every affix family. A stronger tier has a higher item-level requirement. Level-1 drops use the weakest available tier. Luck improves the tier roll but cannot bypass the item-level requirement. The Affixes table shows every value range and level requirement."
-msgstr "У всіх сімейств афіксів T7 — найслабший тір, а T1 — найсильніший. Сильніший тір потребує вищого рівня предмета. Здобич першого рівня використовує найслабший доступний тір. Удача покращує кидок тіру, але не обходить вимогу рівня предмета. Таблиця афіксів показує всі значення й вимоги рівнів."
+msgstr "У всіх сімейств афіксів T7 — найслабший ранг, а T1 — найсильніший. Сильніший ранг потребує вищого рівня предмета. Здобич першого рівня використовує найслабший доступний ранг. Удача покращує кидок рангу, але не обходить вимогу рівня предмета. Таблиця афіксів показує всі значення й вимоги рівнів."
 
 msgid "Edit item"
 msgstr "Редагувати предмет"
@@ -3875,7 +3875,7 @@ msgid "Quality %"
 msgstr "Якість, %"
 
 msgid "Tier"
-msgstr "Тір"
+msgstr "Ранг"
 
 msgid "Save item"
 msgstr "Зберегти предмет"
@@ -3899,10 +3899,10 @@ msgid "Sandbox changes apply immediately. The world keeps running."
 msgstr "Зміни діють одразу. Гра триває."
 
 msgid "Hold Alt for ranges and current tier"
-msgstr "Утримуйте Alt: діапазони й поточний тір"
+msgstr "Утримуйте Alt: діапазони й поточний ранг"
 
 msgid "{0}  Ranges / current tier"
-msgstr "{0} — діапазони й поточний тір"
+msgstr "{0} — діапазони й поточний ранг"
 
 msgid "poison chance"
 msgstr "шанс отруєння"
@@ -4221,3 +4221,282 @@ msgstr "Додаткова фіксована шкода: {0:+0;-0;0}"
 
 msgid "Actual recorded rolls and calculation order. ceil rounds upward. Skill scaling affects weapon-base damage; separate affix additions follow it."
 msgstr "Фактичні кидки й порядок розрахунку. ceil округлює вгору. Навичка посилює базову шкоду зброї; окремі бонуси афіксів додаються після цього."
+
+msgid "Attribute points: {0}"
+msgstr "Очки характеристик: {0}"
+
+msgid "Increase {0} by 1"
+msgstr "Збільшити {0} на 1"
+
+msgid "Allocated 1 point to {0}."
+msgstr "Вкладено 1 очко в характеристику {0}."
+
+msgid "Required level: {0}"
+msgstr "Потрібний рівень: {0}"
+
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+msgid "This item is not available yet."
+msgstr "Цей предмет поки недоступний."
+
+msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. XP and skill-point awards are not configured yet."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Нагороди досвідом і очки навичок ще не налаштовані."
+
+msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. XP and skill-point awards are not configured yet."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик. Нагороди досвідом і очки навичок ще не налаштовані."
+
+msgid "Skill points: {0}"
+msgstr "Очки навичок: {0}"
+
+msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. XP awards and skill upgrades are not configured yet."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Кожен рівень після першого також дає 1 окреме очко навичок. Нагороди досвідом і поліпшення навичок ще не налаштовані."
+
+msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. Each level after the first also awards 1 separate skill point. XP awards and skill upgrades are not configured yet."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Нагороди досвідом і поліпшення навичок ще не налаштовані."
+
+msgid "Experience"
+msgstr "Досвід"
+
+msgid "Projectile Speed"
+msgstr "Швидкість снарядів"
+
+msgid "Projectile speed"
+msgstr "Швидкість снарядів"
+
+msgid "projectile speed"
+msgstr "швидкість снарядів"
+
+msgid "Increased Experience Gain"
+msgstr "Збільшення отримуваного досвіду"
+
+msgid "Experience gain"
+msgstr "Отримуваний досвід"
+
+msgid "experience gain"
+msgstr "отримуваний досвід"
+
+msgid "Charging"
+msgstr "Заряджання"
+
+msgid "Maximum level"
+msgstr "Максимальний рівень"
+
+msgid "Charge time: {0:0.##} s"
+msgstr "Час заряджання: {0:0.##} с"
+
+msgid "Projectile speed: {0:0.##} m/s"
+msgstr "Швидкість снарядів: {0:0.##} м/с"
+
+msgid "Gained {0} experience."
+msgstr "Отримано {0} досвіду."
+
+msgid "Reached level {0}."
+msgstr "Досягнуто рівня {0}."
+
+msgid "Experience: {0} / {1} · Level {2}"
+msgstr "Досвід: {0} / {1} · Рівень {2}"
+
+msgid "Experience reward: {0}"
+msgstr "Нагорода досвідом: {0}"
+
+msgid "{0:0.0} s"
+msgstr "{0:0.0} с"
+
+msgid "Multiplies weapon attack cadence and shortens wand charge time. Increased bonuses add together; mana cost per attack stays the same."
+msgstr "Збільшує частоту атак зброєю та скорочує заряджання палички. Бонуси збільшення додаються; витрати мани за атаку не змінюються."
+
+msgid "Multiplies projectile travel speed, captured when an attack starts. It does not shorten attack cooldowns or wand charging and does not accelerate melee or chain-lightning jumps."
+msgstr "Збільшує швидкість польоту снарядів; значення фіксується на початку атаки. Не скорочує перезаряджання чи заряджання палички й не прискорює ближні атаки або переходи ланцюгової блискавки."
+
+msgid "Multiplies experience awarded immediately for a confirmed monster defeat. Increased bonuses add together, the result rounds upward, and each defeat awards experience once."
+msgstr "Збільшує досвід, який одразу нараховується за переможеного ворога. Бонуси збільшення додаються, результат округлюється вгору. Кожна перемога дає досвід лише раз."
+
+msgid "Hold to charge a powerful bolt. Early release deals half weapon-base damage; a prepared shot deals double. Attack speed shortens charging."
+msgstr "Утримуйте кнопку, щоб зарядити потужний снаряд. Достроковий постріл завдає половини базової шкоди зброї, підготовлений — подвійної. Швидкість атаки скорочує заряджання."
+
+msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Перемоги над ворогами одразу дають досвід і підвищують рівень. Поліпшення навичок ще не налаштовані."
+
+msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує випадіння спорядження, рідкість, ранги афіксів, якість і золото. Максимальний рівень — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Перемоги одразу дають досвід і підвищують рівень. Поліпшення навичок ще не налаштовані."
+
+
+msgid "LEVEL UP!"
+msgstr "РІВЕНЬ ПІДВИЩЕНО!"
+
+
+msgid "Level {0}"
+msgstr "Рівень {0}"
+
+
+msgid "Available points: {0} attribute · {1} skill"
+msgstr "Доступні очки: характеристики — {0} · навички — {1}"
+
+
+msgid "Progression"
+msgstr "Розвиток"
+
+
+msgid "Gold amount"
+msgstr "Кількість золота"
+
+
+msgid "Experience amount"
+msgstr "Кількість досвіду"
+
+
+msgid "Add gold"
+msgstr "Додати золото"
+
+
+msgid "Add experience"
+msgstr "Додати досвід"
+
+
+msgid "Infinite gold"
+msgstr "Нескінченне золото"
+
+
+msgid "Raise level by 1"
+msgstr "Підвищити рівень на 1"
+
+
+msgid "Admin: added {0} gold."
+msgstr "Адмін: додано {0} золота."
+
+
+msgid "Admin: added {0} experience."
+msgstr "Адмін: додано {0} досвіду."
+
+
+msgid "Admin: infinite gold enabled."
+msgstr "Адмін: нескінченне золото ввімкнено."
+
+
+msgid "Admin: infinite gold disabled."
+msgstr "Адмін: нескінченне золото вимкнено."
+
+
+msgid "Admin: reached level {0}."
+msgstr "Адмін: досягнуто рівня {0}."
+
+
+msgid "Invalid progression value. No change was published."
+msgstr "Некоректне значення розвитку. Зміни не застосовано."
+
+
+msgid "Gold: {0}\nTotal experience: {1}\nLevel {2} / 10"
+msgstr "Золото: {0}\nЗагальний досвід: {1}\nРівень {2} / 10"
+
+
+msgid "Gold: ∞"
+msgstr "Золото: ∞"
+
+
+msgid "Upgrade secondary attacks with skill points."
+msgstr "Поліпшуйте додаткові атаки за очки навичок."
+
+
+msgid "UPGRADES"
+msgstr "ПОЛІПШЕННЯ"
+
+
+msgid "Rank {0} / {1}"
+msgstr "Ранг {0} / {1}"
+
+
+msgid "Next rank: {0}"
+msgstr "Наступний ранг: {0}"
+
+
+msgid "Upgrade · 1 skill point"
+msgstr "Поліпшити · 1 очко навичок"
+
+
+msgid "Maximum rank"
+msgstr "Максимальний ранг"
+
+
+msgid "Not enough skill points."
+msgstr "Недостатньо очок навичок."
+
+
+msgid "Character state changed. Try the upgrade again."
+msgstr "Стан персонажа змінився. Спробуйте поліпшити ще раз."
+
+
+msgid "Upgraded {0} to rank {1}."
+msgstr "Навичку «{0}» поліпшено до рангу {1}."
+
+
+msgid "Exposed: +{0:0.##}% damage taken"
+msgstr "Вразливість: +{0}% отримуваної шкоди"
+
+
+msgid "Lunge distance: {0:0.##} m"
+msgstr "Дальність ривка: {0} м"
+
+
+msgid "Lightning jumps: {0}"
+msgstr "Переходи блискавки: {0}"
+
+
+msgid "Each rank adds 5 percentage points to Exposed."
+msgstr "Кожен ранг додає 5 відсоткових пунктів до вразливості."
+
+
+msgid "Each rank adds 0.5 m to the lunge distance."
+msgstr "Кожен ранг додає 0.5 м до дальності ривка."
+
+
+msgid "Each rank adds one lightning jump."
+msgstr "Кожен ранг додає один перехід блискавки."
+
+msgid "Each rank adds one lightning jump, 0.5 m initial range and 0.25 m jump range."
+msgstr "Кожен ранг додає один перехід блискавки, 0.5 м початкової дальності та 0.25 м дальності переходу."
+
+msgid "Green parameters improve with rank. Return one rank to recover one skill point."
+msgstr "Зелені параметри зростають із рангом. Поверніть один ранг, щоб отримати назад одне очко навичок."
+
+msgid "Return 1 rank · +1 skill point"
+msgstr "Повернути 1 ранг · +1 очко навичок"
+
+msgid "Returned 1 rank of {0}. Refunded 1 skill point."
+msgstr "Повернуто 1 ранг навички «{0}» та 1 очко навичок."
+
+msgid "Lightning jumps: {0} · Initial range: {1:0.##} m · Jump range: {2:0.##} m"
+msgstr "Переходи блискавки: {0} · Початкова дальність: {1:0.##} м · Дальність переходу: {2:0.##} м"
+
+msgid "Each rank adds 5 percentage points to Exposed and 0.25 m to retreat distance."
+msgstr "Кожен ранг додає 5 відсоткових пунктів до вразливості та 0.25 м до дальності відскоку."
+
+msgid "Exposed: +{0:0.##}% damage taken · Retreat distance: {1:0.##} m"
+msgstr "Вразливість: +{0:0.##}% отримуваної шкоди · Дальність відскоку: {1:0.##} м"
+
+msgid "Reroll values only · keep tiers · no locks"
+msgstr "Лише значення · зберегти ранги · без блокувань"
+
+msgid "Value reroll affects every affix. Locks are unavailable."
+msgstr "Перегенерація значень змінює всі афікси. Блокування недоступне."
+
+msgid "Hold Alt for tier and quality. Reroll all values within their tiers; locks are unavailable."
+msgstr "Затисніть Alt, щоб побачити ранг і якість. Перегенерація всіх значень у межах рангів; без блокувань."
+
+msgid "Hold Alt for tier and quality. Green values show the next upgrade."
+msgstr "Затисніть Alt, щоб побачити ранг і якість. Зелені значення показують наступне поліпшення."
+
+msgid "Reroll all values within tiers"
+msgstr "Перегенерувати всі значення в межах рангів"
+
+msgid "Item level (ilvl): {0}"
+msgstr "Рівень предмета (ilvl): {0}"
+
+msgid "Rank gate"
+msgstr "Допуск рангу"
+
+msgid "T7 is the weakest tier and T1 is the strongest for every affix family. A stronger tier has a higher item-level requirement. Item level is 10 × base generation + 10 × rarity step + enhancement. Rarity and enhancement unlock stronger affix ranks. Luck improves the tier roll but cannot bypass the item-level requirement. The Affixes table shows every value range and level requirement."
+msgstr "T7 — найслабший ранг, T1 — найсильніший. Рівень предмета = 10 × покоління бази + 10 × ступінь рідкості + посилення. Рідкість і посилення відкривають вищі ранги. Удача покращує кидок рангу, але не скасовує вимогу до рівня предмета. У таблиці афіксів наведено діапазони й вимоги."
+
+msgid "Health {0:0} · Armor {1:0} · Evasion {2:0} · Speed {3:0.##}\nMonster level {4}"
+msgstr "Здоров’я {0:0} · Броня {1:0} · Ухилення {2:0} · Швидкість {3:0.##}\nРівень монстра {4}"

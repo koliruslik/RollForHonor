@@ -1,16 +1,19 @@
 using Godot;
+using RollForHonor.Godot.Content.Items;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
 internal partial class WeaponEquipmentVisual : Node3D
 {
     private string _branch = "";
+    private int _enhancement = -1;
+    private Color _glow;
     private Tween _swing;
     private Tween _hop;
 
-    internal void SetBranch(string branch)
+    internal void SetBranch(string branch, int enhancement = 0)
     {
-        if (_branch == branch)
+        if (_branch == branch && _enhancement == enhancement)
         {
             return;
         }
@@ -23,6 +26,8 @@ internal partial class WeaponEquipmentVisual : Node3D
         }
 
         _branch = branch;
+        _enhancement = enhancement;
+        _glow = ItemEnhancementVisuals.Color(enhancement);
         Position = new(0.35f, 1, -0.5f);
         var wood = AttackVisuals.Material(new("80684b"));
         var metal = AttackVisuals.Material(new("d3d6d0"));
@@ -46,6 +51,57 @@ internal partial class WeaponEquipmentVisual : Node3D
 
             AddMesh(new BoxMesh { Size = new(0.018f, 1.3f, 0.018f) }, new(0, 0, -0.08f), metal);
         }
+
+        if (_glow.A > 0)
+        {
+            AddGlow();
+        }
+    }
+
+    private void AddGlow()
+    {
+        var glow = new Node3D { Name = "EnhancementGlow" };
+        AddChild(glow);
+        var texture = new GradientTexture2D
+        {
+            Width = 64,
+            Height = 64,
+            Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new(0.5f, 0.5f),
+            FillTo = new(1, 0.5f),
+            Gradient = new Gradient
+            {
+                Offsets = [0, 0.3f, 1],
+                Colors = [Colors.White, new Color(1, 1, 1, 0.3f), new Color(1, 1, 1, 0)]
+            }
+        };
+        var material = AttackVisuals.Material(new Color(_glow, 0.5f));
+        material.AlbedoTexture = texture;
+        material.EmissionEnabled = false;
+        material.BlendMode = BaseMaterial3D.BlendModeEnum.Add;
+        material.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
+        Vector3[] points = _branch == "bow" ? [new(0, -0.5f, -0.2f), new(0, 0, -0.35f), new(0, 0.5f, -0.2f)]
+            : [new(0, 0, -0.2f), new(0, 0, -0.6f), new(0, 0, _branch == "sword" ? -1 : -0.75f)];
+        foreach (var point in points)
+        {
+            glow.AddChild(new MeshInstance3D
+            {
+                Mesh = new QuadMesh { Size = Vector2.One * 0.65f },
+                MaterialOverride = material,
+                Position = point,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+            });
+        }
+
+        glow.AddChild(new OmniLight3D
+        {
+            Name = "Light",
+            Position = new(0, 0, -0.4f),
+            LightColor = _glow,
+            LightEnergy = 0.65f,
+            OmniRange = 2,
+            ShadowEnabled = false
+        });
     }
 
     internal void Play(bool retreat)
@@ -68,10 +124,16 @@ internal partial class WeaponEquipmentVisual : Node3D
         }
     }
 
-    private void AddMesh(Mesh mesh, Vector3 position, Material material) => AddChild(new MeshInstance3D
+    private void AddMesh(Mesh mesh, Vector3 position, Material material)
     {
-        Mesh = mesh,
-        Position = position,
-        MaterialOverride = material
-    });
+        if (_glow.A > 0 && material is StandardMaterial3D basis)
+        {
+            var enhanced = (StandardMaterial3D)basis.Duplicate();
+            enhanced.AlbedoColor = basis.AlbedoColor.Lerp(_glow, 0.6f);
+            enhanced.Emission = _glow;
+            material = enhanced;
+        }
+
+        AddChild(new MeshInstance3D { Mesh = mesh, Position = position, MaterialOverride = material });
+    }
 }

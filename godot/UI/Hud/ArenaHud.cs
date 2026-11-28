@@ -9,6 +9,8 @@ using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.Gameplay.Input;
 using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.UI.Skills;
+using RollForHonor.Godot.Content.Combat;
+using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.UI.Hud;
 
@@ -218,7 +220,30 @@ public partial class ArenaHud : CanvasLayer
         _admin.Configure(runtime, arena);
         _upgrades.Configure(runtime.CombatState, arena.Player.CombatantId);
         var skills = arena.Player.GetRequiredComponent<WeaponSkills>();
-        _skillsWindow.Configure(() => skills.Template, () => skills.CreateDefinition(false));
+        _skillsWindow.Configure(() => skills.Template, () => skills.CreateDefinition(false),
+            () => runtime.CombatState.ReadSkillAdvancement(arena.Player.CombatantId),
+            () => runtime.CombatState.GetStats(arena.Player.CombatantId).Get(new(RollForHonor.Domain.Stats.StatType.AttackSpeed)),
+            () => runtime.CombatState.GetStats(arena.Player.CombatantId).Get(new(RollForHonor.Domain.Stats.StatType.ProjectileSpeed)),
+            (version, branch) =>
+            {
+                var applied = runtime.CombatState.TryUpgradeSkill(arena.Player.CombatantId, version, branch);
+                if (applied)
+                {
+                    var rank = runtime.CombatState.ReadSkillAdvancement(arena.Player.CombatantId).Budget.GetRank(branch);
+                    RecordAction(L.Format($"Upgraded {WeaponSkillCatalog.Get(branch).SecondaryName} to rank {rank}."));
+                }
+
+                return applied;
+            }, (version, branch) =>
+            {
+                var applied = runtime.CombatState.TryRefundSkill(arena.Player.CombatantId, version, branch);
+                if (applied)
+                {
+                    RecordAction(L.Format($"Returned 1 rank of {WeaponSkillCatalog.Get(branch).SecondaryName}. Refunded 1 skill point."));
+                }
+
+                return applied;
+            });
         _combat?.Dispose();
         _combat = new CombatHudPresenter(runtime, arena, _design, _character, _history);
         RefreshParticipants();

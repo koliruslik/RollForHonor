@@ -29,6 +29,7 @@ public partial class ArenaHud
         BuildActionBar();
         _design.AddChild(new FloatingCombatText { Name = "DamageNumbers" });
         _actorBars = UiLayout.Place(_design, new ActorBars { Name = "ActorBars" }, new Rect2(0, 0, 1920, 1080));
+        UiLayout.Place(_design, new LevelUpNotice { Name = "LevelUpNotice" }, new Rect2(660, 150, 600, 136));
         _history = UiLayout.Place(_design, new ActionJournalPanel { Name = "History" }, new Rect2(24, 680, 400, 230));
         _history.InspectionRequested += OpenInspection;
         _rounds = new ArenaRoundPresenter(_design,
@@ -108,14 +109,45 @@ public partial class ArenaHud
 
     private void BuildActionBar()
     {
-        var bar = UiLayout.Panel(_design, "ActionBar", new Rect2(560, 951, 800, 106));
-        _health = UiLayout.Place(_design, new ResourceOrb { Name = "Health", Tint = new Color("c6655d") }, new Rect2(576, 934, 140, 140));
-        _mana = UiLayout.Place(_design, new ResourceOrb { Name = "Mana", Tint = new Color("6c9db7") }, new Rect2(1204, 934, 140, 140));
+        var bar = UiLayout.Panel(_design, "ActionBar", new Rect2(560, 935, 800, 106));
+        _health = UiLayout.Place(_design, new ResourceOrb { Name = "Health", Tint = new Color("c6655d") }, new Rect2(576, 918, 140, 140));
+        _mana = UiLayout.Place(_design, new ResourceOrb { Name = "Mana", Tint = new Color("6c9db7") }, new Rect2(1204, 918, 140, 140));
+        var experience = UiLayout.Place(_design, new ProgressBar
+        {
+            Name = "Experience",
+            ShowPercentage = false,
+            Value = 0,
+            MouseFilter = Control.MouseFilterEnum.Pass,
+            TooltipText = L.Text("Experience")
+        }, new Rect2(560, 1064, 800, 8));
+        var track = HonorTheme.Panel(new Color("121b1b"), HonorTheme.Brass.Darkened(0.35f), 0);
+        track.SetBorderWidthAll(1);
+        experience.AddThemeStyleboxOverride("background", track);
+        var fill = HonorTheme.Panel(HonorTheme.Brass, HonorTheme.Brass, 0);
+        fill.SetBorderWidthAll(0);
+        experience.AddThemeStyleboxOverride("fill", fill);
+        L.OnChanged(experience, () =>
+        {
+            if (_combat is not null)
+            {
+                RefreshHud();
+            }
+        });
         _roll = UiLayout.Place(bar, new DiceRollControl(), new Rect2(168, 4, 96, 102));
         _roll.Name = "RollValue";
         _roll.Requested += () => OpenInspection(_history.CreateDiceHistoryTopic());
-        _attack = UiLayout.Place(bar, UiLayout.Text("", 12, HonorTheme.Muted), new Rect2(280, 82, 286, 18));
+        _attack = UiLayout.Place(bar, UiLayout.Text("", 12, HonorTheme.Muted), new Rect2(280, -36, 286, 18));
         _attack.Name = "Recovery";
+        var charge = UiLayout.Place(bar, new ProgressBar
+        {
+            Name = "Charge",
+            MaxValue = 1,
+            ShowPercentage = false,
+            Visible = false,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        }, new Rect2(280, -12, 280, 6));
+        charge.AddThemeStyleboxOverride("background", HonorTheme.Panel(new("14202a"), HonorTheme.Border, 0));
+        charge.AddThemeStyleboxOverride("fill", HonorTheme.Panel(new("7daac2"), new("7daac2"), 0));
         BuildNavigationButton("InventoryButton", "Inventory", "bag", "rfh_inventory", ToggleInventory, new(16, 967));
         BuildNavigationButton("CharacterButton", "Character", "character", "rfh_character", ToggleCharacter, new(86, 967));
         BuildNavigationButton("SkillsButton", "Skills", "nav-skills", "rfh_skills", ToggleSkills, new(156, 967));
@@ -173,17 +205,18 @@ public partial class ArenaHud
             button.TooltipText = L.Text(tooltip);
             L.OnChanged(button, () => button.TooltipText = L.Text(tooltip));
             button.Disabled = index > 1;
+            if (index == 0)
+            {
+                button.ActionMode = BaseButton.ActionModeEnum.Press;
+            }
             UiLayout.Place(bar, button, new Rect2(280 + index * 72, 16, 64, 64));
             UiLayout.Place(button, UiLayout.Icon(index < 2 ? "weapon" : "lock"), new Rect2(12, 12, 40, 40)).Name = "Icon";
             if (index < 2)
             {
                 UiLayout.Place(button, UiLayout.Text("", 10, HonorTheme.Parchment), new Rect2(3, 44, 58, 18)).Name = "Binding";
+                UiLayout.Place(button, new SkillCooldownOverlay { Name = "Cooldown" }, new Rect2(Vector2.Zero, new Vector2(64, 64)));
             }
 
-            if (index < 2)
-            {
-                UiLayout.Place(button, UiLayout.Text("", 17, HonorTheme.Parchment), new Rect2(7, 12, 50, 25)).Name = "Cooldown";
-            }
         }
     }
 
@@ -231,9 +264,10 @@ public partial class ArenaHud
         _pauseShade.Size = _design.Size;
         var center = width / 2;
         _design.GetNode<Panel>("Enemy").Position = new Vector2(center - 290, 25);
-        _design.GetNode<Panel>("ActionBar").Position = new Vector2(center - 400, 951);
-        _health.Position = new Vector2(center - 400 + 16, 934);
-        _mana.Position = new Vector2(center + 400 - 156, 934);
+        _design.GetNode<Panel>("ActionBar").Position = new Vector2(center - 400, 935);
+        _health.Position = new Vector2(center - 400 + 16, 918);
+        _mana.Position = new Vector2(center + 400 - 156, 918);
+        _design.GetNode<ProgressBar>("Experience").Position = new Vector2(center - 400, 1064);
         _actorBars.Size = _design.Size;
         var navigationY = width < 1552 ? 855 : 967;
         foreach (var entry in _navigationButtons)

@@ -74,7 +74,9 @@ public sealed class GodotItemUpgradeTest(Node testScene) : TestClass(testScene)
             var attack = arena.Player.GetRequiredComponent<RollForHonor.Godot.Gameplay.Combat.ProjectileAttack>()
                 .RequestAttack(arena.Player.GlobalPosition + new Vector3(0, 1, -4));
             attack.Attack.ShouldNotBeNull();
-            attack.Attack.Attack.Damage.Single().Multiplier.ShouldBe(1.15m);
+            attack.Attack.Attack.Damage.Single().Multiplier.ShouldBe(1);
+            attack.Attack.Attack.Damage.Single().Dice.ShouldBe(new(1, 6));
+            attack.Attack.Attack.Damage.Single().FlatDamage.ShouldBe(4);
             await Frames(2);
             await Capture("evolution-uncommon-en.png");
             TranslationServer.SetLocale("uk");
@@ -229,7 +231,7 @@ public sealed class GodotItemUpgradeTest(Node testScene) : TestClass(testScene)
                 .OfType<RichTextLabel>()
                 .Select(label => label.GetParsedText())
                 .ToArray();
-            properties.Any(text => text.Contains("Piercing damage") && text.Contains("5–11")).ShouldBeTrue();
+            properties.Any(text => text.Contains("Piercing damage") && text.Contains("5–10")).ShouldBeTrue();
             properties.All(text => !text.Contains('×') && !text.Contains("1d6")).ShouldBeTrue();
             Input.ActionPress("rfh_details");
             try
@@ -237,7 +239,7 @@ public sealed class GodotItemUpgradeTest(Node testScene) : TestClass(testScene)
                 window._Process(0);
                 ((VBoxContainer)window.FindChild("BaseProperties", true, false)).GetChildren()
                     .OfType<RichTextLabel>()
-                    .Any(label => label.GetParsedText().Contains("(1d6 + 3) ×1.15")).ShouldBeTrue();
+                    .Any(label => label.GetParsedText().Contains("1d6 + 4")).ShouldBeTrue();
                 await Frames(2);
                 await Capture("damage-formula-alt-en.png");
             }
@@ -304,17 +306,30 @@ public sealed class GodotItemUpgradeTest(Node testScene) : TestClass(testScene)
                     TranslationServer.SetLocale("uk");
                     await Frames(2);
                     await Capture("inline-legendary-uk.png");
+                    scroll.ScrollVertical = 0;
+                    Input.ActionPress("rfh_details");
+                    window._Process(0);
+                    await Frames(2);
+                    var formulas = window.FindChildren("*", "RichTextLabel", true, false)
+                        .Cast<RichTextLabel>()
+                        .Select(label => label.GetParsedText())
+                        .ToArray();
+                    formulas.Any(text => text.Contains("7d6 + 4")).ShouldBeTrue();
+                    formulas.All(text => !text.Contains("4.3664")).ShouldBeTrue();
+                    await Capture("legendary-integer-formula-uk.png");
+                    Input.ActionRelease("rfh_details");
                 }
             }
         }
         finally
         {
+            Input.ActionRelease("rfh_details");
             TranslationServer.SetLocale("en");
             arena.Free();
         }
     }
 
-    /// <summary>Readable damage endpoints use the same base rounding and post-scaling flat addition as actual rolls.</summary>
+    /// <summary>Readable legacy damage endpoints use captured rounding and post-scaling flat addition.</summary>
     [Test]
     public void DamageRangesMatchActualRollEndpointsAndLocalization()
     {
@@ -339,6 +354,82 @@ public sealed class GodotItemUpgradeTest(Node testScene) : TestClass(testScene)
         finally
         {
             TranslationServer.SetLocale(previous);
+        }
+    }
+
+    /// <summary>Alt reveals captured tier quality and value-only rerolls clear locks while preserving all affix tiers.</summary>
+    /// <returns>Completes after the localized upgrade mode is rendered and its native button commits.</returns>
+    [Test]
+    public async Task AltDetailsAndValueOnlyRerollKeepCapturedTiers()
+    {
+        var arena = Create();
+        try
+        {
+            var state = arena.GetParent<GameBootstrap>().CombatState;
+            var owner = arena.Player.CombatantId;
+            Fund(arena, 1000);
+            var item = GameLootCatalog.CreateItem("dexterity-weapon-travel", "value-only", ItemRarity.Rare,
+                new RandomDiceRoller(new Random(21)), occupancyPercent: 100);
+            state.RegisterOwnedItem(owner, item);
+            var hud = arena.GetNode<ArenaHud>("Presentation");
+            hud.ToggleUpgrades();
+            var window = hud.GetNode<ItemUpgradeWindow>("Root/Design/ItemUpgrades");
+            window.SelectItem(item.Id);
+            await Frames(2);
+            FindButton(window, "Lock").ButtonPressed = true;
+            var mode = (CheckButton)window.FindChild("RerollValuesOnly", true, false);
+            mode.ButtonPressed = true;
+            window.FindChildren("Lock", "Button", true, false).Cast<Button>()
+                .All(button => button.Disabled && !button.ButtonPressed).ShouldBeTrue();
+            Input.ActionPress("rfh_details");
+            window._Process(0);
+            foreach (var affix in item.Affixes)
+            {
+                var text = string.Join("\n", window.FindChildren("AffixDetails", "Label", true, false).Cast<Label>().Select(label => label.Text));
+                text.ShouldContain(affix.TierId);
+                text.ShouldContain($"{affix.EffectiveQualityRoll}%");
+            }
+
+            window.GetNode<ScrollContainer>("ItemProperties").ScrollVertical = 1000;
+            foreach (var locale in new[] { "en", "uk" })
+            {
+                TranslationServer.SetLocale(locale);
+                await Frames(2);
+                if (locale == "uk")
+                {
+                    mode.Text.ShouldContain("ранги");
+                }
+
+                await Capture($"affix-values-alt-{locale}.png");
+            }
+
+            var balance = state.ReadGoldWallet(owner).Balance;
+            FindButton(window, "Reroll").EmitSignal(Button.SignalName.Pressed);
+            var result = state.ReadEquipment(owner).OwnedItems[item.Id];
+            result.ShouldNotBeSameAs(item);
+            state.ReadGoldWallet(owner).Balance.ShouldBe(balance - ItemUpgradeContent.Rules.RerollPrice(item.Affixes.Count, 0));
+            for (var index = 0; index < item.Affixes.Count; index++)
+            {
+                result.Affixes[index].Id.ShouldBe(item.Affixes[index].Id);
+                result.Affixes[index].FamilyId.ShouldBe(item.Affixes[index].FamilyId);
+                result.Affixes[index].TierId.ShouldBe(item.Affixes[index].TierId);
+                result.Affixes[index].Ranges.ShouldBeSameAs(item.Affixes[index].Ranges);
+                result.Affixes[index].RollContext.TierRoll.ShouldBeNull();
+            }
+
+            Input.ActionRelease("rfh_details");
+            window._Process(0);
+            window.FindChildren("AffixDetails", "Label", true, false).Cast<Label>()
+                .All(label => !label.Text.Contains('[')).ShouldBeTrue();
+            mode.ButtonPressed = false;
+            window.FindChildren("Lock", "Button", true, false).Cast<Button>()
+                .All(button => !button.Disabled && !button.ButtonPressed).ShouldBeTrue();
+        }
+        finally
+        {
+            Input.ActionRelease("rfh_details");
+            TranslationServer.SetLocale("en");
+            arena.Free();
         }
     }
 

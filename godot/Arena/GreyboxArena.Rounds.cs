@@ -354,6 +354,11 @@ public partial class GreyboxArena
 
     private void StopProjectiles()
     {
+        foreach (var charge in GetChildren().OfType<RollForHonor.Godot.Gameplay.Combat.ChargedWeaponDelivery>())
+        {
+            charge.Cancel();
+        }
+
         foreach (var projectile in GetChildren().OfType<AirborneProjectile>())
         {
             projectile.Cancel();

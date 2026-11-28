@@ -82,7 +82,9 @@ public static class StarterItemCatalog
         return new WeaponProperties(weapon.GetProperty("attacksPerSecond").GetDecimal(), 0,
             weapon.GetProperty("damage").EnumerateArray()
                 .Select(part => new DamageComponent(new DiceFormula(part.GetProperty("count").GetInt32(), part.GetProperty("sides").GetInt32()),
-                    part.GetProperty("flat").GetInt32(), Enum.Parse<DamageType>(part.GetProperty("type").GetString()))));
+                    part.GetProperty("flat").GetInt32(), Enum.Parse<DamageType>(part.GetProperty("type").GetString()),
+                    part.TryGetProperty("multiplier", out var multiplier) ? multiplier.GetDecimal() : 1)),
+                weapon.TryGetProperty("diceProgression", out var diceProgression) && diceProgression.GetBoolean());
     }
 
     private static ItemFootprint ReadFootprint(JsonElement entry) => entry.TryGetProperty("inventorySize", out var size)

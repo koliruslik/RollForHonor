@@ -32,8 +32,8 @@ public sealed class ItemUpgradeContent : IItemUpgradeAffixSource
             .Where(family => family.GetProperty("slots").EnumerateArray()
                 .Any(value => value.GetString() == slot || slot == "ring" && value.GetString() is "ring1" or "ring2"))
             .Where(family => family.GetProperty("tiers").EnumerateObject()
-                .Any(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= item.GenerationLevel))
-            .Select(family => GatedFamily(family, item.GenerationLevel))
+                .Any(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= item.ItemLevel))
+            .Select(family => GatedFamily(family, item.ItemLevel))
             .ToArray();
     }
 

@@ -89,7 +89,9 @@ public partial class GreyboxArena : Node3D
         Player.GetRequiredComponent<ProjectileAttack>().Configure(_runtime.Attacks, _runtime.CombatState, attack, GD.Load<PackedScene>("res://Gameplay/Projectiles/AirborneProjectile.tscn"));
         Player.GetRequiredComponent<WeaponSkills>().Configure(
             () => _runtime.CombatState.ReadEquipment(Player.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon),
-            () => _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState);
+            () => _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState,
+            projectileSpeed: () => _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.ProjectileSpeed)),
+            rank: branch => _runtime.CombatState.ReadSkillAdvancement(Player.CombatantId).Budget.GetRank(branch));
         Player.CompleteConfiguration();
 
         Player.GetRequiredComponent<ProjectileAttack>().LaunchCompleted += result => Append($"Launch: {result.Status}\n");
@@ -169,7 +171,8 @@ public partial class GreyboxArena : Node3D
         var skills = enemy.GetRequiredComponent<WeaponSkills>();
         skills.Configure(() => _runtime.CombatState.ReadEquipment(enemy.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon),
             () => _runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState,
-            enemy.Controls.WeaponBranch, enemy.Controls.WeaponBranch == "bow" ? attack : null, body => body is Player);
+            enemy.Controls.WeaponBranch, enemy.Controls.WeaponBranch == "bow" ? attack : null, body => body is Player,
+            () => _runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.ProjectileSpeed)));
         combat.ContactCompleted += (contact, input, name) => OnContact(enemy.Name, contact, input, name);
 
         enemy.Controls.Configure(Player, _runtime.CombatState, () =>

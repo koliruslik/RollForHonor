@@ -7,6 +7,7 @@ using Godot;
 using RollForHonor.Application.Combat.Models;
 using RollForHonor.Domain.Combat.Attacks.Models;
 using RollForHonor.Domain.Combat.Effects.Models;
+using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.CombatDemo;
 using RollForHonor.Godot.Content.Combat;
@@ -26,7 +27,7 @@ public sealed class GodotSkillWindowTest(Node testScene) : TestClass(testScene)
 {
     private GameBootstrap Runtime => TestScene.GetTree().Root.GetChildren().OfType<GameBootstrap>().Single();
 
-    /// <summary>The browser opens from K, shows data-driven descriptions and disabled future upgrades, and restores pause on close.</summary>
+    /// <summary>The browser opens from K, shows data-driven descriptions and unaffordable upgrades, and restores pause on close.</summary>
     /// <returns>Completes after EN/UK browser layouts are rendered when capture is enabled.</returns>
     [Test]
     public async Task BrowserShowsAllTemplatesAndFutureUpgradeDirections()
@@ -93,7 +94,7 @@ public sealed class GodotSkillWindowTest(Node testScene) : TestClass(testScene)
                     if (template.Branch == "bow")
                     {
                         labels.ShouldContain("20");
-                        labels.ShouldContain(locale == "en" ? "received-damage penalty" : "штраф до отримуваної шкоди");
+                        labels.ShouldContain(locale == "en" ? "5 percentage points" : "5 відсоткових пунктів");
                     }
 
                     await Capture($"skills-{template.Branch}-{locale}.png");
@@ -112,6 +113,47 @@ public sealed class GodotSkillWindowTest(Node testScene) : TestClass(testScene)
         {
             TestScene.GetTree().Paused = false;
             TranslationServer.SetLocale("en");
+            arena.Free();
+        }
+    }
+
+    /// <summary>The browser shows independent earned skill points after attribute allocation, localization and reopening.</summary>
+    /// <returns>Completes after both localized skill-point headers have been rendered.</returns>
+    [Test]
+    public async Task BrowserShowsIndependentSkillPoints()
+    {
+        var arena = Create();
+        var previousLocale = TranslationServer.GetLocale();
+
+        try
+        {
+            await Frames(3);
+            var owner = arena.Player.CombatantId;
+            var state = Runtime.CombatState;
+            var profile = state.ReadEquipment(owner).NonEquipmentProfile;
+            state.UpdateNonEquipmentStats(owner, new(profile.BaseValues.With(new(StatType.CharacterLevel), 10), profile.Modifiers));
+            state.TryAllocateAttribute(owner, state.ReadAttributeAdvancement(owner).Version, StatType.Strength).ShouldBeTrue();
+            var hud = arena.GetNode<ArenaHud>("Presentation");
+            var window = hud.GetNode<WeaponSkillsWindow>("Root/Design/Skills");
+            hud.ToggleSkills();
+
+            foreach (var locale in new[] { "en", "uk" })
+            {
+                TranslationServer.SetLocale(locale);
+                window.GetNode<Label>("SkillPoints").Text.ShouldBe(locale == "en" ? "Skill points: 9" : "Очки навичок: 9");
+                await Capture($"skill-points-{locale}.png");
+            }
+
+            window.Close();
+            hud.ToggleSkills();
+            state.ReadSkillAdvancement(owner).Budget.AvailablePoints.ShouldBe(9);
+            state.ReadAttributeAdvancement(owner).Budget.AvailablePoints.ShouldBe(17);
+            window.Close();
+        }
+        finally
+        {
+            TestScene.GetTree().Paused = false;
+            TranslationServer.SetLocale(previousLocale);
             arena.Free();
         }
     }
@@ -140,8 +182,8 @@ public sealed class GodotSkillWindowTest(Node testScene) : TestClass(testScene)
                 var commits = 0;
                 enemy.GetRequiredComponent<ProjectileAttack>().ContactCompleted += (contact, _, _) => commits += contact.Impact?.IsCommitted == true ? 1 : 0;
                 await Frames(3);
-                enemy.GetRequiredComponent<ProjectileAttack>().RequestAttack(arena.Player.AimPoint).Status.ShouldBe(AttackStartStatus.Started);
-                await Frames(35);
+                enemy.GetRequiredComponent<ProjectileAttack>().RequestAttack(arena.Player.AimPoint).Status.ShouldBe(template.Branch == "wand" ? AttackStartStatus.Charging : AttackStartStatus.Started);
+                await Frames(template.Branch == "wand" ? 100 : 35);
                 commits.ShouldBe(1);
             }
             finally

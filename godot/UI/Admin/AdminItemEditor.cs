@@ -62,8 +62,8 @@ public partial class AdminItemEditor : Control
             _rarity.AddItem(L.Text(rarity.ToString()), (int)rarity);
         }
 
-        UiLayout.Place(this, UiLayout.Text(L.Text("ilvl"), 14), new Rect2(320, 82, 48, 30));
-        _level = UiLayout.Place(this, new SpinBox { Name = "ItemLevel", MinValue = 1, MaxValue = 100, Step = 1, Value = 1 }, new Rect2(370, 80, 120, 36));
+        UiLayout.Place(this, UiLayout.Text(L.Text("Rank gate"), 12), new Rect2(310, 82, 110, 30));
+        _level = UiLayout.Place(this, new SpinBox { Name = "ItemLevel", MinValue = 1, MaxValue = 100, Step = 1, Value = 1 }, new Rect2(420, 80, 120, 36));
         _rarity.ItemSelected += _ => RebuildRows();
         _level.ValueChanged += _ => RebuildRows();
         UiLayout.Place(this, UiLayout.Text(L.Text("Affix"), 14, HonorTheme.Muted), new Rect2(0, 126, 360, 26));

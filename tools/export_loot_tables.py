@@ -32,13 +32,13 @@ def render(root: Path) -> str:
         "- Defeat captures outcomes once. Placement, inspection and pickup retries do not reroll them.",
         "- Four prepared leech/critical affix families remain excluded from drops. Independent base critical checks are active; enabling those affix families is a separate decision.",
         "- Prices and research probability exports are not runtime inputs. Base templates supply implicit stats; existing bow damage/cadence/mana and inventory shapes are retained.",
-        "- A playable run grants one selected Common bow, sword or wand, once. All three temporarily use the same bow attack. The legacy full kit is only a fixture.", "",
+        "- A playable run grants one selected Common bow, sword or wand, once. Each uses its shared weapon-skill templates. The legacy full kit is only a fixture.", "",
         "## Loot by monster", "",
         "Sentinel is currently the only reward-bearing monster type. Sandbox Sentinel uses the same table. Training targets grant no rewards.", "",
     ]
     for monster in monsters:
         lines += [f"### {monster['name_en']} / {monster['name_uk']}", "",
-                  f"ID: `{monster['id']}`. Item level: {monster['item_level']}. Guaranteed gold: {monster['gold']['minimum']}–{monster['gold']['maximum']}.", "",
+                  f"ID: `{monster['id']}`. Item level: {monster['item_level']}. Guaranteed gold: {monster['gold']['minimum']}–{monster['gold']['maximum']}. Immediate base XP: {monster['experience']}.", "",
                   "| Equipment outcome | Per kill | Affix capacity |", "| --- | ---: | ---: |"]
         capacity = {"none": 0, "Common": 0, "Uncommon": 2, "Rare": 4, "Epic": 6, "Legendary": 8}
         total = sum(row["weight"] for row in monster["equipment_outcomes"])
@@ -70,9 +70,9 @@ def render(root: Path) -> str:
     for base in bases:
         modifiers = "; ".join(f"{row['type']} {row['value']:g}" for row in base["modifiers"]) or "—"
         weapon = base.get("weapon")
-        attack = "; ".join(f"{part['count']}d{part['sides']}+{part['flat']} {part['type']}" for part in weapon["damage"]) + f"; {weapon['attacksPerSecond']:g}/s; mana {weapon['manaCost']:g}" if weapon else "—"
+        attack = "; ".join((f"({part['count']}d{part['sides']}+{part['flat']}) ×{part['multiplier']:g} {part['type']}" if part.get("multiplier", 1) != 1 else f"{part['count']}d{part['sides']}+{part['flat']} {part['type']}") for part in weapon["damage"]) + f"; {weapon['attacksPerSecond']:g}/s; mana {weapon['manaCost']:g}" if weapon else "—"
         size = base["inventorySize"]
-        lines.append(f"| `{base['id']}` | {base['name']} | {base['branch']} | {base['generation']} | {base['released']} | {base['required_level'] if base['released'] else 'pending'} | {base['required_attribute_value'] if base['released'] else 'pending'} | {base['item_level'] if base['released'] else 'pending'} | {modifiers} | {attack} | {size['width']}×{size['height']} |")
+        lines.append(f"| `{base['id']}` | {base['name']} | {base['branch']} | {base['generation']} | {base['released']} | {base['required_level']} | {base['required_attribute_value']} | {base['item_level'] if base['released'] else 'pending'} | {modifiers} | {attack} | {size['width']}×{size['height']} |")
     lines += ["", "## Affix catalog", "", f"{len(families)} families; {sum(len(family['tiers']) for family in families)} tiers. Fractions are coefficients (0.1 = 10%). Flat grouped damage/resistance grants the listed value to each listed damage type.", ""]
     for family in families:
         lines += [f"### {family['name_en']} / {family['name_uk']}", "",
@@ -87,7 +87,7 @@ def render(root: Path) -> str:
                 count = tier["status_dice"]
                 flat = count * rule["flat_damage_per_die"]
                 formula = f"{count}d{rule['dice_sides']}" + (f"{flat:+g}" if flat else "")
-                value = f"{100 * tier['minimum']:g}%; {formula}; {rule['duration_seconds']:g}s, every {rule['tick_interval_seconds']:g}s"
+                value = f"{100 * tier['minimum']:g}–{100 * tier['maximum']:g}%; {formula}; {rule['duration_seconds']:g}s, every {rule['tick_interval_seconds']:g}s"
             else:
                 value = f"{tier['minimum']}d{tier['maximum']}" if family["effect"] == "dice" else f"{tier['minimum']:g}–{tier['maximum']:g}"
             lines.append(f"| {tier['tier_id']} | {tier['min_ilvl']} | {value} | {family['unit']} |")

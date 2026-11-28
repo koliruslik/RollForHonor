@@ -38,6 +38,7 @@ internal sealed class CombatHudPresenter
     private readonly ProgressBar _enemyHealth;
     private readonly TargetStatusIcons _enemyStatuses;
     private readonly Dictionary<CombatantId, Node3D> _bodies = new();
+    private int _lastLevel;
 
     internal CombatHudPresenter(GameBootstrap runtime, GreyboxArena arena, Control design,
         CharacterPanel character, ActionJournalPanel history)
@@ -47,6 +48,7 @@ internal sealed class CombatHudPresenter
         _design = design;
         _character = character;
         _history = history;
+        _lastLevel = (int)runtime.CombatState.GetStats(arena.Player.CombatantId).Get(new(StatType.CharacterLevel));
         _actorBars = design.GetNode<ActorBars>("ActorBars");
         _damageNumbers = design.GetNode<FloatingCombatText>("DamageNumbers");
         _damageNumbers.Camera = arena.CameraRig.Camera;
@@ -66,6 +68,13 @@ internal sealed class CombatHudPresenter
         _map.IsSelected = body => arena.Player.GetRequiredComponent<CombatAwareness>().Selection.TargetId == ((ICombatBody)body).CombatantId;
         arena.ContactObserved += history.Record;
         arena.CombatResolved += ShowDamage;
+        character.AttributeAllocationRequested += (attribute, version) =>
+        {
+            if (runtime.CombatState.TryAllocateAttribute(arena.Player.CombatantId, version, attribute))
+            {
+                history.RecordAction(L.Format($"Allocated 1 point to {attribute}."));
+            }
+        };
     }
 
     internal void RefreshParticipants()
@@ -113,8 +122,29 @@ internal sealed class CombatHudPresenter
         RefreshTarget();
         L.SetText(_objective, read.Source.IsDefeated ? L.Text("You have fallen. Open the menu to begin again.") : read.Target.IsDefeated ? L.Text("The courtyard is yours.") : L.Text("Defeat the Sentinel"));
         _roll.UpdateValue(_history.LastRoll);
-        L.SetText(_attack, launch.ReadyAt > _runtime.GameTime ? L.Text("Recovering") : "");
+        var charging = _arena.Player.GetRequiredComponent<WeaponSkills>();
+        L.SetText(_attack, charging.IsCharging ? L.Text("Charging") : "");
+        var charge = _design.GetNode<ProgressBar>("ActionBar/Charge");
+        charge.Visible = charging.IsCharging;
+        charge.Value = charging.ChargeProgress;
         _character.Refresh(stats, state.GetStatProfile(id).BaseValues, read.Source, mana);
+        var advancement = state.ReadAttributeAdvancement(id);
+        _character.RefreshAdvancement(advancement.Version, advancement.Budget);
+        var experience = state.ReadExperience(id, RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);
+        var notice = _design.GetNode<LevelUpNotice>("LevelUpNotice");
+        if (experience.Level > _lastLevel)
+        {
+            notice.Announce(experience.Level, advancement.Budget.AvailablePoints,
+                state.ReadSkillAdvancement(id).Budget.AvailablePoints, _runtime.GameTime);
+        }
+
+        _lastLevel = experience.Level;
+        notice.Refresh(_runtime.GameTime, _design.Size.X, _arena.RoundComplete, _design.GetTree().Paused);
+        var experienceBar = _design.GetNode<ProgressBar>("Experience");
+        experienceBar.MaxValue = Math.Max(1, experience.Required);
+        experienceBar.Value = experience.Level == 10 ? experienceBar.MaxValue : experience.Current;
+        experienceBar.TooltipText = experience.Level == 10 ? L.Text("Maximum level")
+            : L.Format($"Experience: {experience.Current} / {experience.Required} · Level {experience.Level}");
 
         return !read.Source.IsDefeated;
     }
@@ -175,8 +205,10 @@ internal sealed class CombatHudPresenter
             var remaining = Math.Max(0, (read.ReadyAt - _runtime.GameTime).TotalSeconds);
             button.Disabled = !equipped || defeated || remaining > 0 || secondary && mana < skills.SecondaryMana;
             button.GetNode<Label>("Binding").Text = GameInputBindings.Name(secondary ? "rfh_skill2" : "rfh_primary");
-            button.GetNode<Label>("Cooldown").Text = remaining > 0 ? remaining.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "";
-            button.GetNode<TextureRect>("Icon").Modulate = new Color(1, 1, 1, remaining > 0 ? 0.25f : 1);
+            var accepted = _arena.Player.GetRequiredComponent<ProjectileAttack>().LatestAttack(key);
+            var duration = accepted?.AttacksPerSecond is > 0 ? (double)(1 / accepted.AttacksPerSecond.Value) : remaining;
+            button.GetNode<SkillCooldownOverlay>("Cooldown").Refresh(remaining, duration);
+            button.GetNode<TextureRect>("Icon").Modulate = Colors.White;
             button.TooltipText = secondary
                 ? L.Format($"{L.Text(skills.SecondaryName)}\nMana cost  {skills.SecondaryMana:0.##}\nCooldown  {skills.SecondaryCooldown:0.#} s")
                 : L.Text("Basic attack — no mana cost");

@@ -22,6 +22,15 @@ public partial class Player : DynamicEntity
     }
 
     /// <inheritdoc />
+    public override void _Input(InputEvent @event)
+    {
+        if (IsConfigured && Controls.HardwareInput && @event.IsActionReleased("rfh_primary"))
+        {
+            Controls.ReleasePrimaryCharge();
+        }
+    }
+
+    /// <inheritdoc />
     public override void _UnhandledInput(InputEvent @event)
     {
         var secondary = @event.IsActionPressed("rfh_skill2");
