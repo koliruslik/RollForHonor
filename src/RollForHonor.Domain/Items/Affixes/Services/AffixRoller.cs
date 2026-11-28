@@ -50,6 +50,23 @@ public sealed class AffixRoller
         return new AffixInstance(instanceId, definition, tier.Id, quality.Total, modifiers, context);
     }
 
+    /// <summary>Rerolls only quality inside the affix's captured tier intervals, retaining its identity and compatibility.</summary>
+    /// <param name="affix">The captured affix; no current catalog lookup is performed.</param>
+    /// <param name="dice">The caller-owned random source.</param>
+    /// <param name="luck">Current captured Luck applied to the new quality d100.</param>
+    /// <returns>A new affix with the same tier, bounds, tags and identities and newly rolled values.</returns>
+    /// <exception cref="ArgumentNullException">An input is null.</exception>
+    /// <exception cref="OverflowException">Range interpolation exceeds decimal limits.</exception>
+    public AffixInstance RerollQuality(AffixInstance affix, IDiceRoller dice, decimal luck = 0)
+    {
+        ArgumentNullException.ThrowIfNull(affix);
+        ArgumentNullException.ThrowIfNull(dice);
+        var quality = dice.Roll(new DiceFormula(1, 100));
+        var context = new AffixRollContext(new GenerationLuck(luck), null, quality);
+
+        return new(affix, affix.Ranges.Select(range => RollValue(range, context.EffectiveQualityRoll)), context);
+    }
+
     private static ItemModifier RollValue(AffixModifierRange range, decimal quality)
     {
         var position = (quality - 1) / 99m;

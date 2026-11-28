@@ -275,6 +275,82 @@ public sealed class ItemUpgradeTests
             service.Quote(session.Owner, lastStep.Result!, ItemUpgradeOperation.Evolve).Status);
     }
 
+    /// <summary>Infinite gold bypasses actual payment even at zero balance and restores normal admission when disabled.</summary>
+    [Fact]
+    public void InfiniteGoldPreservesTheExactWalletAndRestoresNormalPaymentRules()
+    {
+        var session = new EquipmentTestSession();
+        var item = EquipmentTestSession.Item("admin-armor", "body-armor", new ItemModifier(new(StatType.Armor), StatOperation.Flat, 100));
+        session.State.RegisterOwnedItem(session.Owner, item);
+        var service = Service(session);
+        var quote = service.Quote(session.Owner, item, ItemUpgradeOperation.Enhance);
+        Assert.Equal(ItemUpgradeStatus.InsufficientFunds, service.Execute(quote));
+        session.State.SetInfiniteGold(session.Owner, true);
+        Assert.Equal(ItemUpgradeStatus.Applied, service.Execute(quote));
+        Assert.Equal(0, session.State.ReadGoldWallet(session.Owner).Balance);
+        Assert.True(session.State.ReadGoldWallet(session.Owner).Infinite);
+        Assert.Equal(ItemUpgradeStatus.AlreadyApplied, service.Execute(quote));
+        session.State.SetInfiniteGold(session.Owner, false);
+        var next = service.Quote(session.Owner, quote.Result!, ItemUpgradeOperation.Enhance);
+        Assert.Equal(ItemUpgradeStatus.InsufficientFunds, service.Execute(next));
+        session.State.AddAdminGold(session.Owner, 10);
+        session.State.SetInfiniteGold(session.Owner, true);
+        Assert.Equal(ItemUpgradeStatus.Applied, service.Execute(next));
+        session.State.SetInfiniteGold(session.Owner, false);
+        Assert.Equal(10, session.State.ReadGoldWallet(session.Owner).Balance);
+    }
+
+    /// <summary>Value reroll keeps captured tiers, families and ranges, rerolls every affix and pays only once without allowing locks.</summary>
+    [Fact]
+    public void ValueRerollPreservesCapturedAffixesAndRejectsLocks()
+    {
+        var session = Funded(1000);
+        var definitions = new TestAffixes().GetAffixes(EquipmentTestSession.Item("basis", "body-armor"));
+        var roller = new AffixRoller();
+        var affixes = definitions.Take(2).Select((definition, index) => roller.Roll($"affix{index}", definition,
+            index == 0 ? "T7" : "T1", new RandomDiceRoller(new Random(index + 1)))).ToArray();
+        var basis = EquipmentTestSession.Item("item", "body-armor");
+        var item = Factory.Create(basis.Id, basis.Base, ItemRarity.Rare, affixes, basis.GenerationLevel);
+        session.State.RegisterOwnedItem(session.Owner, item);
+        var calls = 0;
+        var service = new ItemUpgradeService(session.State, ItemUpgradeRules.Default, Factory, new EmptyAffixes(), () =>
+        {
+            calls++;
+            return new RandomDiceRoller(new MaximumRandom());
+        });
+        Assert.Throws<ArgumentException>(() => service.Quote(session.Owner, item, ItemUpgradeOperation.RerollValues, [affixes[0].Id]));
+        var quote = service.Quote(session.Owner, item, ItemUpgradeOperation.RerollValues);
+        Assert.Equal(ItemUpgradeRules.Default.RerollPrice(2, 0), quote.Cost.Amount);
+        Assert.Equal(0, calls);
+        Assert.Equal(ItemUpgradeStatus.Applied, service.Execute(quote));
+        Assert.Equal(1, calls);
+        var result = quote.Result!;
+        Assert.Equal(item.Id, result.Id);
+        Assert.Same(item.Base, result.Base);
+        Assert.Equal(item.Progression, result.Progression);
+        for (var index = 0; index < affixes.Length; index++)
+        {
+            var before = affixes[index];
+            var after = result.Affixes[index];
+            Assert.Equal(before.Id, after.Id);
+            Assert.Equal(before.DefinitionId, after.DefinitionId);
+            Assert.Equal(before.FamilyId, after.FamilyId);
+            Assert.Equal(before.TierId, after.TierId);
+            Assert.Same(before.Ranges, after.Ranges);
+            Assert.Same(before.AvailableTierIds, after.AvailableTierIds);
+            Assert.Equal(100, after.QualityRoll);
+            Assert.Equal(after.Ranges[0].Maximum, after.Modifiers[0].Amount);
+        }
+
+        Assert.Equal(1000 - quote.Cost.Amount, session.State.ReadGoldWallet(session.Owner).Balance);
+        Assert.Equal(ItemUpgradeStatus.AlreadyApplied, service.Execute(quote));
+        Assert.Equal(1, calls);
+        Assert.Equal(1000 - quote.Cost.Amount, session.State.ReadGoldWallet(session.Owner).Balance);
+        var empty = EquipmentTestSession.Item("empty", "body-armor");
+        session.State.RegisterOwnedItem(session.Owner, empty);
+        Assert.Equal(ItemUpgradeStatus.Unavailable, service.Quote(session.Owner, empty, ItemUpgradeOperation.RerollValues).Status);
+    }
+
     private static EquipmentTestSession Funded(long amount)
     {
         var session = new EquipmentTestSession();

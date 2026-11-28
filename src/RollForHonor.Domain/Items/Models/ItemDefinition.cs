@@ -27,6 +27,9 @@ public sealed class ItemDefinition
     /// <summary>Gets immutable character requirements and release eligibility.</summary>
     public EquipmentRequirement Requirements { get; }
 
+    /// <summary>Gets the base generation, from one through five, used by item-level progression.</summary>
+    public int Generation { get; }
+
     /// <summary>Copies the identity, compatibility tags and implicit values of a base.</summary>
     /// <param name="id">A nonblank stable content identifier.</param>
     /// <param name="name">A nonblank display name.</param>
@@ -35,12 +38,17 @@ public sealed class ItemDefinition
     /// <param name="weapon">Optional intrinsic weapon timing, cost and damage.</param>
     /// <param name="footprint">Optional inventory dimensions; absent uses one cell.</param>
     /// <param name="requirements">Optional level/allocated-attribute requirements; omitted is unrestricted.</param>
+    /// <param name="generation">The base generation within one through five; omitted uses the first.</param>
     /// <exception cref="ArgumentException">An identifier/tag is blank, a modifier is null or equipment requirements are invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The generation is outside one through five.</exception>
     public ItemDefinition(string id, string name, IEnumerable<string>? tags = null, IEnumerable<ItemModifier>? modifiers = null,
-        WeaponProperties? weapon = null, ItemFootprint? footprint = null, EquipmentRequirement? requirements = null)
+        WeaponProperties? weapon = null, ItemFootprint? footprint = null, EquipmentRequirement? requirements = null, int generation = 1)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentOutOfRangeException.ThrowIfLessThan(generation, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(generation, 5);
+        Generation = generation;
 
         var copiedTags = (tags ?? []).ToImmutableHashSet(StringComparer.Ordinal);
         var copiedModifiers = modifiers?.ToArray() ?? [];

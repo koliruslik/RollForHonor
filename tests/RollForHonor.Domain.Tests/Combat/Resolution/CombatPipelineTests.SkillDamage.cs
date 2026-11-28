@@ -9,6 +9,8 @@ public sealed partial class CombatPipelineTests
 {
     /// <summary>Skill scaling combines item and skill coefficients before one ceiling, without rerolling or amplifying separate additions.</summary>
     [Theory]
+    [InlineData(0.5, 4)]
+    [InlineData(2, 13)]
     [InlineData(1.75, 11)]
     [InlineData(2.5, 16)]
     [InlineData(3.5, 22)]

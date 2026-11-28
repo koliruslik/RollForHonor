@@ -14,8 +14,11 @@ public sealed class ItemInstance
     /// <summary>Gets the explicit capacity category; removing affixes does not lower it.</summary>
     public ItemRarity Rarity { get; }
 
-    /// <summary>Gets the immutable level used for affix gates, independent of display score and equip requirements.</summary>
+    /// <summary>Gets the captured source level retained for generation provenance and explicit administrative fixtures.</summary>
     public int GenerationLevel { get; }
+
+    /// <summary>Gets the current affix-gating item level: ten per base generation, ten per rarity step and one per enhancement.</summary>
+    public int ItemLevel => Progression.ItemLevel(Base.Generation, Rarity);
 
     /// <summary>Gets captured enhancement and rarity scaling; affix values are unaffected.</summary>
     public ItemProgression Progression { get; }

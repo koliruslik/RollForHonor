@@ -16,10 +16,27 @@ public static class ItemBaseScaling
             or StatType.HealthRecovery or StatType.ManaRecovery or StatType.AddedDamage
             ? new ItemModifier(modifier.Key, modifier.Operation, modifier.Amount * item.Progression.Multiplier) : modifier);
 
-    /// <summary>Retains base dice and applies progression after each actual base roll.</summary>
+    /// <summary>Projects progression into actual integer dice/flat formulas for opted-in bases, retaining captured multiplication for other weapons.</summary>
     /// <param name="item">The captured weapon item.</param>
-    /// <returns>Scaled base components, or an empty list for nonweapons.</returns>
+    /// <returns>Actual rolled base components, or an empty list for nonweapons.</returns>
+    /// <exception cref="OverflowException">Scaling or projected dice/flat amounts exceed supported numeric bounds.</exception>
     public static IReadOnlyList<DamageComponent> WeaponDamage(ItemInstance item) => item.Base.Weapon?.Damage
-        .Select(part => new DamageComponent(part.Dice, part.FlatDamage, part.Type, part.Multiplier * item.Progression.Multiplier))
+        .Select(part => ScaleDamage(part, item.Progression.Multiplier, item.Base.Weapon.UsesDiceProgression))
         .ToArray() ?? [];
+
+    private static DamageComponent ScaleDamage(DamageComponent part, decimal progression, bool integerDice)
+    {
+        var multiplier = part.Multiplier * progression;
+        if (!integerDice)
+        {
+            return new(part.Dice, part.FlatDamage, part.Type, multiplier);
+        }
+
+        var dieMean = (part.Dice.Sides + 1) / 2m;
+        var budget = decimal.Round((part.Dice.Count * dieMean + part.FlatDamage) * multiplier, 6, MidpointRounding.AwayFromZero);
+        var count = Math.Max(part.Dice.Count, checked((int)decimal.Floor((budget - part.FlatDamage) / dieMean)));
+        var flat = checked((int)decimal.Round(budget - count * dieMean, 0, MidpointRounding.AwayFromZero));
+
+        return new(new(count, part.Dice.Sides), flat, part.Type);
+    }
 }

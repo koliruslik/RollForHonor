@@ -7,7 +7,7 @@ namespace RollForHonor.Domain.Items.Configuration;
 /// <summary>Restricts operations in item content without restricting base character definitions.</summary>
 public sealed class ItemStatRules
 {
-    /// <summary>Gets initial rules: flat attack bonuses, percentage-only damage/crit/movement bonuses, both elsewhere.</summary>
+    /// <summary>Gets initial rules, including percentage-only damage, crit, movement, cadence, projectile-speed and experience bonuses.</summary>
     public static ItemStatRules Default { get; } = new(Enum.GetValues<StatType>()
         .Where(type => type != StatType.CharacterLevel)
         .Select(type => new KeyValuePair<StatType, IEnumerable<StatOperation>>(type, GetDefaultOperations(type))));
@@ -63,7 +63,7 @@ public sealed class ItemStatRules
     {
         StatType.PoisonChance or StatType.PoisonDice or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.Strength or StatType.Dexterity or StatType.Constitution
             or StatType.Intelligence or StatType.Luck or StatType.HealthRecovery or StatType.ManaRecovery => [StatOperation.Flat],
-        StatType.MovementSpeed or StatType.AttackSpeed or StatType.CriticalChance or StatType.CriticalMultiplier
+        StatType.MovementSpeed or StatType.AttackSpeed or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.CriticalChance or StatType.CriticalMultiplier
             or StatType.DamageMultiplier => [StatOperation.Increased, StatOperation.More],
         _ => [StatOperation.Flat, StatOperation.Increased, StatOperation.More]
     };

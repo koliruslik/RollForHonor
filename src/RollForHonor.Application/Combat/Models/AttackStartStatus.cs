@@ -14,5 +14,7 @@ public enum AttackStartStatus
     /// <summary>The initiation read became stale; nothing from this attempt was committed.</summary>
     VersionConflict,
     /// <summary>This request was already accepted; do not spawn another attack.</summary>
-    AlreadyStarted
+    AlreadyStarted,
+    /// <summary>The host is charging a primary attack; no initiation commit or attack instance exists yet.</summary>
+    Charging
 }
