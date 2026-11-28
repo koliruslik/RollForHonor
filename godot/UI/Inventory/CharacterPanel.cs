@@ -131,13 +131,13 @@ public partial class CharacterPanel : Control
         for (var index = 0; index < attributes.Length; index++)
         {
             var type = attributes[index];
-            var position = new Vector2(60 + index % 2 * 120, 88 + index / 2 * 100);
+            var position = new Vector2(48 + index % 2 * 132, 88 + index / 2 * 100);
             var tile = UiLayout.Place(panel, new PrimaryAttributeDie { Name = type.ToString(), IconKey = type.ToString().ToLowerInvariant() }, new Rect2(position, new Vector2(96, 96)));
             var value = tile.GetNode<Label>("Value");
             _primaryValues[type] = value;
             var allocate = UiLayout.Button("+", () => AttributeAllocationRequested?.Invoke(type, _advancementVersion));
             allocate.ThemeTypeVariation = "CloseButton";
-            UiLayout.Place(panel, allocate, new Rect2(position + new Vector2(96, 34), new Vector2(24, 32)));
+            UiLayout.Place(panel, allocate, new Rect2(position + new Vector2(96, 34), new Vector2(32, 32)));
             allocate.Name = "Allocate" + type;
             allocate.Disabled = true;
             allocate.TooltipText = L.Format($"Increase {type} by 1");

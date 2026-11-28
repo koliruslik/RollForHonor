@@ -230,6 +230,10 @@ public sealed class GodotCharacterStatsTest : TestClass
             var budget = (Label)panel.FindChild("AttributePoints", true, false);
             var dexterity = (PrimaryAttributeDie)panel.FindChild("Dexterity", true, false);
             allocate.GetRect().End.X.ShouldBeLessThanOrEqualTo(dexterity.Position.X);
+            allocate.Size.X.ShouldBeGreaterThanOrEqualTo(32f);
+            var intelligenceAllocation = (Button)panel.FindChild("AllocateIntelligence", true, false);
+            var luck = (PrimaryAttributeDie)panel.FindChild("Luck", true, false);
+            intelligenceAllocation.GetRect().End.X.ShouldBeLessThanOrEqualTo(luck.Position.X);
             var card = new ItemDetailsPanel { Position = new Vector2(430, 120) };
             panel.GetParent().AddChild(card);
             var item = RollForHonor.Godot.Content.Loot.GameLootCatalog.CreateItem("strength-weapon-travel", "advancement-card", ItemRarity.Common,
