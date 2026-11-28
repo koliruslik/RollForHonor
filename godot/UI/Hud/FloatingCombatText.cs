@@ -115,7 +115,14 @@ public partial class FloatingCombatText : Control
         label.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
         label.AddThemeConstantOverride("outline_size", 5);
         AddChild(label);
-        _active.Add(new Popup(label, position, new Vector2((_sequence++ % 5 - 2) * 30, -24 - row * 34)));
+        var offset = new Vector2((_sequence++ % 5 - 2) * 12, -24 - row * 16);
+        while (_active.Any(popup => popup.Position.DistanceSquaredTo(position) < 0.01f
+            && (offset - popup.Offset + new Vector2(0, popup.Age * 56)).LengthSquared() < 64))
+        {
+            offset += new Vector2(8, -4);
+        }
+
+        _active.Add(new Popup(label, position, offset));
         _Process(0);
     }
 

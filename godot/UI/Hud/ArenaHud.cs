@@ -7,6 +7,8 @@ using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.Gameplay.Input;
+using RollForHonor.Godot.Gameplay.Combat;
+using RollForHonor.Godot.UI.Skills;
 
 namespace RollForHonor.Godot.UI.Hud;
 
@@ -20,6 +22,7 @@ public partial class ArenaHud : CanvasLayer
     private WorldDropTarget _worldDropTarget;
     private AdminPanel _admin;
     private ItemUpgradeWindow _upgrades;
+    private WeaponSkillsWindow _skillsWindow;
     private GameBootstrap _runtime;
     private GreyboxArena _arena;
     private Control _design;
@@ -63,8 +66,9 @@ public partial class ArenaHud : CanvasLayer
         BuildSettings();
         BuildReference();
         BuildTooltips();
+        _skillsWindow = UiLayout.Place(_design, new WeaponSkillsWindow { Name = "Skills" }, new Rect2(410, 110, 1100, 860));
         _navigation = new HudNavigationController(GetTree(), _pause, _pauseShade, _settings,
-            _reference, _inspector, ClearItemInspection, CaptureReference, RefreshHints, ReloadPreferences);
+            _reference, _inspector, ClearItemInspection, CaptureReference, RefreshHints, ReloadPreferences, _skillsWindow);
         _admin = UiLayout.Place(_design, new AdminPanel { Name = "Admin" }, new Rect2(590, 160, AdminPanel.PanelWidth, 740));
         _admin.Closed += () => _admin.Hide();
         _upgrades = UiLayout.Place(_design, new ItemUpgradeWindow { Name = "ItemUpgrades" }, new Rect2(560, 120, 780, 820));
@@ -101,6 +105,7 @@ public partial class ArenaHud : CanvasLayer
         LayoutItemCards();
         RefreshHover();
         RefreshHints();
+        RefreshNavigationButtons();
     }
 
     /// <inheritdoc />
@@ -161,6 +166,14 @@ public partial class ArenaHud : CanvasLayer
         {
             ToggleCharacter();
         }
+        else if (key.IsActionPressed("rfh_upgrades") && !_pause.Visible && !_settings.Visible)
+        {
+            ToggleUpgrades();
+        }
+        else if (key.IsActionPressed("rfh_skills") && !_settings.Visible)
+        {
+            ToggleSkills();
+        }
         else if (key.IsActionPressed("rfh_menu"))
         {
             Escape();
@@ -204,6 +217,8 @@ public partial class ArenaHud : CanvasLayer
         _items.Configure(runtime, arena);
         _admin.Configure(runtime, arena);
         _upgrades.Configure(runtime.CombatState, arena.Player.CombatantId);
+        var skills = arena.Player.GetRequiredComponent<WeaponSkills>();
+        _skillsWindow.Configure(() => skills.Template, () => skills.CreateDefinition(false));
         _combat?.Dispose();
         _combat = new CombatHudPresenter(runtime, arena, _design, _character, _history);
         RefreshParticipants();
@@ -218,7 +233,7 @@ public partial class ArenaHud : CanvasLayer
     /// <summary>Opens or closes the inventory independently without pausing the world.</summary>
     public void ToggleInventory()
     {
-        if (_pause.Visible || _settings.Visible || _reference.Visible)
+        if (_pause.Visible || _settings.Visible || _reference.Visible || _skillsWindow.Visible)
         {
             return;
         }
@@ -233,7 +248,7 @@ public partial class ArenaHud : CanvasLayer
     /// <summary>Opens the paid-upgrade window beside the inventory without pausing combat.</summary>
     public void ToggleUpgrades()
     {
-        if (_runtime is null || _arena.NeedsStarterWeapon || _pause.Visible || _settings.Visible || _reference.Visible)
+        if (_runtime is null || _arena.NeedsStarterWeapon || _pause.Visible || _settings.Visible || _reference.Visible || _skillsWindow.Visible)
         {
             return;
         }
@@ -260,13 +275,26 @@ public partial class ArenaHud : CanvasLayer
     /// <summary>Toggles the live character panel independently of the equipment window.</summary>
     public void ToggleCharacter()
     {
-        if (_pause.Visible || _settings.Visible || _reference.Visible)
+        if (_pause.Visible || _settings.Visible || _reference.Visible || _skillsWindow.Visible)
         {
             return;
         }
 
         _character.Visible = !_character.Visible;
         UpdateOverlay();
+    }
+
+    /// <summary>Opens or closes the shared skill browser while preserving the world's previous pause state.</summary>
+    public void ToggleSkills()
+    {
+        if (_runtime is null || _arena.NeedsStarterWeapon)
+        {
+            return;
+        }
+
+        _itemTip.Hide();
+        _textTip.Hide();
+        _navigation.ToggleSkills();
     }
 
     private void RefreshHud() => _rounds.Refresh(_combat.Refresh());
@@ -292,6 +320,12 @@ public partial class ArenaHud : CanvasLayer
 
     private void Escape()
     {
+        if (_skillsWindow.Visible)
+        {
+            _skillsWindow.Close();
+            return;
+        }
+
         if (_upgrades.Visible)
         {
             _upgrades.Hide();

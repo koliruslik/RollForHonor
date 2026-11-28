@@ -22,7 +22,8 @@ public static class ItemInspectionTopics
 
         if (item.Base.Weapon is { } weapon)
         {
-            facts.Insert(0, new(L.Format($"Attack speed {weapon.AttacksPerSecond:0.##}/s · Mana cost {weapon.ManaCost:0.##}"), HonorTheme.Parchment));
+            facts.Insert(0, new(L.Format($"Attack speed {weapon.AttacksPerSecond:0.##}/s"), HonorTheme.Parchment));
+            facts.Insert(1, new(L.Text("Basic attack — no mana cost"), HonorTheme.Muted));
             facts.AddRange(RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(item)
                 .SelectMany(part => new[]
                 {

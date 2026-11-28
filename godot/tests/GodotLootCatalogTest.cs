@@ -123,7 +123,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
                 var weapon = equipment.Loadout.GetItem(RollForHonor.Domain.Items.Equipment.Models.EquipmentSlot.Weapon);
                 weapon.Base.Id.ShouldBe($"{branch}-weapon-travel");
                 weapon.Base.Weapon.AttacksPerSecond.ShouldBe(4);
-                weapon.Base.Weapon.ManaCost.ShouldBe(10);
+                weapon.Base.Weapon.ManaCost.ShouldBe(0);
                 var icon = branch switch { "strength" => "sword", "intelligence" => "wand", _ => "weapon" };
                 ItemPresentation.Icon(weapon, RollForHonor.Domain.Items.Equipment.Models.EquipmentSlot.Weapon).ShouldBe(icon);
                 GD.Load<Texture2D>($"res://UI/Assets/{icon}.svg").GetWidth().ShouldBe(96);

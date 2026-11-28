@@ -17,5 +17,11 @@ public enum DamageStepType
     Finalization,
 
     /// <summary>An independent critical d20 check applied after primary quality.</summary>
-    CriticalCheck
+    CriticalCheck,
+
+    /// <summary>A recipient-side received-damage coefficient applied after defenses.</summary>
+    TargetModifier,
+
+    /// <summary>A captured skill coefficient applied to weapon-base rolls before separate source additions.</summary>
+    SkillBaseMultiplier
 }

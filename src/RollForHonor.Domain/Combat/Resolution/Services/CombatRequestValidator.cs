@@ -11,6 +11,11 @@ public sealed class CombatRequestValidator : ICombatRequestValidator
     public CombatRejection? Validate(CombatRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.Attack is null && request.TickEffect is null)
+        {
+            return new CombatRejection(CombatRejectionReason.InvalidState, "State-only expiry cannot calculate combat damage.");
+        }
+
 
         if (request.SourceId != request.StateSnapshot.Source.Id)
         {

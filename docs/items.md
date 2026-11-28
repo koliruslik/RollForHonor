@@ -15,8 +15,11 @@ cells, defaulting to 1×1 for existing or non-equipment bases. Pure
 `InventoryGridService` checks immutable rectangular placements, bounds and
 overlap; the game uses a fixed 12×5 grid without automatic expansion.
 Optional `WeaponProperties` captures attack frequency, mana
-cost and typed dice/flat damage. The authored weapon catalog supplies it, and
-the arena uses it when creating launch content. `ItemInstance` captures that immutable base, an externally
+cost and typed dice/flat damage. Live primary mana costs are zero; secondary
+costs belong to `Content/Combat/weapon-skills.json`. The arena captures the
+equipped weapon's dice and cadence when creating launch content. The fixture
+loader normalizes historical primary mana costs to zero without rewriting the
+local starter JSON. `ItemInstance` captures that immutable base, an externally
 allocated instance ID, explicit rarity and actual rolled affixes. Implicit
 modifiers do not occupy affix slots.
 
@@ -252,8 +255,10 @@ retain their color on hover/press. Equip requirements, affix-gating level and th
 future display rating are separate; the proposed display-ilvl formula is inactive.
 
 A playable run grants exactly one selected Common+0 bow, sword or wand with
-zero level/attribute requirements, already equipped. All three temporarily
-use the same projectile, damage, cadence and mana cost. Repeated choices cannot
+zero level/attribute requirements, already equipped. Bow, sword and wand use
+their own primary delivery and secondary skill; primary attacks cost no mana.
+Live sword bases deal slashing damage and live wand bases lightning damage.
+Repeated choices cannot
 grant more items. The full starter kit remains a laboratory/test fixture.
 
 ## On-hit status affixes

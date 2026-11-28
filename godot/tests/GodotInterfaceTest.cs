@@ -505,7 +505,7 @@ public sealed class GodotInterfaceTest : TestClass
         }
     }
 
-    /// <summary>Equipped weapon mana cost, dice and cooldown are the same properties displayed by the card.</summary>
+    /// <summary>Equipped weapons supply the primary dice and cooldown while basic attacks remain free.</summary>
     [Test]
     public void EquippedWeaponControlsActualLaunchContent()
     {
@@ -523,7 +523,7 @@ public sealed class GodotInterfaceTest : TestClass
             launch.Attack.ShouldNotBeNull();
             launch.Attack.Attack.Damage.Single().Dice.Sides.ShouldBe(4);
             var after = Runtime.CombatState.ReadForStart(arena.Player.CombatantId, "arena-shot", Guid.NewGuid());
-            after.Resources.Single().Amount.ShouldBe(before.Resources.Single().Amount - 6);
+            after.Resources.Single().Amount.ShouldBe(before.Resources.Single().Amount);
             after.ReadyAt.ShouldBe(Runtime.GameTime + TimeSpan.FromSeconds(1d / 3));
         }
         finally
@@ -545,7 +545,14 @@ public sealed class GodotInterfaceTest : TestClass
             InputMap.ActionAddEvent("rfh_inventory", new InputEventKey { PhysicalKeycode = Key.K });
             var hud = arena.GetNode<ArenaHud>("Presentation");
             hud._Process(0);
-            hud.GetNode<Panel>("Root/Design/Hints").GetChild<Label>(0).Text.ShouldContain("K  Inventory");
+            var gameplayHints = hud.GetNode<Panel>("Root/Design/Hints").GetChild<Label>(0).Text;
+            gameplayHints.ShouldNotContain("Inventory");
+            gameplayHints.ShouldNotContain("Character");
+            gameplayHints.ShouldNotContain("Menu");
+            gameplayHints.ShouldNotContain("Reference");
+            gameplayHints.ShouldContain("Select / clear target");
+            hud.GetNode<Label>("Root/Design/InventoryButton/Binding").Text.ShouldBe("K");
+            hud.GetNode<Button>("Root/Design/InventoryButton").TooltipText.ShouldContain("K");
             using var key = new InputEventKey { PhysicalKeycode = Key.K, Pressed = true };
             hud._Input(key);
             hud._Process(0);

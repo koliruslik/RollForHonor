@@ -62,10 +62,16 @@ public sealed class GodotFloatingCombatTextTest : TestClass
                 typedLabels[index].GetThemeColor("font_color").ShouldBe(CombatGlossary.DamageNumberColor(types[index]));
                 if (index > 0)
                 {
-                    Math.Abs(typedLabels[index].Position.Y - typedLabels[index - 1].Position.Y).ShouldBeGreaterThanOrEqualTo(34);
+                    Math.Abs(typedLabels[index].Position.Y - typedLabels[index - 1].Position.Y).ShouldBeInRange(12, 20);
                 }
             }
+            (typedLabels.Max(label => label.Position.X) - typedLabels.Min(label => label.Position.X)).ShouldBeLessThanOrEqualTo(60);
+            (typedLabels.Max(label => label.Position.Y) - typedLabels.Min(label => label.Position.Y)).ShouldBeLessThanOrEqualTo(128);
             await Capture("all-damage-types.png");
+            numbers.ShowResult(position, Result(AttackOutcome.Hit, types.Select((type, index) => new DamageAmount(type, 11 + index * 7)).ToArray()));
+            var overlappingLabels = numbers.GetChildren().OfType<Label>().ToArray();
+            overlappingLabels.Select(label => label.Position).Distinct().Count().ShouldBe(overlappingLabels.Length);
+            await Capture("overlapping-hits.png");
             numbers._Process(2);
             numbers.ShowResult(position, Result(AttackOutcome.GlancingHit));
             var glance = numbers.GetChild<Label>(0);

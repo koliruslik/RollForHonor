@@ -62,17 +62,18 @@ The player physics step runs these operations in order:
 5. After the shared sequence, `Player` asks `PlayerInput` to read the cursor and update facing.
 
 Components do not independently run these steps in `_PhysicsProcess`.
-`Player` handles unhandled right clicks through its controller; a different
+`Player` handles unhandled left/right clicks through its controller; a different
 controller can supply world intent and `AttackAt` commands to the same actor
 capabilities. The arena scene host supplies attack content, services and the
 projectile scene. `ProjectileAttack` depends on the launch service and combat
 state port, rather than the bootstrap or laboratory actor class. `ICombatBody`
 maps physical bodies to combat identities and aiming points.
 
-`ProjectileAttack` is a temporary implementation for the current single
-projectile attack. When attack variety is introduced, extract a convenient
-attack selection and delivery format instead of accumulating attack-specific
-branches here. That future format is not decided or implemented.
+`ProjectileAttack` owns shared launch admission and contact publication, with a
+default straight projectile and an accepted-delivery callback. `WeaponSkills`
+captures equipped weapon content and selects projectile, melee or lightning
+delivery. `WeaponSkillDelivery` reports native overlaps and line-of-sight
+contacts through the same Application instances; it never edits HP directly.
 
 `PlayerInput` owns reading movement, clicks and the continuous cursor position.
 `MouseFacing` performs the ray query, aim-point calculation, marker update and
@@ -115,7 +116,9 @@ stationary. The arena uses untextured greybox materials.
 | --- | --- |
 | W / A / S / D | Move relative to the camera, independently of facing |
 | Mouse position | Face the observed surface point, rotating only visual yaw |
-| Right click | Request a projectile attack; movement can continue |
+| Left click | Free primary weapon attack; movement can continue |
+| Right click | Secondary weapon skill |
+| Middle click | Select/clear a target |
 | Mouse wheel | Zoom the camera |
 | G | Pick up the nearest ground item within 2.5 world units |
 | H / Reference | Open searchable rule and session explanations; gameplay pauses |
@@ -130,17 +133,71 @@ intent; `MovementMotor` handles acceleration, braking, gravity, collisions and
 physical observations without depending on a camera or actor mode.
 `MouseFacing` handles the surface ray and horizontal arrow orientation.
 `ProjectileAttack` calls the existing Application services. Release movement keys to brake.
-Left click does not move or attack; each right-button press requests one shot.
+Each left/right press requests one primary/secondary attack. Mouse clicks do not move the character except for an accepted retreat/lunge skill.
 
 `Arena/Player.tscn` and `Arena/GreyboxMap.tscn` remain editable scene assets.
 Movement uses native character collision against terrain, walls and targets.
 There is no automatic obstacle routing.
 
-Each accepted shot costs 10 of the initial 500 mana, starts a 0.25-second
-cooldown, travels at 16 units/second and lives for at most 4 game seconds.
+Primary attacks cost no mana, including when current mana is zero. Their cooldown
+comes from the equipped weapon cadence and resolved attack speed. Bow arrows and
+wand bolts travel at 16 units/second and live for at most 4 game seconds.
 It uses the current source/target state at contact and the same Application
 commit and result-based journal path as the workbench. The separate d20 repeats
 the natural roll of the latest newly committed impact.
+
+### Weapon skills and effects
+
+Each weapon has a primary and secondary attack. Sword primaries use a 2.4-unit,
+roughly 139-degree front sector with a short active window, checking native
+overlaps and visibility. The other primaries use swept straight projectiles.
+The primary cooldown key is `arena-shot`; all secondary skills share
+`weapon-secondary`, so changing weapons cannot bypass secondary recovery.
+
+| Weapon | Primary | Secondary starter tuning |
+| --- | --- | --- |
+| Bow | Piercing arrow; no mana | Retreating shot: 40 mana, 4 s cooldown, 3.2-unit retreat over 0.28 s, base damage ×1.75; on hit, Exposed (+20% damage taken for 5 s) |
+| Sword | Slashing melee swing; no mana | Lunging strike: 60 mana, 4 s cooldown, up to 4 units over 0.24 s, 2.8-unit front contact range, base damage ×2.5 |
+| Wand | Lightning bolt; no mana | Chain lightning: 100 mana, 5 s cooldown, base damage ×3.5 per recipient, initial range 14, jump range 5, up to 4 distinct recipients, 0.12 s between jumps |
+
+These secondary values are playtest tuning in `Content/Combat/weapon-skills.json`.
+Exposed increases damage taken by 20% for five seconds. Future bow upgrades
+increase this penalty; learned ranks and point spending remain separate work.
+Melee and lightning reuse one accepted attack with once-per-target admission;
+each target still gets an independent ordinary combat resolution, including a
+possible natural-one miss. The chain starts near the captured aim point, then
+chooses the nearest visible living unvisited recipient; walls block each link.
+An empty cast spends its launch cost. There is no periodic chain damage or
+automatic refund. Base multipliers preserve separate affix-added contributions.
+The captured secondary coefficient is applied by Domain `SkillBaseDamageStep`
+immediately after raw rolls; it is no longer folded into item component scaling.
+The damage explanation shows its captured coefficient and effective typed
+damage changes inline with the other stages.
+
+`MovementMotor` performs retreat/lunge displacement with swept character collision
+and stops at obstacles. Bursts grant no invulnerability. Defeat stops movement
+and ongoing melee/lightning delivery. Switching weapons preserves accepted
+delivery, payload and cooldown; ordinary impacts retain fresh source-state reads.
+
+Held weapon geometry, animated sword swings, fading slash arcs, oriented arrows
+with fletching, elongated wand bolts, trails, sparks and jagged lightning links
+are generated in Godot. Their tweens follow paused game time and free themselves.
+Sword arcs lie in the horizontal hit plane and use the same configured radius
+and angle as contact selection, so mirrored attacks have matching projected size.
+
+`WeaponSkillCatalog` loads immutable `WeaponSkillTemplate` objects from that JSON.
+Descriptions, future upgrade directions, execution and delivery share these objects.
+`WeaponSkills` is also present on `Arena/Enemy.tscn` and has no player-input dependency.
+Enemy composition selects `EnemyController.WeaponBranch` (bow/sword/wand), optional
+authored primary content, and a target-eligibility predicate shared by projectiles,
+melee and lightning. Enemy chains therefore exclude allies. The current Sentinel
+retains its authored bow damage, accuracy, cooldown and 12-unit projectile speed.
+`UseSecondarySkills` is an AI opt-in that checks recovery and mana before queuing
+`SecondaryAttackAt`. Current Sentinels have zero mana and keep it off; tests use
+all three templates on enemy actors and exercise an opted-in enemy chain cast.
+New enemy variants need content/controller choices rather than copied execution.
+
+K/the separate Skills button opens the skill browser, freezing game-time effect expiry.
 
 `AirborneProjectile` fixes its three-dimensional direction at launch and flies
 straight without gravity, homing or per-frame ground-height correction. The

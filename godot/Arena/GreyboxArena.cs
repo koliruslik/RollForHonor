@@ -81,13 +81,15 @@ public partial class GreyboxArena : Node3D
             new(new(1, 20), 8, NaturalOutcomeShiftRules.Standard,
                 [new(new(1, 6), 3, DamageType.Piercing)], [], AttackTags.Projectile),
             TimeSpan.FromSeconds(0.25),
-            [new(new("mana"), 10)],
+            [],
             new(AttackRepeatPolicy.OncePerTarget,
                 AttackStopCondition.CombatantContact | AttackStopCondition.EnvironmentContact,
                 TimeSpan.FromSeconds(4)));
 
         Player.GetRequiredComponent<ProjectileAttack>().Configure(_runtime.Attacks, _runtime.CombatState, attack, GD.Load<PackedScene>("res://Gameplay/Projectiles/AirborneProjectile.tscn"));
-        Player.GetRequiredComponent<ProjectileAttack>().AttackProvider = CreatePlayerAttack;
+        Player.GetRequiredComponent<WeaponSkills>().Configure(
+            () => _runtime.CombatState.ReadEquipment(Player.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon),
+            () => _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState);
         Player.CompleteConfiguration();
 
         Player.GetRequiredComponent<ProjectileAttack>().LaunchCompleted += result => Append($"Launch: {result.Status}\n");
@@ -164,10 +166,19 @@ public partial class GreyboxArena : Node3D
         var combat = enemy.GetRequiredComponent<ProjectileAttack>();
         combat.Configure(_runtime.Attacks, _runtime.CombatState, attack,
             GD.Load<PackedScene>("res://Arena/EnemyProjectile.tscn"));
+        var skills = enemy.GetRequiredComponent<WeaponSkills>();
+        skills.Configure(() => _runtime.CombatState.ReadEquipment(enemy.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon),
+            () => _runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState,
+            enemy.Controls.WeaponBranch, enemy.Controls.WeaponBranch == "bow" ? attack : null, body => body is Player);
         combat.ContactCompleted += (contact, input, name) => OnContact(enemy.Name, contact, input, name);
 
         enemy.Controls.Configure(Player, _runtime.CombatState, () =>
-            _runtime.CombatState.ReadForStart(enemy.CombatantId, "sentinel-shot", Guid.NewGuid()).ReadyAt <= _runtime.GameTime);
+            _runtime.CombatState.ReadForStart(enemy.CombatantId, skills.CreateDefinition(false).Key, Guid.NewGuid()).ReadyAt <= _runtime.GameTime,
+            () =>
+            {
+                var start = _runtime.CombatState.ReadForStart(enemy.CombatantId, WeaponSkills.SecondaryKey, Guid.NewGuid());
+                return start.ReadyAt <= _runtime.GameTime && start.Resources.Any(value => value.Resource.Value == "mana" && value.Amount >= skills.SecondaryMana);
+            });
         enemy.CompleteConfiguration();
     }
 
@@ -223,21 +234,6 @@ public partial class GreyboxArena : Node3D
             var state = _runtime.CombatState.Read(Player.CombatantId, target.CombatantId).Target;
             target.GetNode<Label3D>("Name").Text = L.Format($"{target.Name}\n{state.Health}/{state.MaxHealth} HP");
         }
-    }
-
-    private AttackDefinition CreatePlayerAttack()
-    {
-        var item = _runtime.CombatState.ReadEquipment(Player.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon);
-        var weapon = item?.Base.Weapon;
-
-        var speed = _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.AttackSpeed));
-
-        return new AttackDefinition("arena-shot",
-            new(new(1, 20), 8, NaturalOutcomeShiftRules.Standard,
-                weapon is not null ? RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(item) : [new(new(1, 6), 3, DamageType.Piercing)], [], AttackTags.Projectile),
-            TimeSpan.FromSeconds((double)(1 / Math.Max(0.01m, (weapon?.AttacksPerSecond ?? 4) * speed))),
-            [new(new("mana"), weapon?.ManaCost ?? 10)],
-            new(AttackRepeatPolicy.OncePerTarget, AttackStopCondition.CombatantContact | AttackStopCondition.EnvironmentContact, TimeSpan.FromSeconds(4)));
     }
 
     private void OpenWorkbench() => GetTree().ChangeSceneToFile("res://WorkbenchBootstrap.tscn");

@@ -1,6 +1,7 @@
 using Godot;
 using RollForHonor.Godot.Gameplay.Actors;
 using RollForHonor.Godot.Gameplay.Commands;
+using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Movement;
 
 namespace RollForHonor.Godot.Gameplay.Input;
@@ -77,23 +78,32 @@ public partial class PlayerInput : EntityComponent
 
     /// <summary>Queues a screen-space shot to be sampled at the next physics command stage.</summary>
     /// <param name="screen">The viewport-space cursor location at the time of the click.</param>
-    public void ShootAtCursor(Vector2 screen)
+    /// <param name="secondary">True to request the equipped weapon's secondary skill.</param>
+    public void ShootAtCursor(Vector2 screen, bool secondary = false)
     {
         if (CanShoot?.Invoke() != false)
         {
-            _commands.Enqueue(new CursorShot(screen, _facing));
+            _commands.Enqueue(new CursorShot(screen, _facing, secondary));
         }
     }
 
-    private sealed record CursorShot(Vector2 Screen, MouseFacing Facing) : IEntityCommand
+    private sealed record CursorShot(Vector2 Screen, MouseFacing Facing, bool Secondary) : IEntityCommand
     {
         /// <inheritdoc />
         public void Execute(DynamicEntity actor)
         {
-            if (Facing.TryGetAttackPoint(Screen, out var point)
+            if (actor.GetRequiredComponent<PlayerInput>().CanShoot?.Invoke() != false
+                && Facing.TryGetAttackPoint(Screen, out var point)
                 && new Vector2(point.X - actor.GlobalPosition.X, point.Z - actor.GlobalPosition.Z).Length() > 0.2f)
             {
-                new AttackAt(point).Execute(actor);
+                if (Secondary)
+                {
+                    actor.GetRequiredComponent<WeaponSkills>().RequestSecondary(point);
+                }
+                else
+                {
+                    new AttackAt(point).Execute(actor);
+                }
             }
         }
     }

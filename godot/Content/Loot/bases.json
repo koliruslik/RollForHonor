@@ -25,7 +25,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -273,7 +273,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -455,7 +455,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -695,7 +695,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -873,7 +873,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -1113,7 +1113,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -1291,7 +1291,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -1531,7 +1531,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -1709,7 +1709,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -1949,7 +1949,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -2127,7 +2127,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -2367,7 +2367,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -2545,7 +2545,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -2785,7 +2785,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -2995,7 +2995,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -3058,7 +3058,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -3121,7 +3121,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -3184,7 +3184,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -3247,7 +3247,7 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
@@ -4815,13 +4815,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Slashing"
 		}
 	  ]
 	}
@@ -4878,13 +4878,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Slashing"
 		}
 	  ]
 	}
@@ -4941,13 +4941,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Slashing"
 		}
 	  ]
 	}
@@ -5004,13 +5004,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Slashing"
 		}
 	  ]
 	}
@@ -5067,13 +5067,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Slashing"
 		}
 	  ]
 	}
@@ -6635,13 +6635,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Lightning"
 		}
 	  ]
 	}
@@ -6698,13 +6698,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Lightning"
 		}
 	  ]
 	}
@@ -6761,13 +6761,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Lightning"
 		}
 	  ]
 	}
@@ -6824,13 +6824,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Lightning"
 		}
 	  ]
 	}
@@ -6887,13 +6887,13 @@
 	},
 	"weapon": {
 	  "attacksPerSecond": 4,
-	  "manaCost": 10,
+	  "manaCost": 0,
 	  "damage": [
 		{
 		  "count": 1,
 		  "sides": 6,
 		  "flat": 3,
-		  "type": "Piercing"
+		  "type": "Lightning"
 		}
 	  ]
 	}

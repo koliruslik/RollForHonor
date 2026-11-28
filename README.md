@@ -8,7 +8,9 @@ d20 attacks, typed damage, defenses and effects.
 
 ## Current state
 
-- WASD movement, mouse-facing, a following top-down camera and aimed projectiles.
+- WASD movement, mouse-facing, a following top-down camera and two attacks per weapon.
+- Free primary attacks: bow arrows, sword melee swings and wand bolts. Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.
+- A skill browser shows descriptions, actual parameters and future upgrade directions for every weapon. Retreating shot exposes its target to 20% more damage for five seconds; repeated applications refresh the duration.
 - Rounds of ten randomly placed ranged enemies, appearing in successive pairs,
   with a completion banner and unlimited free time before starting the next round.
 - Guaranteed world gold and optional equipment from accepted Sentinel tables; nearby gold is picked up automatically within 2.5 units (Ctrl+G toggles it). Items use manual pickup.
@@ -39,7 +41,7 @@ d20 attacks, typed damage, defenses and effects.
 
 This is an early prototype. Training targets are stationary; the enemy uses
 direct pursuit without pathfinding. Each run starts with one chosen Common bow, sword or wand.
-All three temporarily use the same bow projectile, mana and cadence. Procedural maps and game save/load are not implemented.
+Procedural maps and game save/load are not implemented.
 
 Browse [live loot, per-monster rewards and all affix tiers](docs/loot-tables.md),
 or open Reference in the game and choose Monsters, Items or Affixes.
@@ -68,8 +70,11 @@ or restarting creates a fresh session and resets its state.
 | --- | --- |
 | WASD | Move relative to the camera |
 | Mouse | Face the cursor surface |
-| Right click | Shoot in the world; equip/remove items inside inventory |
-| Left click | Select/clear a world target; pin an item for comparison |
+| Left click | Free primary attack in the world; inspect/pin items inside inventory |
+| Right click | Secondary weapon skill in the world; equip/remove items inside inventory |
+| Middle click | Select/clear a world target |
+| K / Skills button | Browse weapon skills; gameplay pauses |
+| U / upgrade icon | Open/close paid item upgrades |
 | Alt | Show affix ranges, quality and current tier while inspecting items |
 | Mouse wheel | Zoom |
 | F3 | Toggle live admin tools |

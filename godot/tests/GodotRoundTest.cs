@@ -335,7 +335,7 @@ public sealed class GodotRoundTest : TestClass
             StopThinking(arena);
             var runtime = arena.GetParent<GameBootstrap>();
             var owner = arena.Player.CombatantId;
-            arena.Player.GetRequiredComponent<RollForHonor.Godot.Gameplay.Combat.ProjectileAttack>().RequestAttack(arena.Player.Position + Vector3.Right * 5 + Vector3.Up);
+            arena.Player.GetRequiredComponent<RollForHonor.Godot.Gameplay.Combat.WeaponSkills>().RequestSecondary(arena.Player.Position + Vector3.Right * 5 + Vector3.Up);
             decimal Mana() => runtime.CombatState.ReadForStart(owner, "arena-shot", Guid.NewGuid()).Resources.Single().Amount;
             var spent = Mana();
             spent.ShouldBeLessThan(500);

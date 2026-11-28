@@ -49,10 +49,7 @@ public partial class ItemDetailsPanel
 
         _properties.AddText(L.Format($"Attack speed  {weapon.AttacksPerSecond:0.##}/s\n"));
 
-        if (weapon.ManaCost > 0)
-        {
-            _properties.AddText(L.Format($"Mana cost  {weapon.ManaCost:0.##}\n"));
-        }
+        _properties.AddText(L.Text("Basic attack — no mana cost") + "\n");
 
         foreach (var damage in RollForHonor.Domain.Items.Services.ItemBaseScaling.WeaponDamage(_item))
         {

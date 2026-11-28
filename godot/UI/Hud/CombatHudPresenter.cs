@@ -12,6 +12,7 @@ using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Targeting;
 using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Localization;
+using RollForHonor.Godot.Gameplay.Input;
 
 namespace RollForHonor.Godot.UI.Hud;
 
@@ -106,6 +107,7 @@ internal sealed class CombatHudPresenter
         }
 
         _weaponIcon.Modulate = weapon is null ? RollForHonor.Godot.UI.Common.HonorTheme.Parchment : ItemPresentation.RarityColor(weapon.Rarity);
+        RefreshSkills(weapon is not null || !_arena.RoundsEnabled, read.Source.IsDefeated, mana);
         _health.UpdateValue(read.Source.Health, read.Source.MaxHealth, L.Text("HEALTH"));
         _mana.UpdateValue(mana, stats.Get(new StatKey(StatType.MaxMana)), L.Text("MANA"));
         RefreshTarget();
@@ -131,16 +133,58 @@ internal sealed class CombatHudPresenter
 
     internal void LaunchPrimary()
     {
+        if (_arena.NeedsStarterWeapon || _design.GetTree().Paused || _arena.Player.Controls.CanShoot?.Invoke() == false)
+        {
+            return;
+        }
+
+        _arena.Player.GetRequiredComponent<ProjectileAttack>().RequestAttack(AimPoint());
+    }
+
+    internal void LaunchSecondary()
+    {
+        if (_arena.NeedsStarterWeapon || _design.GetTree().Paused || _arena.Player.Controls.CanShoot?.Invoke() == false)
+        {
+            return;
+        }
+
+        _arena.Player.GetRequiredComponent<WeaponSkills>().RequestSecondary(AimPoint());
+    }
+
+    private Vector3 AimPoint()
+    {
         var id = _arena.Player.GetRequiredComponent<CombatAwareness>().Selection.TargetId;
-        var point = id is not null && _bodies.TryGetValue(id, out var body) ? ((ICombatBody)body).AimPoint
+        return id is not null && _bodies.TryGetValue(id, out var body) ? ((ICombatBody)body).AimPoint
             : _arena.Player.GlobalPosition - _arena.Player.GetNode<Node3D>("Visual").GlobalBasis.Z * 10 + Vector3.Up;
-        _arena.Player.GetRequiredComponent<ProjectileAttack>().RequestAttack(point);
     }
 
     internal void Dispose()
     {
         _arena.ContactObserved -= _history.Record;
         _arena.CombatResolved -= ShowDamage;
+    }
+
+    private void RefreshSkills(bool equipped, bool defeated, decimal mana)
+    {
+        var skills = _arena.Player.GetRequiredComponent<WeaponSkills>();
+        foreach (var secondary in new[] { false, true })
+        {
+            var button = _design.GetNode<Button>(secondary ? "ActionBar/SecondaryAttack" : "ActionBar/PrimaryAttack");
+            var key = secondary ? WeaponSkills.SecondaryKey : "arena-shot";
+            var read = _runtime.CombatState.ReadForStart(_arena.Player.CombatantId, key, Guid.NewGuid());
+            var remaining = Math.Max(0, (read.ReadyAt - _runtime.GameTime).TotalSeconds);
+            button.Disabled = !equipped || defeated || remaining > 0 || secondary && mana < skills.SecondaryMana;
+            button.GetNode<Label>("Binding").Text = GameInputBindings.Name(secondary ? "rfh_skill2" : "rfh_primary");
+            button.GetNode<Label>("Cooldown").Text = remaining > 0 ? remaining.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "";
+            button.GetNode<TextureRect>("Icon").Modulate = new Color(1, 1, 1, remaining > 0 ? 0.25f : 1);
+            button.TooltipText = secondary
+                ? L.Format($"{L.Text(skills.SecondaryName)}\nMana cost  {skills.SecondaryMana:0.##}\nCooldown  {skills.SecondaryCooldown:0.#} s")
+                : L.Text("Basic attack — no mana cost");
+            if (secondary)
+            {
+                button.GetNode<TextureRect>("Icon").Texture = GD.Load<Texture2D>($"res://UI/Assets/skill-{skills.Branch}.svg");
+            }
+        }
     }
 
     private void ShowDamage(CombatResolution resolution)

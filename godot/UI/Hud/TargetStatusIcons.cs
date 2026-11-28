@@ -55,6 +55,30 @@ public partial class TargetStatusIcons : HBoxContainer
             button.Pressed += () => InspectionRequested?.Invoke(StatusEffectPresentation.ActiveTopic(rule, _effects));
             _buttons.Add(rule.Id, button);
         }
+
+        var exposed = new Button { Name = "Exposed", CustomMinimumSize = new(38, 38), Visible = false };
+        AddChild(exposed);
+        UiLayout.Place(exposed, new TextureRect
+        {
+            Texture = GD.Load<Texture2D>("res://UI/Assets/skill-bow.svg"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore
+        }, new Rect2(3, 3, 32, 32));
+        exposed.Pressed += () =>
+        {
+            var definition = _effects
+                .Select(effect => effect.Definition)
+                .OfType<DamageTakenEffectDefinition>()
+                .FirstOrDefault();
+            if (definition is not null)
+            {
+                InspectionRequested?.Invoke(new InspectionTopic(L.Text("Exposed"),
+                    L.Format($"Exposed: +{definition.Increase * 100:0.##}% damage taken for {definition.Duration.TotalSeconds:0.##} s"),
+                    HonorTheme.Brass, [], [new(L.Text("Reapplication refreshes the debuff without stacking."), HonorTheme.Parchment)]));
+            }
+        };
+        _buttons.Add(DamageTakenEffectDefinition.ExposedId, exposed);
     }
 
     /// <summary>Updates icon visibility and stack counts from the current canonical target snapshot.</summary>
@@ -71,5 +95,12 @@ public partial class TargetStatusIcons : HBoxContainer
             button.GetNode<Label>("Count").Text = count > 1 ? count.ToString() : "";
             button.TooltipText = L.Format($"{DemoEffectCatalog.Name(rule.Id)} ×{count} — Details");
         }
+
+        var exposed = effects
+            .Select(effect => effect.Definition)
+            .OfType<DamageTakenEffectDefinition>()
+            .FirstOrDefault();
+        _buttons[DamageTakenEffectDefinition.ExposedId].Visible = exposed is not null;
+        _buttons[DamageTakenEffectDefinition.ExposedId].TooltipText = exposed is null ? "" : L.Format($"Exposed: +{exposed.Increase * 100:0.##}% damage taken for {exposed.Duration.TotalSeconds:0.##} s");
     }
 }
