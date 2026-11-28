@@ -30,6 +30,9 @@ public sealed record AttackPayload
     /// <summary>Gets the classifications used by combat rules.</summary>
     public AttackTags Tags { get; }
 
+    /// <summary>Gets the captured skill coefficient applied only to weapon-base components, before separate source additions.</summary>
+    public decimal SkillBaseDamageMultiplier { get; }
+
     /// <summary>
     /// Creates a validated attack payload.
     /// </summary>
@@ -40,21 +43,23 @@ public sealed record AttackPayload
     /// <param name="effects">Effect definitions carried by the attack.</param>
     /// <param name="tags">Known classifications used by conditional rules.</param>
     /// <param name="behaviors">Optional behavior definitions selected and scheduled by composition.</param>
+    /// <param name="skillBaseDamageMultiplier">Positive skill coefficient; one leaves weapon-base damage unchanged.</param>
     /// <exception cref="ArgumentNullException">A reference argument is null.</exception>
     /// <exception cref="ArgumentException">A damage, status or behavior collection contains a null item.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tags"/> contains an unknown flag.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Tags contain an unknown flag or the skill coefficient is not positive.</exception>
     public AttackPayload(
         DiceFormula attackRoll,
         int attackModifier,
         NaturalOutcomeShiftRules outcomeShiftRules,
         IReadOnlyList<DamageComponent> damage,
         IReadOnlyList<CombatEffectDefinition> effects,
-        AttackTags tags, IReadOnlyList<AttackBehaviorDefinition>? behaviors = null)
+        AttackTags tags, IReadOnlyList<AttackBehaviorDefinition>? behaviors = null, decimal skillBaseDamageMultiplier = 1)
     {
         ArgumentNullException.ThrowIfNull(attackRoll);
         ArgumentNullException.ThrowIfNull(damage);
         ArgumentNullException.ThrowIfNull(effects);
         ArgumentNullException.ThrowIfNull(outcomeShiftRules);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(skillBaseDamageMultiplier);
         var behaviorValues = behaviors?.ToArray() ?? [];
         if (behaviorValues.Any(behavior => behavior is null))
             throw new ArgumentException("Attack behaviors cannot contain null.", nameof(behaviors));
@@ -92,5 +97,6 @@ public sealed record AttackPayload
         Effects = Array.AsReadOnly(effects.ToArray());
         Behaviors = Array.AsReadOnly(behaviorValues);
         Tags = tags;
+        SkillBaseDamageMultiplier = skillBaseDamageMultiplier;
     }
 }

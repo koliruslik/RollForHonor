@@ -4,7 +4,7 @@ using RollForHonor.Domain.Dice.Services;
 
 namespace RollForHonor.Domain.Combat.Resolution.Services.Steps;
 
-/// <summary>Calculates unscaled damage once, including source extra dice for attacks but not periodic ticks.</summary>
+/// <summary>Rolls damage once with captured item scaling, including source extra dice for attacks but not periodic ticks; skill and source scaling follow separately.</summary>
 public sealed class RawDamageStep : ICombatStep
 {
     private readonly IRawDamageResolver _resolver;

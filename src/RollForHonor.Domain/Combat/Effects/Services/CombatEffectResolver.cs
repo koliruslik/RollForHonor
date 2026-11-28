@@ -1,4 +1,5 @@
 using RollForHonor.Domain.Combat.Effects.Models;
+using RollForHonor.Domain.Combat.Attacks.Models;
 using RollForHonor.Domain.Combat.Resolution.Models;
 using RollForHonor.Domain.Combat.State.Changes;
 
@@ -9,6 +10,7 @@ namespace RollForHonor.Domain.Combat.Effects.Services;
 /// instance with the same definition ID on that recipient, independently of its source.
 /// Never executes status behavior or changes the original snapshots.
 /// </summary>
+/// <remarks>Received-damage debuffs require a resolved non-miss outcome; other payload effect policies are unchanged.</remarks>
 public sealed class CombatEffectResolver : ICombatEffectResolver
 {
     private readonly IEffectInstanceIdFactory _ids;
@@ -44,6 +46,11 @@ public sealed class CombatEffectResolver : ICombatEffectResolver
         for (var index = 0; index < attack.Effects.Count; index++)
         {
             var definition = attack.Effects[index];
+            if (definition is DamageTakenEffectDefinition && context.AttackOutcome is null or AttackOutcome.Evaded)
+            {
+                continue;
+            }
+
             var recipient = definition.Recipient == EffectRecipient.Source ? snapshot.Source : snapshot.Target;
             var instances = effective[recipient.Id];
             foreach (var old in instances.Where(effect => effect.Definition.Id == definition.Id).ToArray())

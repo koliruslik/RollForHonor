@@ -33,7 +33,7 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
         {
             new AttackRollStep(new AttackRollResolver()),
             new AttackOutcomeStep(ratingRules ? new RatingAttackOutcomePolicy() : new D20AttackOutcomePolicy()),
-            new RawDamageStep(new RawDamageResolver()), new SourceDamageStep(),
+            new RawDamageStep(new RawDamageResolver()), new SkillBaseDamageStep(), new SourceDamageStep(),
             new AttackQualityStep(new AttackQualityDamageResolver(multipliers))
         };
 
@@ -43,6 +43,7 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
         }
 
         steps.Add(new DefenseStep(new DefenseResolver(ratingRules ? new RatingArmorFormula() : new HitMagnitudeArmorFormula())));
+        steps.Add(new TargetDamageTakenStep());
         steps.Add(new ApplyNewEffectsStep(new CombatEffectResolver(new ResolutionEffectInstanceIdFactory())));
         _pipeline = new(steps);
 

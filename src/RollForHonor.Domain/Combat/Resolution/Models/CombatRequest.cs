@@ -19,15 +19,15 @@ public sealed record CombatRequest
     /// <summary>Gets the target combatant identifier.</summary>
     public CombatantId TargetId { get; }
 
-    /// <summary>Gets the attack payload, or null for an effect tick.</summary>
+    /// <summary>Gets the attack payload, or null for an effect tick or state-only expiry.</summary>
     public AttackPayload? Attack { get; }
 
-    /// <summary>Gets the applied effect being ticked, or null for an attack.</summary>
+    /// <summary>Gets the applied effect being ticked, or null for an attack or state-only expiry.</summary>
     public CombatEffectSnapshot? TickEffect { get; }
 
-    /// <summary>Gets unscaled damage formulas without requiring an attack roll.</summary>
+    /// <summary>Gets unscaled damage formulas; state-only expiry has no damage components.</summary>
     public IReadOnlyList<DamageComponent> Damage => Attack?.Damage
-        ?? ((PeriodicDamageEffectDefinition)TickEffect!.Definition).Damage;
+        ?? (TickEffect?.Definition is PeriodicDamageEffectDefinition periodic ? periodic.Damage : []);
 
     /// <summary>Gets the state snapshot used for calculation.</summary>
     public CombatStateSnapshot StateSnapshot { get; }
@@ -89,5 +89,39 @@ public sealed record CombatRequest
         TargetId = target.Id;
         TickEffect = effect;
         StateSnapshot = new CombatStateSnapshot(version, effect.SourceSnapshot, target);
+    }
+
+    private CombatRequest(Guid resolutionId, CombatStateSnapshot state)
+    {
+        if (resolutionId == Guid.Empty)
+        {
+            throw new ArgumentException("A resolution identifier cannot be empty.", nameof(resolutionId));
+        }
+
+        ResolutionId = resolutionId;
+        SourceId = state.Source.Id;
+        TargetId = state.Target.Id;
+        StateSnapshot = state;
+    }
+
+    /// <summary>Creates a state-only expiry request without inventing an attack or a periodic damage tick.</summary>
+    /// <param name="resolutionId">Nonempty identity of this removal transaction.</param>
+    /// <param name="effect">The current effect being removed.</param>
+    /// <param name="target">Current recipient containing that effect.</param>
+    /// <param name="version">Current nonnegative state version.</param>
+    /// <returns>A request for explicit effect-removal finalization; ordinary combat calculation does not admit it.</returns>
+    /// <exception cref="ArgumentNullException">The effect or recipient is null.</exception>
+    /// <exception cref="ArgumentException">The identity is empty or the effect is absent from the recipient.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The state version is negative.</exception>
+    public static CombatRequest ForEffectExpiry(Guid resolutionId, CombatEffectSnapshot effect, CombatantSnapshot target, long version)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ArgumentNullException.ThrowIfNull(target);
+        if (!target.Effects.Contains(effect))
+        {
+            throw new ArgumentException("The expiring effect is not active on this recipient.", nameof(effect));
+        }
+
+        return new CombatRequest(resolutionId, new CombatStateSnapshot(version, target, target));
     }
 }

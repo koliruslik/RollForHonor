@@ -10,7 +10,7 @@ using RollForHonor.Domain.Dice.Models;
 
 namespace RollForHonor.Application.Combat.Services;
 
-/// <summary>Schedules independently timed effect instances on a host-supplied monotonic game clock.</summary>
+/// <summary>Schedules periodic damage and timed debuff expiry on a host-supplied monotonic game clock.</summary>
 public sealed class PeriodicEffectScheduler
 {
     private readonly ICombatStateAdapter _state;
@@ -29,7 +29,7 @@ public sealed class PeriodicEffectScheduler
         _ticks = ticks ?? throw new ArgumentNullException(nameof(ticks));
     }
 
-    /// <summary>Registers automatic effects from an already committed resolution, ignoring duplicate notifications.</summary>
+    /// <summary>Registers periodic effects and received-damage debuffs from committed resolutions, ignoring duplicate notifications.</summary>
     /// <param name="resolution">A successfully committed impact; rejected proposals must never be supplied.</param>
     /// <param name="appliedAt">Game time when the impact committed, no earlier than the last advancement.</param>
     /// <exception cref="ArgumentNullException">The resolution is null.</exception>
@@ -58,6 +58,12 @@ public sealed class PeriodicEffectScheduler
             {
                 _active.Add(applied.Effect.Id, new(applied.CombatantId, appliedAt + interval,
                     interval, duration, appliedAt + duration));
+            }
+            else if (change is EffectApplied debuff && debuff.Effect.Definition is DamageTakenEffectDefinition timed
+                && !_active.ContainsKey(debuff.Effect.Id))
+            {
+                _active.Add(debuff.Effect.Id, new(debuff.CombatantId, TimeSpan.MaxValue,
+                    TimeSpan.Zero, timed.Duration, appliedAt + timed.Duration));
             }
         }
     }
@@ -89,11 +95,17 @@ public sealed class PeriodicEffectScheduler
         while (true)
         {
             var due = _active
-                .Where(entry => !entry.Value.Stopped && entry.Value.Next <= now && entry.Value.Next <= entry.Value.ExpiresAt)
+                .Where(entry => !entry.Value.Stopped && entry.Value.Interval > TimeSpan.Zero
+                    && entry.Value.Next <= now && entry.Value.Next <= entry.Value.ExpiresAt)
                 .OrderBy(entry => entry.Value.Next)
                 .FirstOrDefault();
 
             if (due.Key is null)
+            {
+                break;
+            }
+
+            if (!ExpireDebuffsBefore(due.Value.Next))
             {
                 break;
             }
@@ -122,6 +134,23 @@ public sealed class PeriodicEffectScheduler
         return results;
     }
 
+    private bool ExpireDebuffsBefore(TimeSpan tickTime)
+    {
+        foreach (var entry in _active
+            .Where(entry => entry.Value.Interval == TimeSpan.Zero && entry.Value.ExpiresAt < tickTime)
+            .ToArray())
+        {
+            if (!Expire(entry.Value.Target, entry.Key))
+            {
+                return false;
+            }
+
+            _active.Remove(entry.Key);
+        }
+
+        return true;
+    }
+
     private bool Expire(CombatantId target, EffectInstanceId id)
     {
         var read = _state.Read(target, target);
@@ -132,7 +161,7 @@ public sealed class PeriodicEffectScheduler
             return true;
         }
 
-        var request = new CombatRequest(Guid.NewGuid(), effect, read.Target, read.Version);
+        var request = CombatRequest.ForEffectExpiry(Guid.NewGuid(), effect, read.Target, read.Version);
         var context = new CombatContext(request) { StateChanges = [new EffectRemoved(target, id)] };
         var resolution = new CombatResolutionBuilder(new HealthStateProjector()).Build(context, new DiceTrace([]));
         return _state.TryCommit(resolution) == CombatCommitStatus.Applied;

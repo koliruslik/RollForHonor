@@ -323,14 +323,15 @@ public sealed partial class CombatPipelineTests(ITestOutputHelper output) : Comb
     ];
 
     private static CombatRequest CreateRequest(CombatantSnapshot? source = null, CombatantSnapshot? target = null,
-        IReadOnlyList<CombatEffectDefinition>? effects = null, IReadOnlyList<DamageComponent>? damage = null)
+        IReadOnlyList<CombatEffectDefinition>? effects = null, IReadOnlyList<DamageComponent>? damage = null,
+        decimal skillMultiplier = 1)
     {
         source ??= Combatant(50);
         target ??= Combatant(50);
         return new CombatRequest(Guid.NewGuid(), source.Id, target.Id,
             new AttackPayload(new DiceFormula(1, 20), 0, NaturalOutcomeShiftRules.Standard,
                 damage ?? [new DamageComponent(new DiceFormula(1, 10), 0, DamageType.Slashing)],
-                effects ?? [], AttackTags.Melee), new CombatStateSnapshot(1, source, target));
+                effects ?? [], AttackTags.Melee, skillBaseDamageMultiplier: skillMultiplier), new CombatStateSnapshot(1, source, target));
     }
 
     private static CombatantSnapshot Combatant(int health, int armor = 0,
