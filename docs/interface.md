@@ -52,6 +52,8 @@ fire orange, cold cyan, lightning yellow and pure/poison green. Glancing hits
 retain the type hue at lower opacity, critical hits use bold text,
 and evaded attacks display a gray localized Miss / Промах. Numbers rise and fade,
 follow camera projection, survive target removal and freeze while paused.
+Typed amounts use a compact stagger with partial overlap. A small extra nudge
+keeps new numbers near an existing impact from occupying the same text center.
 
 | Input | Result |
 | --- | --- |
@@ -245,9 +247,10 @@ instead of being duplicated as apparent base properties.
 
 Weapon bases store actual attack frequency, mana cost and typed dice/flat damage
 in Domain `WeaponProperties`. All authored starter bases have implicit properties.
-The arena's launch-time content provider reads the equipped weapon, so the card
-and launched dice/cost/cooldown agree. Without a weapon the prior prototype
-attack remains available. Added flat weapon damage is included in the colored
+The arena's launch-time content provider reads the equipped weapon for primary
+dice and cadence; primary attacks cost no mana, and secondary costs belong to
+the skill configuration. Without a weapon the prior prototype attack remains
+available only in the sandbox fixture. Added flat weapon damage is included in the colored
 damage formula; it is not rolled again.
 
 The card's captured properties and its action use the current owned instance. Its action invokes
@@ -262,8 +265,8 @@ selected-item details also closes its comparison without closing inventory.
 
 `godot/Content/Loot` supplies the production starter selection, enemy drops and
 admin creation. A playable run pauses for a once-only choice of a Common bow,
-sword or wand; no other items or points are granted. All three temporarily use
-the same bow attack. `starter-items.json` and `StarterItemCatalog` remain the
+sword or wand; no other items or points are granted. Each has its own primary
+delivery and secondary skill. `starter-items.json` and `StarterItemCatalog` remain the
 explicit laboratory/presentation fixture. Opening UI never grants items.
 
 Future export presets must include the authored JSON content in the package.
@@ -352,7 +355,13 @@ presentation/controller state, not new damage permission or aggro/pathfinding ru
 
 The compact Combat journal shows the latest outcomes and damage before/after
 mitigation. Underlined outcomes open an attack explanation; damage totals open
-recorded typed damage and links to its calculation stages. Details expands the
+one scrollable card containing recorded typed totals and calculation stages:
+actual dice, flat bonuses and effective damage changes from item/skill scaling,
+quality, critical damage and defenses. Technical rounding formulas and critical
+decision rolls are omitted. Unchanged stages and unchanged types within a stage
+stay hidden; armor and resistance rows appear only when they change damage.
+Stage headings no longer open separate cards. On narrow design surfaces the
+square utility row moves above the combat bar to prevent overlap. Details expands the
 bounded history and adds direct dice links. Last Roll is a centered d20-shaped
 control: click its value, shape or underlined caption to open the retained roll
 history, then select an attack for its formulas, faces and bonuses. These use the
@@ -360,10 +369,36 @@ same pinnable, draggable explanation cards. Hover does not open a dice tooltip.
 All values are retained result facts, not rerolls or parsed diagnostic strings. The F2 laboratory
 continues to offer its separate technical journal.
 
-Four skill cells contain an active basic attack icon and three locked placeholders.
-The current mappings are RMB, Q, E and F; locked placeholders execute no skills.
+Four skill cells contain an active primary attack, the equipped weapon's secondary
+skill and two locked placeholders. Primary is LMB, secondary RMB, and target
+selection MMB. Active cells show their binding and remaining cooldown; tooltips
+show the secondary name, mana cost and cooldown in EN/UK. Weapon switching updates
+the icon and skill immediately without resetting the shared secondary cooldown.
+Primary attacks are free; the item card also states this. Inventory right click
+still equips/removes items, and consumed interface clicks do not launch attacks.
+
+The separate Skills icon in the utility row, or K,
+opens the Skills window, pausing the world and
+restoring its previous pause state on close. Bow, Sword and Wand tabs each show
+two cards with descriptions, bindings, mana/cooldown, range and skill-specific
+parameters from the shared runtime templates. Future upgrade directions are
+visible: bow received-damage penalty, sword lunge distance and lightning jump
+count. Upgrade buttons remain disabled; learned ranks and a point budget are
+future work. EN/UK text refreshes live. Custom inventory/character bindings take
+priority if they share the default skill-window key.
+
+Inventory, Character, Skills, Item upgrades and Reference form one row of equal
+64×64 square buttons with distinct icons. A small current hotkey appears below
+each icon: I, C, K, U and H by default. Hover reveals the localized action name.
+Menu is an equal square hamburger icon at the right edge, labelled Esc. These
+utility buttons remain outside the combat bar, which retains two locked slots.
+U opens/closes item upgrades through the same guarded action as its icon.
+
+Exposed has a clickable target-status icon and an overhead icon. Its explanation
+shows the captured damage penalty and duration; reapplication does not add stacks.
 A small translucent gameplay hint block above Menu reads current InputMap bindings.
-It contains movement, zoom, attacks, targeting and window shortcuts. Opening
+It contains movement, zoom, attacks, targeting and auto gold pickup. Window/menu
+shortcuts appear on their navigation icons instead of this block. Opening
 inventory or character stats hides that block: each panel has its own small,
 muted footer with the actions relevant to that panel. Inventory lists inspect,
 equip/remove, comparison, drag/drop, expanded affix details and close; character

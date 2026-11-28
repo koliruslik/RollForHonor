@@ -63,11 +63,11 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14.
 
 | ID | Name | Branch | Generation | Live | Required level | Attribute requirement | Affix level | Implicit stats | Weapon | Bag cells |
 | --- | --- | --- | ---: | --- | ---: | --- | --- | --- | --- | --- |
-| `dexterity-weapon-travel` | Wooden Bow | Dexterity | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `dexterity-weapon-field` | Hunting Bow | Dexterity | 2 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `dexterity-weapon-watch` | Longbow | Dexterity | 3 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `dexterity-weapon-garrison` | Composite Bow | Dexterity | 4 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `dexterity-weapon-fortress` | War Bow | Dexterity | 5 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
+| `dexterity-weapon-travel` | Wooden Bow | Dexterity | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-field` | Hunting Bow | Dexterity | 2 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-watch` | Longbow | Dexterity | 3 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-garrison` | Composite Bow | Dexterity | 4 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
+| `dexterity-weapon-fortress` | War Bow | Dexterity | 5 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 0 | 2×3 |
 | `dexterity-body-travel` | Quilted Jacket | Dexterity | 1 | True | 0 | 0 | 1 | Evasion 50 | — | 2×3 |
 | `dexterity-body-field` | Leather Jacket | Dexterity | 2 | False | pending | pending | pending | — | — | 2×3 |
 | `dexterity-body-watch` | Leather Vest | Dexterity | 3 | False | pending | pending | pending | — | — | 2×3 |
@@ -98,11 +98,11 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14.
 | `dexterity-offhand-watch` | Thick-leather Quiver | Dexterity | 3 | False | pending | pending | pending | — | — | 1×3 |
 | `dexterity-offhand-garrison` | Riveted Quiver | Dexterity | 4 | False | pending | pending | pending | — | — | 1×3 |
 | `dexterity-offhand-fortress` | Framed Quiver | Dexterity | 5 | False | pending | pending | pending | — | — | 1×3 |
-| `strength-weapon-travel` | Training Sword | Strength | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `strength-weapon-field` | Iron Sword | Strength | 2 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `strength-weapon-watch` | Steel Sword | Strength | 3 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `strength-weapon-garrison` | Longsword | Strength | 4 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `strength-weapon-fortress` | War Sword | Strength | 5 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
+| `strength-weapon-travel` | Training Sword | Strength | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
+| `strength-weapon-field` | Iron Sword | Strength | 2 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
+| `strength-weapon-watch` | Steel Sword | Strength | 3 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
+| `strength-weapon-garrison` | Longsword | Strength | 4 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
+| `strength-weapon-fortress` | War Sword | Strength | 5 | False | pending | pending | pending | — | 1d6+3 Slashing; 4/s; mana 0 | 2×3 |
 | `strength-body-travel` | Iron Cuirass | Strength | 1 | True | 0 | 0 | 1 | Armor 65 | — | 2×3 |
 | `strength-body-field` | Chainmail | Strength | 2 | False | pending | pending | pending | — | — | 2×3 |
 | `strength-body-watch` | Steel Cuirass | Strength | 3 | False | pending | pending | pending | — | — | 2×3 |
@@ -133,11 +133,11 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14.
 | `strength-offhand-watch` | Board Shield | Strength | 3 | False | pending | pending | pending | — | — | 2×3 |
 | `strength-offhand-garrison` | Steel-bound Shield | Strength | 4 | False | pending | pending | pending | — | — | 2×3 |
 | `strength-offhand-fortress` | Steel Shield | Strength | 5 | False | pending | pending | pending | — | — | 2×3 |
-| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
-| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | False | pending | pending | pending | — | 1d6+3 Piercing; 4/s; mana 10 | 2×3 |
+| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
+| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
+| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
+| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
+| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | False | pending | pending | pending | — | 1d6+3 Lightning; 4/s; mana 0 | 2×3 |
 | `intelligence-body-travel` | Linen Robe | Intelligence | 1 | True | 0 | 0 | 1 | Armor 22.5; Evasion 22.5 | — | 2×3 |
 | `intelligence-body-field` | Wool Robe | Intelligence | 2 | False | pending | pending | pending | — | — | 2×3 |
 | `intelligence-body-watch` | Cloth Robe | Intelligence | 3 | False | pending | pending | pending | — | — | 2×3 |

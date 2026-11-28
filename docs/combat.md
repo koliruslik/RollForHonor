@@ -2,6 +2,24 @@
 
 [Project overview](../README.md) · [Documentation index](README.md)
 
+## Received-damage debuffs
+
+Retreating shot carries Exposed: +20% damage taken for five game seconds.
+`CombatEffectResolver` applies it only after a non-miss impact, replacing the same
+definition rather than stacking. The applying hit is not amplified by its new
+effect. Later hits read current target effects.
+
+`TargetDamageTakenStep` applies the strongest active penalty after defenses and
+rounds each typed component upward. Game attack and periodic pipelines include
+this step, including pure periodic damage; breakdowns record a target modifier.
+Custom pipelines must compose this step explicitly.
+
+`PeriodicEffectScheduler` also expires non-damaging debuffs without damage ticks.
+Expiry uses a state-only `CombatRequest.ForEffectExpiry` and atomic removal;
+the damage validator rejects such requests. Reapplication starts a new duration.
+Catch-up processing removes expired debuffs before later damage ticks, so jumping
+game time cannot extend the bonus. Paused game time freezes expiry.
+
 ## Layer responsibilities
 
 | Project | Responsibility |
@@ -372,7 +390,7 @@ For `resolution = ((ResolvedCombat)impact.Outcome).Resolution`, the verified fie
 | Complete optional dice inspection | `resolution.DiceTrace.Rolls` |
 
 `DamageComponentRoll` retains the actual
-`DamageComponent`, its `DiceRoll` and the unscaled zero-clamped `Amount`.
+`DamageComponent`, its `DiceRoll` and the zero-clamped, item-scaled `Amount`.
 `RawDamageResolver` records these immutable facts on the `WeaponRoll` stage through
 `DamageStep.ComponentRolls`. Other rolling modifiers can explicitly report their own
 component facts on their calculation stage. Later quality/defense steps preserve the
@@ -403,6 +421,24 @@ available; null `Origin` is unreported. The attack modifier is currently an aggr
 and a defense stage's input/output does not encode an unreported armor or resistance
 coefficient. Do not infer missing values from rounded damage differences. Full equipment
 aggregation and a named breakdown of every stat source remain separate work.
+
+Weapon skill scaling is a conditional `SkillBaseDamageStep` after raw rolls and
+before `SourceDamageStep`, quality, criticals and defenses. The immutable
+`AttackPayload.SkillBaseDamageMultiplier` defaults to one. A non-unit coefficient
+records `SkillBaseMultiplier`, affecting only the attack's weapon-base components.
+It reuses their recorded rolls and computes
+`ceil(max(0, dice total + weapon flat) × item multiplier × skill multiplier)`.
+The item and skill coefficients share one ceiling, preserving fractional rounding;
+the step does not multiply the already rounded raw integer or consume dice again.
+Source extra dice and added flat damage remain separate, unamplified additions.
+The default attack factory includes this step; custom skill pipelines must place
+it after raw damage and before source additions, quality, criticals or defenses.
+Unit coefficients and periodic requests leave the context unchanged.
+
+Retreat, lunge movement and lightning target selection remain Godot delivery
+operations. Each admitted contact uses the shared calculation pipeline. The bow's
+Exposed status is applied by the existing status step, and its received-damage
+coefficient affects later hits through `TargetDamageTakenStep` after defenses.
 
 ## Production status effects
 
