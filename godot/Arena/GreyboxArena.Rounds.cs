@@ -14,12 +14,13 @@ using RollForHonor.Godot.Gameplay.Projectiles;
 using RollForHonor.Godot.Gameplay.Targeting;
 using RollForHonor.Godot.UI.Hud;
 using RollForHonor.Godot.UI.Localization;
+using RollForHonor.Godot.Gameplay.Runs;
 
 namespace RollForHonor.Godot.Arena;
 
 public partial class GreyboxArena
 {
-    /// <summary>The exact enemy count in each playable round.</summary>
+    /// <summary>The exact enemy count in each legacy paired round; run waves use map parameters.</summary>
     public const int EnemiesPerRound = 10;
 
     /// <summary>The maximum number of living enemies admitted together.</summary>
@@ -33,10 +34,10 @@ public partial class GreyboxArena
     [Export]
     public int SpawnSeed { get; set; }
 
-    /// <summary>Gets the one-based round number, or zero before its first physics-safe spawn.</summary>
+    /// <summary>Gets the one-based legacy round number or cumulative run-wave count, zero before the first spawn.</summary>
     public int RoundNumber { get; private set; }
 
-    /// <summary>Gets whether every round enemy was defeated while the player remained alive.</summary>
+    /// <summary>Gets whether the living player's legacy round or run map was completed, including an explicit administrative map skip.</summary>
     public bool RoundComplete { get; private set; }
 
     /// <summary>Gets the distinct defeated enemies counted in this round.</summary>
@@ -81,7 +82,13 @@ public partial class GreyboxArena
 
         _drops.RemoveAll(drop => !GodotObject.IsInstanceValid(drop) || drop.Collected);
 
-        if (_pendingRound && PlayerIsAlive())
+        if (RunEnabled)
+        {
+            StepAdminMapSkip();
+            StepRunTransition();
+        }
+
+        if (_pendingRound && PlayerIsAlive() && (!RunEnabled || _runtime.GameTime >= _runSpawnAt))
         {
             SpawnRound();
         }
@@ -101,25 +108,35 @@ public partial class GreyboxArena
             enemy.Hide();
         }
 
-        if (RoundNumber > 0 && _enemies.Count < EnemiesPerRound && _defeated.Count == _enemies.Count && PlayerIsAlive())
+        if (!RunEnabled && RoundNumber > 0 && _enemies.Count < EnemiesPerRound && _defeated.Count == _enemies.Count && PlayerIsAlive())
         {
             SpawnPair();
         }
 
-        if (!RoundComplete && RoundNumber > 0 && _defeated.Count == EnemiesPerRound && PlayerIsAlive())
+        if (!RunEnabled && !RoundComplete && RoundNumber > 0 && _defeated.Count == EnemiesPerRound && PlayerIsAlive())
         {
             RoundComplete = true;
             StopProjectiles();
             Player.GetRequiredComponent<CombatAwareness>().Selection.Reset();
         }
 
+        if (RunEnabled)
+        {
+            StepRunWaves();
+        }
+
         StepAutoGoldPickup();
     }
 
     /// <summary>Queues the next round after unlimited free time, preserving equipment, resources and uncollected loot.</summary>
-    /// <returns>True if a completed living session accepted the request; false during battle or after defeat.</returns>
+    /// <returns>True if a completed living legacy session accepted the request; false during battle, after defeat or in map-run mode.</returns>
     public bool StartNextRound()
     {
+        if (RunEnabled)
+        {
+            return false;
+        }
+
         if (!RoundsEnabled || !RoundComplete || _pendingRound || !PlayerIsAlive())
         {
             return false;
@@ -208,6 +225,11 @@ public partial class GreyboxArena
     /// <returns>A localized name, including the current round enemy number.</returns>
     public string ActorName(Node3D actor)
     {
+        if (actor is Enemy { IsRunEnemy: true } runEnemy)
+        {
+            return L.Text(runEnemy.MonsterName);
+        }
+
         var index = actor is Enemy enemy ? _enemies.IndexOf(enemy) : -1;
 
         return RoundsEnabled && index >= 0 ? L.Format($"Sentinel {index + 1}") : L.Text(actor.Name);
@@ -246,6 +268,12 @@ public partial class GreyboxArena
 
     private void SpawnRound()
     {
+        if (RunEnabled)
+        {
+            SpawnRunWave();
+            return;
+        }
+
         _pendingRound = false;
         StopProjectiles();
         var first = RoundNumber == 0 ? Opponent : null;
@@ -299,20 +327,22 @@ public partial class GreyboxArena
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
     }
 
-    private List<Vector3> PlanSpawns()
+    private List<Vector3> PlanSpawns(int count = EnemiesPerPair)
     {
         var positions = new List<Vector3>();
         var exclusions = new global::Godot.Collections.Array<Rid>();
+        var bounds = RunEnabled ? RunMapBuilder.SpawnBounds : new Rect2(-29, 11, 24, 23);
         using var shape = new CapsuleShape3D { Radius = 0.65f, Height = 1.8f };
 
-        for (var attempt = 0; attempt < 512 && positions.Count < EnemiesPerPair; attempt++)
+        for (var attempt = 0; attempt < Math.Max(512, count * 128) && positions.Count < count; attempt++)
         {
-            TrySpawnPoint(new Vector3(-29 + (float)_roundRandom.NextDouble() * 24, 0, 11 + (float)_roundRandom.NextDouble() * 23), positions, exclusions, shape);
+            TrySpawnPoint(new Vector3(bounds.Position.X + (float)_roundRandom.NextDouble() * bounds.Size.X, 0,
+                bounds.Position.Y + (float)_roundRandom.NextDouble() * bounds.Size.Y), positions, exclusions, shape);
         }
 
-        for (var z = 12; z <= 34 && positions.Count < EnemiesPerPair; z += 3)
+        for (var z = bounds.Position.Y + 1; z <= bounds.End.Y && positions.Count < count; z += 3)
         {
-            for (var x = -28; x <= -5 && positions.Count < EnemiesPerPair; x += 3)
+            for (var x = bounds.Position.X + 1; x <= bounds.End.X && positions.Count < count; x += 3)
             {
                 TrySpawnPoint(new Vector3(x, 0, z), positions, exclusions, shape);
             }
@@ -323,7 +353,10 @@ public partial class GreyboxArena
 
     private void TrySpawnPoint(Vector3 point, List<Vector3> positions, global::Godot.Collections.Array<Rid> exclusions, CapsuleShape3D shape)
     {
-        if (point.DistanceSquaredTo(Player.Position) < 49 || positions.Any(existing => existing.DistanceSquaredTo(point) < 10))
+        var distance = point.DistanceSquaredTo(Player.Position);
+        var minimum = RunEnabled ? _run.Rules.MinimumSpawnDistance : 7;
+        if (distance < minimum * minimum || RunEnabled && distance > 40 * 40
+            || positions.Any(existing => existing.DistanceSquaredTo(point) < 10))
         {
             return;
         }
@@ -354,6 +387,16 @@ public partial class GreyboxArena
 
     private void StopProjectiles()
     {
+        foreach (var delivery in GetChildren().OfType<RollForHonor.Godot.Gameplay.Combat.WeaponSkillDelivery>())
+        {
+            delivery.Cancel();
+        }
+
+        foreach (var delivery in GetChildren().OfType<RollForHonor.Godot.Gameplay.Combat.BossAreaDelivery>())
+        {
+            delivery.Cancel();
+        }
+
         foreach (var charge in GetChildren().OfType<RollForHonor.Godot.Gameplay.Combat.ChargedWeaponDelivery>())
         {
             charge.Cancel();

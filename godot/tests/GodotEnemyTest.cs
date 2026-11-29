@@ -32,28 +32,22 @@ public sealed class GodotEnemyTest : TestClass
     {
     }
 
-    /// <summary>The opponent ignores distant targets, then pursues a visible target using its shared motor.</summary>
-    /// <returns>Completes after decisions and movement have run in native physics.</returns>
+    /// <summary>Archers admit shots at visible targets beyond both configured detection and attack ranges.</summary>
+    /// <returns>Completes after native visibility, command dispatch and Application admission.</returns>
     [Test]
-    public async Task DetectsVisibleTargetsAndPursuesWithinRange()
+    public async Task ArcherFiresAtDistantVisibleTargets()
     {
         var arena = Create(new(-10, 0.05f, 32), new(-40, 0.05f, 32));
-
         try
         {
             await Frames(10);
-
-            arena.Opponent.Controls.HasVisibleTarget.ShouldBeFalse();
-            arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeLessThan(0.01f);
-
-            arena.Opponent.Position = new(-24, 0.05f, 32);
-            await Frames(3);
-            var before = arena.Opponent.Position.DistanceTo(arena.Player.Position);
-            await Frames(45);
-
             arena.Opponent.Controls.HasVisibleTarget.ShouldBeTrue();
-            arena.Opponent.Position.DistanceTo(arena.Player.Position).ShouldBeLessThan(before - 1);
-            arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeInRange(2.9f, 3.1f);
+            arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeLessThan(0.01f);
+            arena.Opponent.GetRequiredComponent<ProjectileAttack>().LastAttack.ShouldNotBeNull();
+            arena.Opponent.Position = new(-24, 0.05f, 32);
+            await Frames(10);
+            arena.Opponent.Controls.HasVisibleTarget.ShouldBeTrue();
+            arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeLessThan(0.01f);
         }
         finally
         {
@@ -102,7 +96,7 @@ public sealed class GodotEnemyTest : TestClass
             committed.ShouldBeGreaterThan(0);
             player.Health.ShouldBe(100 - damageTaken);
             arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeLessThan(0.01f);
-            Runtime.CombatState.ReadForStart(arena.Player.CombatantId, "arena-shot", Guid.NewGuid()).Resources.Single().Amount.ShouldBe(500m);
+            Runtime.CombatState.ReadForStart(arena.Player.CombatantId, "arena-shot", Guid.NewGuid()).Resources.Single().Amount.ShouldBe(200m);
             arena.GetNode<RichTextLabel>("HUD/Journal/Rows/Text").Text.ShouldContain("Sentinel");
         }
         finally
@@ -187,13 +181,18 @@ public sealed class GodotEnemyTest : TestClass
         try
         {
             await Frames(25);
-            arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeGreaterThan(1);
+            var combat = arena.Opponent.GetRequiredComponent<ProjectileAttack>();
+            var accepted = combat.LastAttack;
+            accepted.ShouldNotBeNull();
+            var laterLaunches = 0;
+            combat.LaunchCompleted += _ => laterLaunches++;
             Runtime.CombatState.UpdateCombatant(new(arena.Player.CombatantId, 0, 100, 0, 0, [], []));
-            await Frames(3);
+            await Frames(75);
 
             arena.Opponent.Controls.HasVisibleTarget.ShouldBeFalse();
             arena.Opponent.GetRequiredComponent<MovementMotor>().HorizontalSpeed.ShouldBeLessThan(0.01f);
-            arena.Opponent.GetRequiredComponent<ProjectileAttack>().LastAttack.ShouldBeNull();
+            combat.LastAttack.ShouldBeSameAs(accepted);
+            laterLaunches.ShouldBe(0);
         }
         finally
         {

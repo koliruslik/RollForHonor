@@ -24,7 +24,7 @@ namespace RollForHonor.Infrastructure.Combat;
 /// Item acquisition publishes version-checked ownership after Application validates bag capacity; administrative grants bypass capacity. Transfers and persistence are not implemented.
 /// Nothing is persisted, and a new adapter starts a separate session.
 /// </remarks>
-public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackInitiationAdapter, IItemAcquisitionStateAdapter, IItemReleaseStateAdapter, IManaRecoveryStateAdapter, IHealthRecoveryStateAdapter, IGoldPickupStateAdapter, IItemUpgradeStateAdapter, RollForHonor.Application.Stats.IAttributeAdvancementStateAdapter
+public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackInitiationAdapter, IItemAcquisitionStateAdapter, IItemReleaseStateAdapter, IItemSaleStateAdapter, IManaRecoveryStateAdapter, IHealthRecoveryStateAdapter, IGoldPickupStateAdapter, IItemUpgradeStateAdapter, RollForHonor.Application.Stats.IAttributeAdvancementStateAdapter
 {
     private readonly object _gate = new();
     private SessionData _data = new();
@@ -315,6 +315,7 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
         internal ImmutableHashSet<CombatantId> InfiniteGoldOwners { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableHashSet<Guid> UpgradeReceipts { get; init; } = ImmutableHashSet<Guid>.Empty;
         internal ImmutableDictionary<CombatantId, GoldReward> GoldRewards { get; init; } = ImmutableDictionary<CombatantId, GoldReward>.Empty;
+        internal ImmutableHashSet<string> SoldItems { get; init; } = ImmutableHashSet.Create<string>(StringComparer.Ordinal);
         internal ImmutableHashSet<CombatantId> CollectedGold { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableDictionary<CombatantId, StatProfile> Profiles { get; init; } = ImmutableDictionary<CombatantId, StatProfile>.Empty;
         internal ImmutableDictionary<CombatantId, EquipmentInventory> Equipment { get; init; } = ImmutableDictionary<CombatantId, EquipmentInventory>.Empty;

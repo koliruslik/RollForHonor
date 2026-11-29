@@ -26,6 +26,11 @@ public sealed partial class InMemoryCombatState
                 return ItemAcquisitionStatus.OwnerDefeated;
             }
 
+            if (_data.SoldItems.Contains(item.Id))
+            {
+                return ItemAcquisitionStatus.AlreadySold;
+            }
+
             if (_data.Equipment.Values.Any(value => value.OwnedItems.ContainsKey(item.Id)))
             {
                 return ItemAcquisitionStatus.AlreadyOwned;

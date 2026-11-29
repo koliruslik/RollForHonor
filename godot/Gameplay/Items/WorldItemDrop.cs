@@ -1,18 +1,19 @@
 using System;
 using Godot;
 using RollForHonor.Domain.Items.Models;
+using RollForHonor.Domain.Items.Services;
 using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.Gameplay.Items;
 
-/// <summary>Displays one captured world item until an authoritative pickup succeeds.</summary>
+/// <summary>Displays one captured world item until an authoritative pickup or sale succeeds.</summary>
 public partial class WorldItemDrop : Node3D
 {
     /// <summary>Gets the immutable item supplied before tree entry.</summary>
     public ItemInstance Item { get; private set; }
 
-    /// <summary>Gets whether pickup succeeded; repeated requests cannot grant another copy.</summary>
+    /// <summary>Gets whether pickup or sale consumed this drop; repeated requests cannot reuse it.</summary>
     public bool Collected { get; private set; }
 
     /// <inheritdoc />
@@ -41,7 +42,7 @@ public partial class WorldItemDrop : Node3D
             Modulate = color
         };
         AddChild(label);
-        L.OnChanged(label, () => label.Text = L.Text(Item.Base.Name));
+        L.OnChanged(label, () => label.Text = L.Format($"{L.Text(Item.Base.Name)} · {ItemSalePrice.Calculate(Item)} gold"));
     }
 
     /// <summary>Captures a previously rolled drop without granting ownership.</summary>
@@ -60,9 +61,9 @@ public partial class WorldItemDrop : Node3D
         Item = item;
     }
 
-    /// <summary>Removes the world representation only after ownership publication succeeds.</summary>
-    /// <param name="receive">The capacity-checked ownership operation.</param>
-    /// <returns>True on the first successful pickup; false on rejection or an already collected drop.</returns>
+    /// <summary>Removes the world representation only after an authoritative pickup or sale succeeds.</summary>
+    /// <param name="receive">The authoritative consumption operation.</param>
+    /// <returns>True on the first successful consumption; false on rejection or an already consumed drop.</returns>
     /// <exception cref="ArgumentNullException">The operation is null.</exception>
     public bool TryCollect(Func<ItemInstance, bool> receive)
     {

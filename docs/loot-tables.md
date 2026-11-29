@@ -23,7 +23,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 
 ## Loot by monster
 
-Sentinel is currently the only reward-bearing monster type. Sandbox Sentinel uses the same table. Training targets grant no rewards.
+Sentinel is the baseline reward profile. Run Sentinels, Raiders and Invokers share this table with additional map/level and equipment-rarity chance factors; the boss has separate gold/XP rules. See [map runs](runs.md). Sandbox Sentinel uses the unmodified table. Training targets grant no rewards.
 
 ### Sentinel / Вартовий
 

@@ -82,6 +82,15 @@ public partial class WeaponSkillDelivery : Node3D
         }
     }
 
+    /// <summary>Ends the accepted attack immediately before deferred scene removal, preventing contacts during map travel.</summary>
+    public void Cancel()
+    {
+        _attack?.End();
+        SetPhysicsProcess(false);
+        Hide();
+        QueueFree();
+    }
+
     /// <inheritdoc />
     public override void _ExitTree() => _attack?.End();
 

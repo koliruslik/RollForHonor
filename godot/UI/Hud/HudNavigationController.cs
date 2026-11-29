@@ -20,6 +20,7 @@ internal sealed class HudNavigationController
     private readonly Func<IReadOnlyList<ReferenceEntry>> _captureReference;
     private readonly Action _changed;
     private readonly Action _reloadPreferences;
+    private readonly Func<bool> _additionalPause;
     private bool _ownsPause;
     private bool _previousPause;
     private bool _referenceReturnToPause;
@@ -28,7 +29,8 @@ internal sealed class HudNavigationController
 
     internal HudNavigationController(SceneTree tree, Panel pause, ColorRect shade, SettingsPanel settings,
         ReferencePanel reference, InspectionStack inspector, Action prepareReference,
-        Func<IReadOnlyList<ReferenceEntry>> captureReference, Action changed, Action reloadPreferences, WeaponSkillsWindow skills)
+        Func<IReadOnlyList<ReferenceEntry>> captureReference, Action changed, Action reloadPreferences, WeaponSkillsWindow skills,
+        Func<bool> additionalPause)
     {
         _tree = tree;
         _pause = pause;
@@ -40,6 +42,7 @@ internal sealed class HudNavigationController
         _captureReference = captureReference;
         _changed = changed;
         _reloadPreferences = reloadPreferences;
+        _additionalPause = additionalPause;
         _skills = skills;
         settings.Closed += ReturnToPause;
         reference.Closed += CloseReference;
@@ -109,7 +112,7 @@ internal sealed class HudNavigationController
     {
         _shade.Visible = _pause.Visible || _reference.Visible || _skills.Visible;
         _inspector.Visible = _inspector.Count > 0 && !_pause.Visible && !_settings.Visible;
-        var active = _pause.Visible || _settings.Visible || _reference.Visible || _skills.Visible;
+        var active = _pause.Visible || _settings.Visible || _reference.Visible || _skills.Visible || _additionalPause();
 
         if (active && !_ownsPause)
         {

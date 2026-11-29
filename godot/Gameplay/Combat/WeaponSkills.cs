@@ -38,6 +38,8 @@ public partial class WeaponSkills : EntityComponent
     /// <summary>Gets normalized visual charge progress, or zero when idle.</summary>
     public double ChargeProgress => IsCharging ? _charge!.Progress : 0;
 
+    internal decimal SecondaryDamageMultiplier { get; set; } = 1;
+
     private ChargedWeaponDelivery? _charge;
     private Vector3 _chargeAim;
 
@@ -180,7 +182,7 @@ public partial class WeaponSkills : EntityComponent
     {
         var weapon = _weapon?.Invoke();
         var template = RankedTemplate(weapon);
-        var attack = template.CreateAttack(weapon, _speed(), true, _primary);
+        var attack = ScaleSecondary(template.CreateAttack(weapon, _speed(), true, _primary));
         var projectileSpeed = _projectileSpeed();
         return _launcher.RequestAttack(point, attack, (instance, aim) => Deliver(instance, aim, template, true, projectileSpeed, true));
     }
@@ -192,7 +194,22 @@ public partial class WeaponSkills : EntityComponent
     {
         var weapon = _weapon?.Invoke();
 
-        return RankedTemplate(weapon).CreateAttack(weapon, _speed(), secondary, _primary);
+        var definition = RankedTemplate(weapon).CreateAttack(weapon, _speed(), secondary, _primary);
+        return secondary ? ScaleSecondary(definition) : definition;
+    }
+
+    private AttackDefinition ScaleSecondary(AttackDefinition definition)
+    {
+        if (SecondaryDamageMultiplier == 1)
+        {
+            return definition;
+        }
+
+        var payload = definition.Attack;
+        return new(definition.Key,
+            new(payload.AttackRoll, payload.AttackModifier, payload.OutcomeShiftRules, payload.Damage, payload.Effects, payload.Tags,
+                payload.Behaviors, payload.SkillBaseDamageMultiplier * SecondaryDamageMultiplier),
+            definition.Cooldown, definition.BaseCosts, definition.ExecutionRules);
     }
 
     private WeaponSkillTemplate RankedTemplate(ItemInstance? weapon)

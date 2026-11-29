@@ -241,7 +241,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             arena.GetNode<RollForHonor.Godot.UI.Hud.ArenaHud>("Presentation").FindChild("DamageNumbers", true, false)
                 .GetChildCount().ShouldBeGreaterThan(0);
         }
@@ -272,14 +272,14 @@ public sealed class GodotArenaTest : TestClass
 
             arena.Player._UnhandledInput(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left, Position = screen });
 
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             for (var frame = 0; frame < 120 && !committed; frame++)
             {
                 await Frames(1);
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             arena.GetNode<Label>("HUD/Die").Text.ShouldNotBe("d20\n-");
         }
         finally
@@ -307,7 +307,7 @@ public sealed class GodotArenaTest : TestClass
             HorizontalSpeed(arena).ShouldBeLessThan(0.01f);
             arena.Player.Velocity.Y.ShouldBeLessThan(-2);
             arena.Player.GetRequiredComponent<ProjectileAttack>().RequestAttack(arena.Player.GlobalPosition + Vector3.Right * 10).Status.ShouldBe(AttackStartStatus.SourceDefeated);
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
 
             arena.GetChildren()
                 .OfType<AirborneProjectile>()
@@ -363,7 +363,7 @@ public sealed class GodotArenaTest : TestClass
             await Frames(30);
 
             HorizontalSpeed(arena).ShouldBeInRange(5.9f, 6.1f);
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
         }
         finally
         {
@@ -400,7 +400,7 @@ public sealed class GodotArenaTest : TestClass
 
             arena.Player.Position.DistanceTo(origin).ShouldBeLessThan(0.03f);
             arena.Player.GetRequiredComponent<ProjectileAttack>().LastAttack.ShouldBeNull();
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
         }
         finally
         {
@@ -427,7 +427,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             started.Attack!.EndReason.ShouldBe(AttackEndReason.EnvironmentContact);
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             arena.GetNode<Label>("HUD/Die").Text.ShouldContain("-");
         }
         finally
@@ -585,13 +585,13 @@ public sealed class GodotArenaTest : TestClass
             commands.Enqueue(new AttackAt(point));
             commands.Enqueue(new AttackAt(point));
 
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
 
             arena.Player.Controls.MovementIntent = Vector2.Right;
             await Frames(40);
 
             launches.ShouldBe(2);
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             HorizontalSpeed(arena).ShouldBeInRange(5.9f, 6.1f);
         }
         finally
@@ -775,7 +775,7 @@ public sealed class GodotArenaTest : TestClass
             }
 
             committed.ShouldBeTrue();
-            Balance(arena).ShouldBe(500m);
+            Balance(arena).ShouldBe(200m);
             started.Attack!.EndReason.ShouldBe(AttackEndReason.CombatantContact);
         }
         finally

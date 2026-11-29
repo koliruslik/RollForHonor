@@ -15,7 +15,7 @@ public partial class ArenaHud
         _comparison.SetDetailed(detailed);
         _itemTip.SetDetailed(detailed);
 
-        if (GetViewport().GuiIsDragging() || (!_inventory.Visible && _rounds.SelectedLootId is null) || _admin.Visible || _pause.Visible || _settings.Visible || _reference.Visible || (_hoveredItem is null && !_itemTip.IsInspecting))
+        if (GetViewport().GuiIsDragging() || _rounds.IsRouteOpen || (!_inventory.Visible && _rounds.SelectedLootId is null) || _admin.Visible || _pause.Visible || _settings.Visible || _reference.Visible || (_hoveredItem is null && !_itemTip.IsInspecting))
         {
             _itemTip.Hide();
         }
@@ -48,6 +48,7 @@ public partial class ArenaHud
             L.Format($"{Binding("arena_forward")} {Binding("arena_left")} {Binding("arena_back")} {Binding("arena_right")}  Move"),
             L.Format($"{Binding("rfh_zoom_in")} / {Binding("rfh_zoom_out")}  Zoom"),
             L.Format($"{Binding("rfh_auto_gold")}  Auto gold pickup"),
+            L.Format($"{Binding("rfh_pickup")}  Pick up / hold: sell"),
             L.Format($"{Binding("rfh_primary")}  Attack"),
             L.Format($"{Binding("rfh_skill2")}  Secondary attack"),
             L.Format($"{Binding("rfh_target")}  Select / clear target")

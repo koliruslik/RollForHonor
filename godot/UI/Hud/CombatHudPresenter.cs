@@ -83,7 +83,7 @@ internal sealed class CombatHudPresenter
         var bodies = new Node3D[] { _arena.Player }
             .Concat(_arena.Enemies)
             .Concat(_arena.AdminEnemies)
-            .Concat(_arena.GetNode<Node3D>("Targets").GetChildren()
+            .Concat(_arena.RunEnabled ? Enumerable.Empty<DemoCombatant>() : _arena.GetNode<Node3D>("Targets").GetChildren()
                 .OfType<DemoCombatant>());
 
         foreach (var body in bodies)
@@ -120,7 +120,7 @@ internal sealed class CombatHudPresenter
         _health.UpdateValue(read.Source.Health, read.Source.MaxHealth, L.Text("HEALTH"));
         _mana.UpdateValue(mana, stats.Get(new StatKey(StatType.MaxMana)), L.Text("MANA"));
         RefreshTarget();
-        L.SetText(_objective, read.Source.IsDefeated ? L.Text("You have fallen. Open the menu to begin again.") : read.Target.IsDefeated ? L.Text("The courtyard is yours.") : L.Text("Defeat the Sentinel"));
+        L.SetText(_objective, read.Source.IsDefeated ? L.Text("You died") : read.Target.IsDefeated ? L.Text("The courtyard is yours.") : L.Text("Defeat the Sentinel"));
         _roll.UpdateValue(_history.LastRoll);
         var charging = _arena.Player.GetRequiredComponent<WeaponSkills>();
         L.SetText(_attack, charging.IsCharging ? L.Text("Charging") : "");
@@ -139,7 +139,8 @@ internal sealed class CombatHudPresenter
         }
 
         _lastLevel = experience.Level;
-        notice.Refresh(_runtime.GameTime, _design.Size.X, _arena.RoundComplete, _design.GetTree().Paused);
+        notice.Refresh(_runtime.GameTime, _design.Size.X, _arena.RoundComplete, _design.GetTree().Paused,
+            _arena.RunEnabled && _arena.WaveNumber > 0 && _arena.NextWaveDelay > TimeSpan.Zero);
         var experienceBar = _design.GetNode<ProgressBar>("Experience");
         experienceBar.MaxValue = Math.Max(1, experience.Required);
         experienceBar.Value = experience.Level == 10 ? experienceBar.MaxValue : experience.Current;

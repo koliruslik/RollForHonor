@@ -1,0 +1,25 @@
+{
+  "waveMaps": 5,
+  "wavesPerMap": 10,
+  "startingEnemyLevel": 1,
+  "healthPerLevel": 0.35,
+  "damagePerLevel": 0.18,
+  "enemyDamageMultiplier": 0.5,
+  "rewardPerLevel": 0.35,
+  "equipmentRarityBonus": 1.0,
+  "pursuitMemorySeconds": 4,
+  "waveDelaySeconds": 8,
+  "mapStartDelaySeconds": 5,
+  "minimumSpawnDistance": 20,
+  "enemySecondaryStartDelaySeconds": 3,
+  "casterSecondaryWindupSeconds": 0.8,
+  "casterSecondaryDamageMultiplier": 0.5,
+  "maps": [
+    { "name": "Ruined courtyard", "theme": "courtyard", "enemiesPerWave": 5, "levelOffset": 1, "health": 1.0, "damage": 1.0, "gold": 1.0, "experience": 1.0, "loot": 1.0, "equipmentRarity": "Common", "effect": "No additional effects" },
+    { "name": "Iron barricades", "theme": "barricades", "enemiesPerWave": 5, "levelOffset": 2, "health": 1.2, "damage": 1.0, "gold": 1.3, "experience": 1.2, "loot": 1.2, "equipmentRarity": "Epic", "effect": "Armored host: +20% enemy health" },
+    { "name": "Ashen crossing", "theme": "crossing", "enemiesPerWave": 10, "levelOffset": 1, "health": 0.8, "damage": 1.15, "gold": 1.25, "experience": 1.15, "loot": 1.15, "equipmentRarity": "Rare", "effect": "Frenzied host: -20% enemy health, +15% damage" },
+    { "name": "Royal ruins", "theme": "barricades", "enemiesPerWave": 5, "levelOffset": 3, "health": 1.1, "damage": 1.15, "gold": 1.5, "experience": 1.4, "loot": 1.4, "equipmentRarity": "Legendary", "effect": "Royal guard: +10% enemy health, +15% damage" },
+    { "name": "Quiet gardens", "theme": "crossing", "enemiesPerWave": 5, "levelOffset": -1, "health": 0.9, "damage": 0.9, "gold": 0.9, "experience": 0.9, "loot": 0.9, "equipmentRarity": "Uncommon", "effect": "Weakened host: -10% enemy health and damage" }
+  ],
+  "boss": { "name": "Warden of the Gate", "health": 1500, "damage": 1.0, "experience": 500, "gold": 250, "loot": 3.0, "windup": 1.1, "recovery": 1.0 }
+}

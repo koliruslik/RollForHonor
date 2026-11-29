@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 MaxHealth = 100
-MaxMana = 500
+MaxMana = 200
 Armor = 0
 Evasion = 0
 MovementSpeed = 6.0
-HealthRecovery = 2.0
-ManaRecovery = 10.0
+HealthRecovery = 0.0
+ManaRecovery = 3.0

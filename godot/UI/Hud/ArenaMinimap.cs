@@ -2,6 +2,7 @@ using System.Linq;
 using System;
 using Godot;
 using RollForHonor.Godot.UI.Common;
+using RollForHonor.Godot.Gameplay.Runs;
 
 namespace RollForHonor.Godot.UI.Hud;
 
@@ -17,6 +18,9 @@ public partial class ArenaMinimap : Control
     /// <summary>Gets or sets the selected-target query.</summary>
     public Func<Node3D, bool> IsSelected { get; set; } = _ => false;
 
+    private Vector2 _center;
+    private Vector2 _origin = new(116, 87);
+    private float _projectionScale = 2.4f;
     private Node3D _player;
     private Node3D _opponent;
     private StaticBody3D[] _surfaces = [];
@@ -32,13 +36,13 @@ public partial class ArenaMinimap : Control
 
         foreach (var surface in _surfaces)
         {
-            if (surface.GetNodeOrNull<MeshInstance3D>("Mesh")?.Mesh is not BoxMesh box)
+            if (!GodotObject.IsInstanceValid(surface) || !surface.IsInsideTree() || surface.GetNodeOrNull<MeshInstance3D>("Mesh")?.Mesh is not BoxMesh box)
             {
                 continue;
             }
 
             var center = Project(surface.GlobalPosition);
-            var size = new Vector2(box.Size.X, box.Size.Z) * 2.4f;
+            var size = new Vector2(box.Size.X, box.Size.Z) * _projectionScale;
             DrawRect(new Rect2(center - size / 2, size), new Color("3a4945"), false, 1);
         }
 
@@ -47,6 +51,11 @@ public partial class ArenaMinimap : Control
             DrawCircle(Project(_player.GlobalPosition), 4, HonorTheme.Brass);
             foreach (var body in Participants)
             {
+                if (!GodotObject.IsInstanceValid(body))
+                {
+                    continue;
+                }
+
                 var point = Project(body.GlobalPosition);
 
                 if (IsAlive(body))
@@ -73,13 +82,17 @@ public partial class ArenaMinimap : Control
     /// <param name="opponent">The active opponent.</param>
     public void Configure(Node3D map, Node3D player, Node3D opponent)
     {
+        var run = map.GetNodeOrNull<Node3D>("RunMap") is not null;
+        _center = run ? RunMapBuilder.Bounds.GetCenter() : Vector2.Zero;
+        _origin = run ? new Vector2(116, 100) : new Vector2(116, 87);
+        _projectionScale = run ? Mathf.Min(212 / RunMapBuilder.Bounds.Size.X, 180 / RunMapBuilder.Bounds.Size.Y) : 2.4f;
         _player = player;
         _opponent = opponent;
-        _surfaces = map.GetChildren()
+        _surfaces = map.FindChildren("*", "StaticBody3D", true, false)
             .OfType<StaticBody3D>()
             .Where(body => body.Name != "Base" && body.GetNodeOrNull<MeshInstance3D>("Mesh")?.Mesh is BoxMesh box && box.Size.Y < 5)
             .ToArray();
     }
 
-    private static Vector2 Project(Vector3 point) => new(116 + point.X * 2.4f, 87 + point.Z * 2.4f);
+    private Vector2 Project(Vector3 point) => _origin + (new Vector2(point.X, point.Z) - _center) * _projectionScale;
 }

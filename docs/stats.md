@@ -33,7 +33,8 @@ is equipped, or `UpdateNonEquipmentStats` to preserve equipped contributions. Ex
 current-health/effect updates retain its resolved offensive inputs.
 
 HealthRecovery and ManaRecovery are flat points per game second; only Flat
-modifiers are accepted. Player content starts at 2 HP/s and 10 mana/s. Other
+modifiers are accepted. Player content starts at 0 HP/s and 3 mana/s, with a 200-point mana pool.
+Equipment can still supply HP/mana recovery. Other
 definitions default to zero. Recovery reads the resolved rates and current
 maxima; it cannot revive actors. Whole HP is restored with a retained fractional
 remainder while hurt, and full/defeated actors do not bank recovery.
@@ -114,7 +115,7 @@ through the adapter to apply changes during a session.
 
 Both actors have an `ActorStats` capability. It reads resolved values and supplies
 movement speed to the existing motor before input/movement run; it does not own
-HP or modifier arithmetic. Player: 100 HP, 500 mana, armor 0, evasion 0, speed 6.
+HP or modifier arithmetic. Player: 100 HP, 200 mana, armor 0, evasion 0, speed 6; base recovery is 0 HP/s and 3 mana/s.
 Sentinel: 40 HP, armor rating 12, evasion rating 40, speed 3. The Sentinel armor
 was migrated from 2 at coefficient 5 to 12 at coefficient 30; evasion 40 retains
 the old threshold 10 through `6 + rating/10`. Attack definitions retain their own dice, flat damage, costs

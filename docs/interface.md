@@ -59,11 +59,12 @@ keeps new numbers near an existing impact from occupying the same text center.
 | --- | --- |
 | I or Inventory button | Open/close inventory independently |
 | C or Character button | Toggle the character panel independently |
-| G | Pick up the selected nearby item within 2.5 world units |
+| Tap G | Pick up the selected nearby item within 2.5 world units |
+| Hold G | Sell nearby ground items; gold drops remain pickups |
 | H or Reference button | Open the searchable reference and pause the game |
 | Escape or Menu button | Close the current overlay, or open/close pause |
 | R | Restart the arena while gameplay is active |
-| F2 | Switch between the arena and the combat laboratory |
+| Ctrl+Shift+F2 | Switch between the arena and the combat laboratory |
 
 Pause offers Resume, Restart, Reference, Settings and Main Menu beneath a centered Session
 heading. Full application exit is available from the title screen. Restart and
@@ -112,12 +113,29 @@ Pause, settings and the reference stop the world. Closing those screens restores
 pause state, preserving a pause held by another owner. Opening or closing character
 stats never opens or closes inventory, and vice versa.
 
-When all ten enemies are defeated, a nonmodal banner announces the end of the
-round and free time. Continue exploring dismisses it; Next round remains
-available beside the objective. No countdown or automatic wave interrupts loot
-collection. Two enemies appear at a time, with the next pair waiting for both
-defeats. Health and mana recover from their resolved flat points-per-second
-stats, initially 2 HP/s and 10 mana/s, including free time. The sheet displays
+Normal play has ten waves per map, with an eight-second inter-wave delay and
+five or ten simultaneous enemies. After the last enemy, **Finish map** opens a
+full-screen route graph with the start on the left and the boss on the right.
+Clicking a node inspects its enemies, attacks, equipment, modifiers, gold/XP
+and actual loot probabilities. Only **Enter selected map** starts a connected
+next destination. Future nodes remain inspectable; uncertain future levels and
+rewards show ranges. Rarity links use their equipment colors; health/damage risks and reward bonuses
+have semantic accents. Click rarity to inspect capacity, follow Affix slots →
+Affix tiers → Item level, or open related loot/relative-chance rules. Escape
+closes the latest explanation before closing the route.
+The graph pauses the world; Escape or its close button
+returns to the battlefield without travel. Collection and crafting time before
+finishing is unlimited. Map five leads to a separate boss-only arena; **Finish
+run** opens the final overview and a new-run action after victory.
+The top-center countdown shows five seconds before a map’s first wave, then
+eight-second waits between later waves. Enlarged arenas use distant spawns;
+enemy lightning shows a blue target ring before casting. Death
+shows a centered Restart run button which starts a fresh session and weapon
+choice. See [run rules](runs.md). The legacy paired-round fixture retains its nonmodal
+round-complete banner and explicit Next round action.
+Health and mana recover from their resolved flat points-per-second
+stats, initially 0 HP/s and 3 mana/s, including free time. Equipment can
+still supply recovery; the base mana pool is 200. The sheet displays
 these rates as units per second rather than percentage bonuses. Recovery stops
 on pause and after defeat; fractional HP accumulates until a whole point can heal.
 
@@ -157,9 +175,15 @@ entries do not replace the last d20 result. Gold pickups also appear in this jou
 
 F3 opens compact live World/Items/Stats tabs. Spawn current catalog enemies,
 create current catalog items, or edit player/enemy base stats; equipment bonuses
-remain composed through the canonical adapter. The world keeps running. Sandbox
+remain composed through the canonical adapter. The world pauses while admin
+tools are open and restores its previous pause state on close. World also has
+Skip current map for run-mode navigation without granting skipped rewards. World also provides all four enemy
+roles, level 1–50, weapon/helmet bases and equipment rarity. Boss gear controls
+are disabled because its sword and bomb are visual props. Spawn requests
+capture settings and wait for the paused tools to close. Sandbox
 enemies do not count toward round completion. A full bag places an admin-created
-item on free ground near the player. Admin gold grants are not implemented.
+item on free ground near the player. Progression provides separate gold, XP
+and level grants.
 
 ## Equipment, inventory and item cards
 
@@ -187,6 +211,12 @@ feedback and preserves equipment, stats and ownership. World pickups use
 a version-checked ownership grant. `RegisterOwnedItem` remains an administrative
 storage grant for initial kits and fixtures.
 The grid rejects an overflowing refresh atomically; it never adds hidden rows.
+Select an owned item and choose Sell on its card to receive the displayed gold
+value. Equipped sale removes its bonuses and requires room for dependent items.
+Tap G picks up selected ground loot; holding G sells nearby items after a short
+threshold, without using bag space. Ctrl+G remains the separate gold toggle.
+Pause, drag or text-entry contexts cancel a pending hold. See [Sale values](rewards.md#selling-equipment).
+
 Select a bag item and choose Drop item on its card, or drag it out of inventory
 onto uncovered world space, to leave it on free ground near the player. Native drag routing
 keeps drops over inventory/UI controls inside those controls; failed bag moves
@@ -382,7 +412,7 @@ bounded history and adds direct dice links. Last Roll is a centered d20-shaped
 control: click its value, shape or underlined caption to open the retained roll
 history, then select an attack for its formulas, faces and bonuses. These use the
 same pinnable, draggable explanation cards. Hover does not open a dice tooltip.
-All values are retained result facts, not rerolls or parsed diagnostic strings. The F2 laboratory
+All values are retained result facts, not rerolls or parsed diagnostic strings. The Ctrl+Shift+F2 laboratory
 continues to offer its separate technical journal.
 
 Four skill cells contain an active primary attack, the equipped weapon's secondary
@@ -455,7 +485,7 @@ all equipment changes, including dependent offhand returns. The shared Domain
 `InventoryLayoutService` retains occupied cells and applies remembered or requested
 return positions in both the operation check and the rendered grid. Item rules
 and arithmetic remain in Domain; equipment commands remain in Application.
-The legacy detailed combat laboratory and its result-based journal remain available through F2. The arena's old diagnostic controls are
+The legacy detailed combat laboratory and its result-based journal remain available through Ctrl+Shift+F2. The arena's old diagnostic controls are
 hidden, and retain the committed d20 bridge used by existing regression tests.
 
 Engine tests exercise actual buttons, settings-file round trips, discard-on-close,

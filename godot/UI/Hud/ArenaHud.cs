@@ -18,6 +18,7 @@ namespace RollForHonor.Godot.UI.Hud;
 public partial class ArenaHud : CanvasLayer
 {
     private ArenaRoundPresenter _rounds;
+    private ArenaDefeatPresenter _defeat;
     private CombatHudPresenter _combat;
     private HudNavigationController _navigation;
     private InventoryWindowController _items;
@@ -70,9 +71,12 @@ public partial class ArenaHud : CanvasLayer
         BuildTooltips();
         _skillsWindow = UiLayout.Place(_design, new WeaponSkillsWindow { Name = "Skills" }, new Rect2(410, 110, 1100, 860));
         _navigation = new HudNavigationController(GetTree(), _pause, _pauseShade, _settings,
-            _reference, _inspector, ClearItemInspection, CaptureReference, RefreshHints, ReloadPreferences, _skillsWindow);
+            _reference, _inspector, ClearItemInspection, CaptureReference, RefreshHints, ReloadPreferences, _skillsWindow,
+            () => _admin?.Visible == true || _rounds.IsRouteOpen);
+        _rounds.RouteVisibilityChanged += RefreshAdminPause;
         _admin = UiLayout.Place(_design, new AdminPanel { Name = "Admin" }, new Rect2(590, 160, AdminPanel.PanelWidth, 740));
         _admin.Closed += () => _admin.Hide();
+        _admin.VisibilityChanged += RefreshAdminPause;
         _upgrades = UiLayout.Place(_design, new ItemUpgradeWindow { Name = "ItemUpgrades" }, new Rect2(560, 120, 780, 820));
         _upgrades.Applied += message =>
         {
@@ -81,6 +85,9 @@ public partial class ArenaHud : CanvasLayer
             _history.RecordAction(message);
             RefreshHud();
         };
+        _defeat = new ArenaDefeatPresenter(_design,
+            () => _pause.Visible || _settings.Visible || _reference.Visible || _admin.Visible || _skillsWindow.Visible,
+            () => _navigation.Navigate("res://ArenaBootstrap.tscn"));
         _design.Resized += UpdateDockLayout;
         UpdateDockLayout();
     }
@@ -93,6 +100,7 @@ public partial class ArenaHud : CanvasLayer
             return;
         }
 
+        AdvanceLootInput(delta);
         var data = GetViewport().GuiGetDragData();
         _worldDropTarget.Size = _design.Size;
         _worldDropTarget.Visible = GetViewport().GuiIsDragging() && ItemCell.TryReadItem(data, out var dragged) && _items.CanDiscardItem(dragged);
@@ -115,6 +123,22 @@ public partial class ArenaHud : CanvasLayer
     {
         if (_runtime is null || _arena.NeedsStarterWeapon)
         {
+            return;
+        }
+
+        if (HandleLootKey(@event))
+        {
+            return;
+        }
+
+        if (_rounds.IsRouteOpen)
+        {
+            if (@event.IsActionPressed("rfh_menu"))
+            {
+                _rounds.CloseRoute();
+                GetViewport().SetInputAsHandled();
+            }
+
             return;
         }
 
@@ -203,6 +227,16 @@ public partial class ArenaHud : CanvasLayer
     /// <inheritdoc />
     public override void _ExitTree()
     {
+        if (_rounds is not null)
+        {
+            _rounds.RouteVisibilityChanged -= RefreshAdminPause;
+        }
+
+        if (_admin is not null)
+        {
+            _admin.VisibilityChanged -= RefreshAdminPause;
+        }
+
         _combat?.Dispose();
         _navigation?.Dispose();
     }
@@ -322,7 +356,14 @@ public partial class ArenaHud : CanvasLayer
         _navigation.ToggleSkills();
     }
 
-    private void RefreshHud() => _rounds.Refresh(_combat.Refresh());
+    private void RefreshHud()
+    {
+        var alive = _combat.Refresh();
+        _rounds.Refresh(alive);
+        _defeat.Refresh(alive);
+    }
+
+    private void RefreshAdminPause() => _navigation.Refresh();
 
     private bool IsPointerOverInterface(Vector2 point) => _design.GetChildren()
         .OfType<Control>()

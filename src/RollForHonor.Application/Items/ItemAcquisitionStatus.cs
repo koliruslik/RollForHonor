@@ -12,5 +12,7 @@ public enum ItemAcquisitionStatus
     /// <summary>The session changed before publication; no item was granted.</summary>
     VersionConflict,
     /// <summary>The defeated owner cannot pick up items.</summary>
-    OwnerDefeated
+    OwnerDefeated,
+    /// <summary>The instance was sold and permanently retired from this session.</summary>
+    AlreadySold
 }

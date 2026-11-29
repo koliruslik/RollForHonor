@@ -57,7 +57,8 @@ public sealed class GodotSkillProgressionTest(Node testScene) : TestClass(testSc
             state.ReadAttributeAdvancement(owner).Budget.AvailablePoints.ShouldBe(2);
             state.ReadSkillAdvancement(owner).Budget.AvailablePoints.ShouldBe(1);
             hud._Process(0);
-            notice.Visible.ShouldBeTrue();
+            notice.Visible.ShouldBeFalse();
+            TestScene.GetTree().Paused.ShouldBeTrue();
             notice.GetNode<Label>("Level").Text.ShouldBe("Level 2");
             foreach (var locale in new[] { "en", "uk" })
             {
@@ -66,6 +67,9 @@ public sealed class GodotSkillProgressionTest(Node testScene) : TestClass(testSc
                 notice.GetNode<Label>("Level").Text.ShouldBe(locale == "en" ? "Level 2" : "Рівень 2");
                 await Capture($"admin-{locale}");
                 admin.Hide();
+                hud._Process(0);
+                notice.Visible.ShouldBeTrue();
+                TestScene.GetTree().Paused.ShouldBeFalse();
                 await Capture($"level-up-{locale}");
                 admin.Show();
             }

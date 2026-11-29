@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using RollForHonor.Domain.Items.Equipment.Models;
 using RollForHonor.Domain.Items.Models;
+using RollForHonor.Domain.Items.Services;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.Gameplay.Input;
 using RollForHonor.Godot.UI.Localization;
@@ -20,6 +21,9 @@ public partial class ItemDetailsPanel : Control
 
     /// <summary>Raised when the selected owned item is discarded into the world.</summary>
     public event Action DropRequested;
+
+    /// <summary>Raised when the owned-item sale action is selected.</summary>
+    public event Action SellRequested;
 
     /// <summary>Raised when the pointer inspects affixes contributing to a highlighted property.</summary>
     public event Action<string> AffixHovered;
@@ -40,6 +44,7 @@ public partial class ItemDetailsPanel : Control
     private Button _action;
     private Button _close;
     private Button _discard;
+    private Button _sell;
     private Label _status;
     private Action _activate;
     private ItemInstance _item;
@@ -88,6 +93,10 @@ public partial class ItemDetailsPanel : Control
         _discard = UiLayout.Place(_panel, UiLayout.Button(L.Text("Drop item"), () => DropRequested?.Invoke()), new Rect2(20, 590, 360, 44));
         _discard.Name = "Discard";
         _discard.Hide();
+        _sell = UiLayout.Place(_panel, UiLayout.Button(L.Text("Sell"), () => SellRequested?.Invoke()), new Rect2(20, 642, 360, 44));
+        _sell.Name = "Sell";
+        _sell.AddThemeColorOverride("font_color", HonorTheme.Brass);
+        _sell.Hide();
         _status = UiLayout.Place(_panel, UiLayout.Text(L.Text("Hold Alt for ranges and current tier"), 12, new Color(HonorTheme.Muted, 0.55f)), new Rect2(20, 604, 360, 52));
         _status.Name = "Status";
         _status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -142,6 +151,8 @@ public partial class ItemDetailsPanel : Control
         _icon.Texture = GD.Load<Texture2D>($"res://UI/Assets/{ItemPresentation.Icon(item, slot)}.svg");
         _action.Visible = !_hover;
         _discard.Visible = !_hover && DropRequested is not null;
+        _sell.Visible = !_hover && SellRequested is not null;
+        L.SetText(_sell, L.Format($"Sell · {ItemSalePrice.Calculate(item)} gold"));
         _action.Disabled = slot is null;
         L.SetText(_action, slot is null ? L.Text("Cannot equip") : equipped ? L.Format($"Unequip · {slotName}") : L.Format($"Equip · {slotName}"));
         _activate = activate;
@@ -159,6 +170,7 @@ public partial class ItemDetailsPanel : Control
         L.SetText(_caption, L.Text("CURRENTLY EQUIPPED"));
         _action.Hide();
         _discard.Hide();
+        _sell.Hide();
         RefreshLayout();
     }
 
@@ -172,6 +184,7 @@ public partial class ItemDetailsPanel : Control
         L.SetText(_caption, equipped ? L.Text("CURRENTLY EQUIPPED") : L.Text("SELECTED ITEM"));
         _action.Hide();
         _discard.Hide();
+        _sell.Hide();
         _close.Hide();
         RefreshLayout();
     }
@@ -220,7 +233,7 @@ public partial class ItemDetailsPanel : Control
     {
         var actionHeight = _action.Visible ? Mathf.Max(48, _action.GetCombinedMinimumSize().Y) : 0;
         var statusHeight = Mathf.Max(24, _status.GetCombinedMinimumSize().Y);
-        var footerHeight = 16 + actionHeight + (_action.Visible ? 20 : 0) + (_discard.Visible ? 52 : 0) + statusHeight + 24;
+        var footerHeight = 16 + actionHeight + (_action.Visible ? 20 : 0) + (_discard.Visible ? 52 : 0) + (_sell.Visible ? 52 : 0) + statusHeight + 24;
         var contentLimit = Mathf.Max(24, AvailableHeight() - 180 - footerHeight);
         var contentHeight = Mathf.Clamp(_properties.GetContentHeight() + 4, 24, contentLimit);
         _properties.Size = new Vector2(360, contentHeight);
@@ -248,6 +261,13 @@ public partial class ItemDetailsPanel : Control
         {
             _discard.Position = new Vector2(20, top);
             _discard.Size = new Vector2(360, 44);
+            top += 52;
+        }
+
+        if (_sell.Visible)
+        {
+            _sell.Position = new Vector2(20, top);
+            _sell.Size = new Vector2(360, 44);
             top += 52;
         }
 

@@ -4500,3 +4500,339 @@ msgstr "T7 — найслабший ранг, T1 — найсильніший. �
 
 msgid "Health {0:0} · Armor {1:0} · Evasion {2:0} · Speed {3:0.##}\nMonster level {4}"
 msgstr "Здоров’я {0:0} · Броня {1:0} · Ухилення {2:0} · Швидкість {3:0.##}\nРівень монстра {4}"
+
+msgid "Ruined courtyard"
+msgstr "Зруйноване подвір’я"
+
+msgid "Iron barricades"
+msgstr "Залізні барикади"
+
+msgid "Ashen crossing"
+msgstr "Попелясте перехрестя"
+
+msgid "Royal ruins"
+msgstr "Королівські руїни"
+
+msgid "Quiet gardens"
+msgstr "Тихі сади"
+
+msgid "Warden of the Gate"
+msgstr "Хранитель брами"
+
+msgid "Raider"
+msgstr "Нальотчик"
+
+msgid "Invoker"
+msgstr "Заклинач"
+
+msgid "No additional effects"
+msgstr "Без додаткових ефектів"
+
+msgid "Armored host: +20% enemy health"
+msgstr "Броньоване військо: +20% здоров’я ворогів"
+
+msgid "Frenzied host: -20% enemy health, +15% damage"
+msgstr "Шалене військо: −20% здоров’я ворогів, +15% шкоди"
+
+msgid "Royal guard: +10% enemy health, +15% damage"
+msgstr "Королівська варта: +10% здоров’я ворогів, +15% шкоди"
+
+msgid "Weakened host: -10% enemy health and damage"
+msgstr "Ослаблене військо: −10% здоров’я та шкоди ворогів"
+
+msgid "Run complete"
+msgstr "Забіг завершено"
+
+msgid "Choose the next map"
+msgstr "Оберіть наступну карту"
+
+msgid "Travel to this map"
+msgstr "Перейти на цю карту"
+
+msgid "New run"
+msgstr "Новий забіг"
+
+msgid "1 → 2 → 3 → 4 → 5 → Boss"
+msgstr "1 → 2 → 3 → 4 → 5 → Бос"
+
+msgid "Your character carries over. Uncollected loot waits in the entrance cache."
+msgstr "Персонаж зберігається. Непідібрана здобич чекатиме в тайнику біля входу."
+
+msgid "Uncollected loot"
+msgstr "Непідібрана здобич"
+
+msgid "You died"
+msgstr "Ви загинули"
+
+msgid "Start a new run to try again."
+msgstr "Почніть новий забіг, щоб спробувати ще раз."
+
+msgid "Restart run"
+msgstr "Перезапустити забіг"
+
+msgid "Next wave {0} in"
+msgstr "До наступної хвилі {0} залишилось"
+
+msgid "Skip current map"
+msgstr "Пропустити поточну карту"
+
+msgid "The world is paused while admin tools are open. Skipping a map grants no rewards."
+msgstr "Поки відкрито адмін-панель, світ на паузі. Пропуск карти не дає нагород."
+
+msgid "Admin: skipped current map without rewards."
+msgstr "Адмін: поточну карту пропущено без нагород."
+
+msgid "Map {0}/6 · Enemy level {1}\nWave {2}/{3} · Defeated {4}/{5}"
+msgstr "Карта {0}/6 · Рівень ворогів {1}\nХвиля {2}/{3} · Переможено {4}/{5}"
+
+msgid "{0}\nFinal boss · Enemy level {1}"
+msgstr "{0}\nФінальний бос · Рівень ворогів {1}"
+
+msgid "{0}\n10 waves · {1} enemies per wave\nEnemy level {2} ({3:+#;-#;0}) · {4} equipment\n{5}\nGold ×{6:0.##} · XP ×{7:0.##} · Loot ×{8:0.##}\nMatching rarity chance +{9:0%}"
+msgstr "{0}\n10 хвиль · {1} ворогів у хвилі\nРівень ворогів {2} ({3:+#;-#;0}) · Спорядження: {4}\n{5}\nЗолото ×{6:0.##} · Досвід ×{7:0.##} · Здобич ×{8:0.##}\nШанс відповідної рідкості +{9:0%}"
+
+msgid "{0} · Level {1}"
+msgstr "{0} · Рівень {1}"
+
+msgid "{0} · Level {1}\nHP {2}/{3}"
+msgstr "{0} · Рівень {1}\nЗдоров’я {2}/{3}"
+
+msgid "Choose your route"
+msgstr "Оберіть свій шлях"
+
+msgid "Return to battlefield"
+msgstr "Повернутися на поле бою"
+
+msgid "Enter selected map"
+msgstr "Перейти на обрану карту"
+
+msgid "Finish map"
+msgstr "Завершити карту"
+
+msgid "Finish run"
+msgstr "Завершити забіг"
+
+msgid "Select any map to inspect it. Only a connected next map can be entered."
+msgstr "Оберіть будь-яку карту, щоб переглянути деталі. Перейти можна лише на наступну з’єднану карту."
+
+msgid "Current  ·  Visited  ·  Available next  ·  Future"
+msgstr "Поточна  ·  Відвідана  ·  Доступна далі  ·  Майбутня"
+
+msgid "Stage {0}/6 · {1} · Enemy level {2}"
+msgstr "Етап {0}/6 · {1} · Рівень ворогів {2}"
+
+msgid "Current map"
+msgstr "Поточна карта"
+
+msgid "Visited"
+msgstr "Відвідана"
+
+msgid "Available next"
+msgstr "Доступна далі"
+
+msgid "Route not taken"
+msgstr "Інший шлях"
+
+msgid "Future map"
+msgstr "Майбутня карта"
+
+msgid "Level {0}–{1}"
+msgstr "Рівень {0}–{1}"
+
+msgid "Encounter"
+msgstr "Бій"
+
+msgid "Enemy level: {0}"
+msgstr "Рівень ворогів: {0}"
+
+msgid "One boss. No ordinary enemies."
+msgstr "Один бос. Без звичайних ворогів."
+
+msgid "{0} waves · {1} enemies per wave"
+msgstr "{0} хвиль · {1} ворогів у хвилі"
+
+msgid "Health per enemy: {0}"
+msgstr "Здоров’я одного ворога: {0}"
+
+msgid "Outgoing damage: ×{0}"
+msgstr "Множник шкоди: ×{0}"
+
+msgid "Enemy roster"
+msgstr "Склад ворогів"
+
+msgid "Cone strike · Ground blast · Charge"
+msgstr "Удар конусом · Вибух на землі · Ривок"
+
+msgid "Unique moveset. No ordinary equipment."
+msgstr "Унікальні прийоми. Без звичайного спорядження."
+
+msgid "{0} ×{1}"
+msgstr "{0} ×{1}"
+
+msgid "Enemy equipment: {0}"
+msgstr "Спорядження ворогів: {0}"
+
+msgid "Map modifiers"
+msgstr "Модифікатори карти"
+
+msgid "Final confrontation"
+msgstr "Фінальне протистояння"
+
+msgid "Enemy level offset: {0:+#;-#;0}"
+msgstr "Зміна рівня ворогів: {0:+#;-#;0}"
+
+msgid "{0} chance bonus: +{1:0%}"
+msgstr "Бонус до шансу рідкості «{0}»: +{1:0%}"
+
+msgid "Rewards per enemy"
+msgstr "Нагороди за одного ворога"
+
+msgid "Experience: {0}"
+msgstr "Досвід: {0}"
+
+msgid "Equipment drop chance"
+msgstr "Шанс випадіння спорядження"
+
+msgid "Based on current Luck: {0:0.##}"
+msgstr "З урахуванням поточної Удачі: {0:0.##}"
+
+msgid "Future values depend on your chosen route."
+msgstr "Майбутні значення залежать від обраного шляху."
+
+msgid "Equipment type when an item drops"
+msgstr "Тип спорядження, якщо випав предмет"
+
+msgid "{0}: {1:0.##%}"
+msgstr "{0}: {1:0.##%}"
+
+msgid "Loot is generated separately from enemy equipment. Rarity is not guaranteed."
+msgstr "Здобич створюється окремо від спорядження ворога. Рідкість не гарантована."
+
+msgid "Weapon"
+msgstr "Зброя"
+
+msgid "Offhand"
+msgstr "Друга рука"
+
+msgid "Stage {0}"
+msgstr "Етап {0}"
+
+msgid "First-generation weapons, armour and jewellery."
+msgstr "Зброя, обладунки та прикраси першого покоління."
+
+msgid "Boss"
+msgstr "Бос"
+
+msgid "Enemy level"
+msgstr "Рівень ворога"
+
+msgid "Equipment rarity"
+msgstr "Рідкість спорядження"
+
+msgid "Unique boss weapon"
+msgstr "Унікальна зброя боса"
+
+msgid "Role default"
+msgstr "Типове для ролі"
+
+msgid "No helmet"
+msgstr "Без шолома"
+
+msgid "Spawn queued. Close admin tools to release the enemy."
+msgstr "Появу заплановано. Закрийте адмінпанель, щоб випустити ворога."
+
+msgid "Invalid enemy settings or player defeated."
+msgstr "Некоректні параметри ворога або гравець загинув."
+
+msgid "Admin: spawned {0} at level {1}."
+msgstr "Адмін: створено {0}, рівень {1}."
+
+msgid "Defeated: {0} (sandbox)"
+msgstr "Переможено: {0} (пісочниця)"
+
+msgid "Sword strike · Bomb throw · Charge"
+msgstr "Удар мечем · Кидок бомби · Ривок"
+
+msgid "First wave in"
+msgstr "Перша хвиля за"
+
+msgid "Lightning: ×{0:0.##} damage · {1:0.##} s warning"
+msgstr "Блискавка: ×{0:0.##} шкоди · попередження {1:0.##} с"
+
+msgid "Sell"
+msgstr "Продати"
+
+msgid "Sell · {0} gold"
+msgstr "Продати · {0} зол."
+
+msgid "Sold {0} for {1} gold."
+msgstr "Продано: {0} за {1} зол."
+
+msgid "Gold limit reached. The item was not sold."
+msgstr "Досягнуто ліміту золота. Предмет не продано."
+
+msgid "Could not sell. Make room for equipment returned to the bag."
+msgstr "Не вдалося продати. Звільніть місце для спорядження, що повертається до сумки."
+
+msgid "Sell value: {0} gold"
+msgstr "Ціна продажу: {0} зол."
+
+msgid "G: take · Hold G: sell nearby items"
+msgstr "G: підібрати · утримуйте G: продати"
+
+msgid "{0}  Pick up · Hold to sell nearby items"
+msgstr "{0}  Підібрати · утримуйте для продажу предметів поруч"
+
+msgid "{0} chance bonus: {1}"
+msgstr "Бонус шансу рідкості «{0}»: {1}"
+
+msgid "{0} equipment"
+msgstr "Спорядження: {0}"
+
+msgid "Rarity sets affix capacity and base power. Enemy equipment and dropped items are generated separately; worn rarity does not guarantee a drop."
+msgstr "Рідкість визначає місткість афіксів і силу базових властивостей. Спорядження ворога та здобич генеруються окремо; рідкість спорядження не гарантує випадіння."
+
+msgid "Affix slots"
+msgstr "Слоти афіксів"
+
+msgid "Equipment and loot chances"
+msgstr "Спорядження та шанси здобичі"
+
+msgid "Item generation and level"
+msgstr "Покоління та рівень предмета"
+
+msgid "Maximum affix slots: {0}"
+msgstr "Максимум слотів афіксів: {0}"
+
+msgid "Capacity is a limit, not a promise that every slot is occupied. Enemy starter equipment has no affixes. Dropped equipment rolls its own affixes."
+msgstr "Місткість — це межа, а не гарантія заповнення всіх слотів. Початкове спорядження ворогів не має афіксів. Здобич отримує власні випадкові афікси."
+
+msgid "{0}: up to {1} affixes"
+msgstr "{0}: до {1} афіксів"
+
+msgid "Each affix has its own tier and roll range. T1 is strongest and T7 weakest. Eligible tiers depend on item level; rarity determines capacity rather than guaranteeing a tier."
+msgstr "Кожен афікс має власний ранг і діапазон значень. T1 — найсильніший, T7 — найслабший. Доступні ранги залежать від рівня предмета; рідкість визначає місткість, але не гарантує ранг."
+
+msgid "Live drops use first-generation bases. Item level is 10 × generation + 10 × rarity index + enhancement. Enemy level improves rewards without unlocking later base generations."
+msgstr "У поточній здобичі використовуються бази першого покоління. Рівень предмета: 10 × покоління + 10 × індекс рідкості + заточка. Рівень ворога покращує нагороди, але не відкриває наступні покоління баз."
+
+msgid "The map shows absolute drop probabilities after enemy level, map factors and current Luck. Epic or Legendary worn equipment can boost the matching rarity; an item is still generated separately. Probabilities remain normalized."
+msgstr "Карта показує абсолютні шанси здобичі з урахуванням рівня ворогів, параметрів карти та поточної Удачі. Епічне або легендарне спорядження ворога може підвищити шанс відповідної рідкості; предмет усе одно генерується окремо. Сума шансів залишається 100%."
+
+msgid "Relative chance bonus"
+msgstr "Відносний бонус шансу"
+
+msgid "A relative +100% doubles 0.1% to 0.2%; it does not add 100 percentage points. Bonus probability comes from the no-item outcome; if needed, equipment probabilities are capped proportionally."
+msgstr "Відносний бонус +100% подвоює 0.1% до 0.2%, а не додає 100 відсоткових пунктів. Бонус забирається з результату без предмета; за потреби шанси спорядження пропорційно обмежуються."
+
+msgid "Configured matching rarity bonus: {0:0%}"
+msgstr "Поточний бонус відповідної рідкості: {0:0%}"
+
+msgid "Enemy level offset: {0}"
+msgstr "Зміна рівня ворогів: {0}"
+
+msgid "{0}  Pick up / hold: sell"
+msgstr "{0}  Підібрати / утрим.: продати"
+
+msgid "{0}\nSell value: {1} gold"
+msgstr "{0}\nЦіна продажу: {1} зол."

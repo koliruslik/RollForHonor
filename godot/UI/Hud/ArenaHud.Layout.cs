@@ -33,8 +33,9 @@ public partial class ArenaHud
         _history = UiLayout.Place(_design, new ActionJournalPanel { Name = "History" }, new Rect2(24, 680, 400, 230));
         _history.InspectionRequested += OpenInspection;
         _rounds = new ArenaRoundPresenter(_design,
-            () => _pause.Visible || _settings.Visible || _reference.Visible,
-            () => (_inventory.Visible ? 560 : 0) - (_character.Visible ? 360 : 0), HoverItem);
+            () => _pause.Visible || _settings.Visible || _reference.Visible || _admin?.Visible == true || _skillsWindow?.Visible == true,
+            () => (_inventory.Visible ? 560 : 0) - (_character.Visible ? 360 : 0), HoverItem,
+            () => _navigation.Navigate("res://ArenaBootstrap.tscn"));
     }
 
     private void BuildWindows()
@@ -101,7 +102,8 @@ public partial class ArenaHud
         var objective = UiLayout.Panel(_design, "Objective", new Rect2(1550, 248, 333, 110));
         objective.MouseFilter = Control.MouseFilterEnum.Ignore;
         objective.AddThemeStyleboxOverride("panel", HonorTheme.Panel(new Color(HonorTheme.Ink, 0.65f), new Color(HonorTheme.Border, 0.65f)));
-        UiLayout.Place(objective, UiLayout.Text(L.Text("THE PROVING GROUNDS"), 15, HonorTheme.Brass), new Rect2(18, 14, 300, 29));
+        var objectiveTitle = UiLayout.Place(objective, UiLayout.Text(L.Text("THE PROVING GROUNDS"), 15, HonorTheme.Brass), new Rect2(18, 14, 300, 29));
+        objectiveTitle.Name = "ObjectiveTitle";
         _objective = UiLayout.Place(objective, UiLayout.Text(L.Text("Defeat the Sentinel"), 18), new Rect2(18, 49, 296, 50));
         _objective.Name = "ObjectiveText";
         _objective.AutowrapMode = TextServer.AutowrapMode.WordSmart;

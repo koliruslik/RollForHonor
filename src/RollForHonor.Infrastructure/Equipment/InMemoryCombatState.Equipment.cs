@@ -27,7 +27,7 @@ public sealed partial class InMemoryCombatState
     /// <param name="item">The immutable owned instance, unique across this session.</param>
     /// <exception cref="ArgumentNullException">An input is null.</exception>
     /// <exception cref="KeyNotFoundException">The actor is not stat-managed.</exception>
-    /// <exception cref="ArgumentException">The instance ID is already owned anywhere in this session.</exception>
+    /// <exception cref="ArgumentException">The instance ID is already owned or sold in this session.</exception>
     /// <exception cref="OverflowException">The session version cannot advance.</exception>
     public void RegisterOwnedItem(CombatantId ownerId, ItemInstance item)
     {
@@ -116,9 +116,9 @@ public sealed partial class InMemoryCombatState
 
     private void EnsureUnowned(string itemId)
     {
-        if (_data.Equipment.Values.Any(equipment => equipment.OwnedItems.ContainsKey(itemId)))
+        if (_data.SoldItems.Contains(itemId) || _data.Equipment.Values.Any(equipment => equipment.OwnedItems.ContainsKey(itemId)))
         {
-            throw new ArgumentException("The item instance is already owned in this session.", nameof(itemId));
+            throw new ArgumentException("The item instance is already owned or sold in this session.", nameof(itemId));
         }
     }
 

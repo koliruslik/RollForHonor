@@ -1,0 +1,148 @@
+# Map runs and enemy decisions
+
+[Back to technical documentation](README.md)
+
+Normal play enters `Arena/RunArena.tscn` under one `GameBootstrap`. Five wave
+maps each contain ten waves, with all five or ten enemies of a wave admitted
+together. Each map, including the boss location, starts with five game seconds
+of preparation and a visible first-wave countdown. Eight game seconds separate waves; a large top-center countdown
+shows the next wave number and remaining seconds, using the paused game clock.
+Map completion leaves unlimited time for collection and crafting. **Finish map**
+opens the full-screen route graph; nothing opens or travels automatically. After
+the fifth wave map the only destination is the boss arena; defeating its one
+boss completes the run. There are no ordinary wave enemies on that arena.
+
+Death opens a centered defeat screen with a keyboard-focused **Restart run**
+button. Restart uses the fresh `ArenaBootstrap.tscn` session, resetting the run
+and returning to the starting-weapon choice. Defeat hides the wave countdown
+and map choices. Existing menu navigation remains available.
+
+Map transitions replace geometry under the same `Map` container and keep the
+player, combat adapter, UI, inventory, equipment, XP, skill ranks, gold,
+resources, cooldowns and effects. Current resources are not automatically
+refilled. Uncollected ground items and gold move to a single entrance cache
+on the next map, retaining exact instances and amounts. Approach the chest to
+use the existing nearby-loot menu and gold collection. Captured placement
+retries also remain in the session. Reloading or starting a new run creates a fresh session; this
+is not a disk save implementation. Legacy paired rounds remain available in
+`Arena/RoundArena.tscn` for existing sandbox tests.
+
+## Content and route
+
+`Content/Runs/run-rules.json` contains **initial tuning**, not finalized balance:
+wave sizes, delays, maps, level offsets, level scaling, map effects, enemy gear
+rarity, reward factors and boss parameters. Layouts are compact authored
+courtyard, barricade and crossing variants with a separate open boss layout.
+The enclosed run area is 64×60 m, expanded from 44×40 m. Spawn candidates stay
+20–40 m from the player’s current position, preserving clearance, spacing and
+floor checks. The navigation grid and minimap cover the expanded area.
+The seeded route is captured when the run starts: one starting node on the
+left, two distinct destinations in each of stages two through five, and one
+boss node on the right. Adjacent columns connect, allowing either destination
+in the next column; profiles can recur on later stages. This is a compact
+ten-node route, with authored terrain layouts.
+
+The graph pauses the world and highlights the current map, visited path,
+available destinations and future nodes. Clicking any node only inspects it.
+**Enter selected map** admits an available next destination; Escape or
+**Return to battlefield** closes the graph without travel. After boss victory,
+**Finish run** opens the same overview with a **New run** action.
+
+The details panel shows enemy counts, primary and secondary attacks, equipment
+rarity, health, outgoing damage, level offsets and map effects. Gold, XP and
+absolute equipment-rarity probabilities use the same encounter values and
+modified loot table as live rewards, including current Luck and XP bonuses.
+Item-type percentages are conditional on an item dropping. Future levels and
+rewards show ranges where earlier route choices can change them; visited
+nodes retain their actual enemy level. Previewing does not roll loot or change
+combat state. Released first-generation bases remain the item pool.
+
+Enemy count is a map parameter. Enemy level is another parameter, independent
+of player level: **new enemy level = current enemy level + selected offset**,
+with a minimum of one. Offsets can exceed one and can be negative. The initial
+enemy level is one. Ordinary health and outgoing damage scale by configured
+level factors; map-specific combat effects compose with that scaling. Player
+character-level restrictions remain one through ten; displayed enemy level
+does not silently release higher item generations.
+
+All run enemies, including the boss and F3-spawned sandbox enemies inside a run, have a shared outgoing damage multiplier
+of **0.5**, configured as `enemyDamageMultiplier`. It composes with level and
+map scaling through the existing source-damage stat and applies to both weapon
+attacks and boss areas. It does not change the player's damage or d20 accuracy.
+
+F3 admin tools pause game time, movement, cooldowns and wave waits while open;
+closing restores the previous pause state shared with the other HUD overlays.
+**World → Skip current map** queues a physics-safe administrative completion
+and closes the tools. Remaining enemies are removed without their XP, gold or
+equipment rewards; sandbox enemies and queued admin spawns are cleared too.
+**Finish map** then becomes available. Skipping the final boss map
+finishes the run without boss rewards. Existing captured loot and player state
+are retained.
+
+## Equipment and rewards
+
+Each ordinary enemy receives a separately generated first-generation weapon
+and helmet at the map's rarity. Shared ownership, equipment services and stat
+composition apply their real bonuses. Initial enemy equipment has no affixes
+and a 20% attack-speed multiplier to keep player weapon rates from becoming
+enemy firing rates. Melee, bow and wand actors have distinct colors and weapon
+visuals. Each wave starts new enemies with full resources; initial mana is 500.
+
+Defeat loot is generated independently from worn equipment. Existing Sentinel
+reward content remains the baseline profile for these three roles. Map and
+enemy-level factors multiply XP and gold; player Experience Gain and Luck keep
+their existing roles. Luck adjusts the base equipment table first, then map/
+level equipment occurrence multiplies every nonempty outcome. Epic/Legendary
+enemy gear also multiplies its matching rarity probability by an initial factor
+of two. Two worn slots do not double-count this bonus. Other outcome gains are
+taken from the empty result; if equipment probabilities exceed 100%, they are
+proportionally capped and rounded to a million-face table. A relative +100%
+bonus doubles 0.1% to 0.2% when there is sufficient empty probability.
+
+Gold bounds are scaled before rolling, preserving matching generation context
+for placement retries. Boss gold/XP and its equipment occurrence factor come
+from its own profile. The boss has no worn-item rarity bonus and no equipment.
+Its optional item uses the same released-base pool; a Legendary drop is not
+guaranteed by either the boss or Legendary-equipped enemies.
+
+## Decisions and boss attacks
+
+The tactical controller uses visible targets and up to four seconds of last
+seen position memory. It does not update the remembered position from a hidden
+player. A shared terrain-clearance grid supplies waypoints around static
+obstacles; dynamic actors still collide through the native movement motor.
+The grid is rebuilt for each location. It does not handle arbitrary changing
+terrain, multi-floor navigation or jumps through walls.
+
+Bow users can shoot any visible living target without an AI attack/detection
+distance cutoff. Physical projectile travel, collision and lifetime still apply.
+Cover blocks sight and triggers remembered-position pursuit.
+
+Melee actors can lunge to close distance outside primary range. Archers can
+use the retreating secondary with opposite aim to move along a pursuit route,
+or leap away from a nearby visible player. The associated arrow need not hit.
+Casters use ready, affordable secondary attacks and charge their primary.
+Run enemies wait three seconds after spawning before using secondary skills.
+Enemy chain lightning has an additional ×0.5 base-damage factor, composed with
+the shared enemy/map/level damage scaling. Player skill values are unchanged.
+The caster warns for 0.8 game seconds with a blue ring at the captured target
+position before admitting lightning. Moving outside its initial selection area
+can avoid that cast; losing visibility cancels preparation.
+Resources and cooldowns are always enforced by Application admission.
+
+The Warden uses its own profile and shared combat pipeline without ordinary
+weapon equipment. A decorative sword animates its close rectangular strike;
+a visible bomb follows an arc into its circular blast. These props grant no
+equipment stats. The close rectangle and charge corridor fill from the boss
+outward, while the circle fills from its center. The dim full boundary stays
+visible throughout the windup; filling finishes at the actual impact time.
+Sword damage is Slashing, bomb damage Fire, and charge damage Bludgeoning.
+Rectangular and circular telegraphs capture their area at launch;
+moving out before impact avoids contact. The linear charge telegraphs its
+corridor, then moves through native swept collision and contacts the player
+along the actual movement. Each accepted attack can hit the player once.
+Boss defeat cancels its pending attack areas. Map travel immediately ends
+accepted melee, lightning and boss deliveries before deferred removal, clears
+sandbox enemies/queued spawns, and hides the retired opponent. Player health,
+resources and status effects still retain their existing cross-map semantics. Damage, timings and visuals are
+prototype content and need playtesting alongside the larger wave counts.

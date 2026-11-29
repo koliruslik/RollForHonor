@@ -49,9 +49,10 @@ public partial class LevelUpNotice : Panel
     /// <param name="width">Available HUD design width.</param>
     /// <param name="roundComplete">Whether the round-completion banner occupies the upper center.</param>
     /// <param name="blocked">Whether a pause/reference/skill overlay should temporarily cover this announcement.</param>
-    public void Refresh(TimeSpan now, float width, bool roundComplete, bool blocked)
+    /// <param name="waveCountdown">Whether an inter-wave countdown occupies the top center.</param>
+    public void Refresh(TimeSpan now, float width, bool roundComplete, bool blocked, bool waveCountdown = false)
     {
-        Position = new((width - Size.X) / 2, roundComplete ? 330 : 20);
+        Position = new((width - Size.X) / 2, roundComplete ? 330 : waveCountdown ? 156 : 20);
         Visible = now < _until && !blocked;
         Modulate = new Color(1, 1, 1, (float)Math.Clamp((_until - now).TotalSeconds / 0.5, 0, 1));
     }

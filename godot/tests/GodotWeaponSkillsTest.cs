@@ -101,7 +101,7 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
             var start = skills.RequestSecondary(origin + Vector3.Forward * 10 + Vector3.Up);
             start.Status.ShouldBe(AttackStartStatus.Started);
             skills.RequestSecondary(origin + Vector3.Forward * 10 + Vector3.Up).Status.ShouldBe(AttackStartStatus.OnCooldown);
-            Mana(arena).ShouldBe(460);
+            Mana(arena).ShouldBe(160);
             arena.GetChildren().OfType<AirborneProjectile>().Count().ShouldBe(1);
             await Frames(8);
             await Capture(arena, "secondary-bow");
@@ -140,7 +140,7 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
             hits.Count(id => id == ahead.CombatantId).ShouldBe(1);
             hits.ShouldNotContain(behind.CombatantId);
             (origin.Z - arena.Player.GlobalPosition.Z).ShouldBeInRange(3.8f, 4.2f);
-            Mana(arena).ShouldBe(440);
+            Mana(arena).ShouldBe(140);
         }
         finally
         {
@@ -207,7 +207,7 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
             hits.Count.ShouldBe(4);
             hits.Distinct().Count().ShouldBe(4);
             hits.ShouldBe(targets.Take(4).Select(target => target.CombatantId).ToArray());
-            Mana(arena).ShouldBe(400);
+            Mana(arena).ShouldBe(100);
             arena.GetChildren().OfType<WeaponSkillDelivery>().ShouldBeEmpty();
         }
         finally
@@ -268,10 +268,10 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
             var screen = arena.CameraRig.Camera.UnprojectPosition(target.AimPoint);
             arena.Player._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
             await Frames(1);
-            Mana(arena).ShouldBe(500);
+            Mana(arena).ShouldBe(200);
             arena.Player._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = screen });
             await Frames(1);
-            Mana(arena).ShouldBe(460);
+            Mana(arena).ShouldBe(160);
             arena.Player.Controls.HardwareInput = false;
             var hud = arena.GetNode<ArenaHud>("Presentation");
             hud._Process(0);

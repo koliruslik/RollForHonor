@@ -4,6 +4,11 @@
 
 ## Current boundary
 
+Normal play applies [map-run reward factors](runs.md#equipment-and-rewards)
+on top of the baseline tables below. The three ordinary combat roles share
+the Sentinel profile; their worn equipment is separate from generated loot.
+Boss gold/XP and occurrence bonuses come from its own run profile.
+
 The session has a gold wallet and a captured world-gold pickup path. Gold is not
 credited when a reward is captured. A living player must approach within 2.5 world
 units; playable rounds collect gold automatically, with G and click pickup also available.
@@ -15,7 +20,8 @@ Sentinel and sandbox Sentinel use the accepted live tables: guaranteed 6–14 go
 with baseline Luck-0 equipment outcomes none 55%, Common 25%, Uncommon 15%, Rare 4%, Epic 0.9%
 and Legendary 0.1%. Training targets do not grant rewards. The [live tables](loot-tables.md)
 list every registered monster, playable base and affix. Browse the same data in Reference
-under Monsters, Items and Affixes. Selling and spending remain separate work.
+under Monsters, Items and Affixes. Selling credits this same wallet; paid
+item upgrades spend it through their existing transaction flow.
 
 `GameLootCatalog` reads `Content/Loot/monsters.json`, `bases.json` and `affixes.json`.
 Normal rounds and sandbox kills share the same generation path. The existing
@@ -34,6 +40,31 @@ changed by this selection policy. Gold remains guaranteed with its existing
 quantity policy. Captured results are never rerolled on inspection or pickup.
 The live bestiary uses the captured player's Luck, including after locale changes;
 title-screen tables default to Luck 0. Generated tables include the approved curve.
+
+## Selling equipment
+
+Tap G to pick up the selected nearby item on release. Holding it for 0.65 game
+seconds sells all currently nearby ground items and continues while held.
+It never sells gold drops or requires free bag cells. Pause, dragging, text
+editing or modifier chords cancel the gesture. Click pickup and bag dragging
+retain their existing behavior.
+
+Select an owned item and choose **Sell** on its card. The button shows its exact
+value. Equipped items can be sold too; their contributions are removed and any
+dependent equipment must fit in the bag before sale can proceed.
+
+Initial prices use Common/Uncommon/Rare/Epic/Legendary bases of 5/10/20/40/80 gold:
+**value = ceil(rarity base × base generation × (1 + enhancement / 10))**.
+Affix count, rolled quality and Luck do not change this starter price table.
+This follows the requested rarity/generation/enhancement factors; numerical
+prices are prototype tuning. Ground names and owned-item cards show the value.
+
+Domain owns the deterministic value rule. Application reuses release capacity
+validation; Infrastructure publishes ownership/equipment removal, wallet
+credit and permanent session-level sold-identity retirement atomically.
+Stale, duplicate, foreign-owned and defeated requests cannot earn gold. Overflow
+leaves the item/wallet unchanged. Sold identities cannot be reacquired or granted
+again within that session. A fresh run retains the existing fresh-session rules.
 
 ## Immediate experience
 
