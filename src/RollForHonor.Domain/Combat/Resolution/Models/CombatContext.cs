@@ -36,6 +36,9 @@ public sealed record CombatContext
     public ImmutableArray<HealthAdjustment> HealthAdjustments { get; init; } =
         [];
 
+    /// <summary>Gets the nonnegative proposed source mana restoration, clamped only during mandatory finalization.</summary>
+    public decimal SourceManaRecovery { get; init; }
+
     /// <summary>Gets proposed changes, in application order; none are committed here.</summary>
     public ImmutableArray<ICombatStateChange> StateChanges { get; init; } =
         [];

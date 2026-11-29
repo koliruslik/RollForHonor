@@ -48,6 +48,7 @@ public partial class GreyboxArena
     /// <inheritdoc />
     public override void _ExitTree()
     {
+        _paths?.Dispose();
         if (NeedsStarterWeapon && _starterOverlay is not null)
         {
             GetTree().Paused = _starterPreviousPause;

@@ -39,9 +39,10 @@ Diagnostics default to off and are separate from the scene's result-based journa
 
 Normal Play starts the runtime without automatically running tests or quitting.
 `Bootstrap.tscn` hosts the [main menu](interface.md). Start Game loads
-`ArenaBootstrap.tscn`, which hosts `Arena/RoundArena.tscn` in a fresh session.
-That inherited scene enables rounds on the editable `Arena.tscn`; the base scene
-retains its single-enemy fixture for isolated tests.
+`ArenaBootstrap.tscn`, which hosts `Arena/RunArena.tscn` in a fresh session.
+That inherited scene enables [five wave maps and a boss](runs.md) on the editable
+`Arena.tscn`. `RoundArena.tscn` retains paired rounds and the base scene retains
+its single-enemy fixture for isolated tests.
 `WorkbenchBootstrap.tscn` hosts the separate `Game.tscn` combat laboratory.
 
 ## Actor foundation
@@ -109,8 +110,10 @@ Press **F5** from `godot/project.godot` to open the title through
 `Bootstrap.tscn`, then choose Start Game. The editable `Arena.tscn` contains a 120×120 colored greybox
 map, obstacles, passages, 0.4 m and 4 m terraces, ramps, five stationary targets,
 an angled orthographic following camera and a directional arrow on the player.
-Normal play spawns ten red Sentinels per round; the five training targets remain
-stationary. The arena uses untextured greybox materials.
+Normal play replaces that fixture geometry with courtyard, barricade/crossing
+maps and a final boss arena. Wave maps spawn five or ten mixed-role enemies
+together; training targets are hidden and have no collision in runs. All layouts
+use untextured greybox materials.
 
 | Input | Action |
 | --- | --- |
@@ -123,7 +126,7 @@ stationary. The arena uses untextured greybox materials.
 | G | Pick up the nearest ground item within 2.5 world units |
 | H / Reference | Open searchable rule and session explanations; gameplay pauses |
 | R / Restart arena | Start a fresh arena session |
-| F2 / Combat laboratory | Open the combat workbench in a fresh session |
+| Ctrl+Shift+F2 / Combat laboratory | Open the combat workbench in a fresh session |
 
 The camera follows position independently of facing. Physical WASD bindings are
 configured in Project Settings → Input Map (`arena_forward/back/left/right`).
@@ -284,7 +287,8 @@ creating one captured drop. The base single-enemy fixture retains its defeated b
 
 ## Rounds and loot
 
-`GreyboxArena.Rounds` admits ten enemies per round in five successive pairs.
+The legacy `RoundArena.tscn` fixture uses `GreyboxArena.Rounds` to admit ten
+enemies per round in five successive pairs. Normal play uses the [run flow](runs.md).
 The first pair appears at round start; the next waits for both living enemies
 to be defeated. At most two enemies are active together. Each pair is placed
 in the authored courtyard. Placement
@@ -311,7 +315,8 @@ instance survives release and reacquisition.
 
 The round host reads HealthRecovery and ManaRecovery from resolved stats and
 restores resources in one-second batches, including free time. Player content
-starts at 2 HP/s and 10 mana/s. Fractional HP carries while hurt; full or defeated
+starts at 0 HP/s and 3 mana/s, with a 200-point mana pool.
+Equipment recovery bonuses remain effective. Fractional HP carries while hurt; full or defeated
 actors do not bank healing. Application converts elapsed game time to a mana request;
 the adapter restores at most the live maximum under the same lock as spending.
 Full or defeated actors cause no publication. Pausing stops elapsed game time.
@@ -325,8 +330,14 @@ captured pending queue when placement is blocked and retries without rerolling.
 
 ## Sandbox tools
 
-F3 opens the live admin panel. The current catalog contains the Sentinel and
-twelve authored item entries. Generated admin items receive unique identities;
+F3 opens the live admin panel and pauses the shared game clock until the panel
+closes. In run mode,
+World → Skip current map completes the map without skipped-enemy rewards and
+enables Finish map to open the route graph. The enemy spawner offers Raider, Sentinel, Invoker and Warden roles, levels
+1–50, released first-generation role weapons/helmets and worn-item rarity.
+The boss retains its own equipment-free profile. Requests capture their
+settings while the tools are paused and spawn after closing the panel.
+The item catalog retains twelve authored entries. Generated admin items receive unique identities;
 full bags leave them on the ground. Stat edits replace non-equipment base inputs
 through the canonical adapter and preserve equipped contributions. Sandbox
 enemy spawning is queued for the next physics step, uses validated placement
@@ -336,7 +347,7 @@ a drop and an action-journal entry. Gold grants wait for an implemented wallet.
 ## Combat laboratory
 
 Build the solution, open `godot/project.godot` in Godot .NET and press **F5**
-to run the arena through `Bootstrap.tscn`, then press **F2** for the laboratory.
+to run the arena through `Bootstrap.tscn`, then press **Ctrl+Shift+F2** for the laboratory.
 Alternatively, open `WorkbenchBootstrap.tscn` and press **F6** to run it directly.
 Open `Game.tscn` to edit its
 objects visually; it depends on its parent bootstrap and cannot run standalone

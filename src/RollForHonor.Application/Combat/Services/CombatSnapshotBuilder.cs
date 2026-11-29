@@ -12,6 +12,6 @@ public sealed class CombatSnapshotBuilder : ICombatSnapshotBuilder
     public CombatStateSnapshot Build(CombatStateRead state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return new CombatStateSnapshot(state.Version, state.Source, state.Target);
+        return new CombatStateSnapshot(state.Version, state.Source, state.Target, state.SourceMana);
     }
 }

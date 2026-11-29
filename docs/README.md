@@ -4,6 +4,7 @@
 
 | Guide | Read it for |
 | --- | --- |
+| [Map runs and enemies](runs.md) | Five wave maps, route choices, enemy equipment, relative loot bonuses and the boss |
 | [Character stats](stats.md) | Base definitions, modifier stacking, runtime ownership and combat projection |
 | [Items and affixes](items.md) | Rarity rules, immutable items, weighted procedural generation and stat inputs |
 | [Equipment](equipment.md) | Slot rules, ownership, atomic equip/unequip and non-equipment stat inputs |

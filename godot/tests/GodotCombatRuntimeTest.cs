@@ -37,6 +37,7 @@ public sealed class GodotCombatRuntimeTest : TestClass
         var started = bootstrap.Attacks.Start(requestId, source.Id, definition);
         started.Status.ShouldBe(AttackStartStatus.Started);
         var first = started.Attack.Resolve(target.Id);
+        var beforeSecond = bootstrap.CombatState.Read(source.Id, target.Id).Target.Health;
         var second = started.Attack.Resolve(target.Id);
         first.IsCommitted.ShouldBeTrue();
         second.IsCommitted.ShouldBeTrue();
@@ -45,8 +46,8 @@ public sealed class GodotCombatRuntimeTest : TestClass
         var secondResolution = ((ResolvedCombat)second.Outcome).Resolution;
         firstResolution.DiceTrace.Rolls.Count.ShouldBe(firstResolution.Result.Target.Outcome == AttackOutcome.Evaded ? 2 : 3);
         secondResolution.DiceTrace.Rolls.Count.ShouldBe(secondResolution.Result.Target.Outcome == AttackOutcome.Evaded ? 2 : 3);
-        var health = secondResolution.Changes.OfType<HealthChanged>().Single();
-        bootstrap.CombatState.Read(source.Id, target.Id).Target.Health.ShouldBe(health.CurrentHealth);
+        var damage = secondResolution.Result.Target.DamageResolution?.AfterDefenses.Sum() ?? 0;
+        bootstrap.CombatState.Read(source.Id, target.Id).Target.Health.ShouldBe(Math.Max(0, beforeSecond - damage));
         bootstrap.CombatState.ReadForStart(source.Id, definition.Key, Guid.NewGuid()).Resources
             .Single(value => value.Resource == mana).Amount.ShouldBe(20m);
         var replay = bootstrap.Attacks.Start(requestId, source.Id, definition);

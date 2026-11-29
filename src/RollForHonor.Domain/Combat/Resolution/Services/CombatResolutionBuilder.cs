@@ -34,10 +34,11 @@ public sealed class CombatResolutionBuilder
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="InvalidOperationException">
     /// Post-defense damage has no original result, a proposal targets an unknown participant,
-    /// a calculation attempts to prebuild health/defeat changes, targets a historical tick source,
-    /// or a state change is unsupported.
+    /// a calculation attempts to prebuild health/mana/defeat changes, targets a historical tick source,
+    /// a mana recovery proposal has no current source pool, or a state change is unsupported.
     /// </exception>
-    /// <exception cref="OverflowException">Combined direct damage exceeds the supported integer range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Proposed source mana recovery is negative.</exception>
+    /// <exception cref="OverflowException">Combined damage or proposed resource arithmetic overflows.</exception>
     public CombatResolution Build(CombatContext context, DiceTrace diceTrace)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -124,8 +125,8 @@ public sealed class CombatResolutionBuilder
                 EffectApplied applied => applied.CombatantId,
                 EffectRemoved removed => removed.CombatantId,
                 EffectDurationRefreshed refreshed => refreshed.CombatantId,
-                HealthChanged or CombatantDefeated => throw new InvalidOperationException(
-                    "Only result finalization may propose health and defeat changes."),
+                HealthChanged or ManaChanged or CombatantDefeated => throw new InvalidOperationException(
+                    "Only result finalization may propose health, mana and defeat changes."),
                 _ => throw new InvalidOperationException("Unsupported combat state change.")
             };
             if (id != snapshot.Target.Id && (context.Request.TickEffect is not null || id != snapshot.Source.Id))
@@ -135,6 +136,23 @@ public sealed class CombatResolutionBuilder
         changes.AddRange(projections.Where(p => p.HasChanged)
             .Select(p => new HealthChanged(p.CombatantId, p.PreviousHealth, p.CurrentHealth)));
         changes.AddRange(context.StateChanges);
+        ArgumentOutOfRangeException.ThrowIfNegative(context.SourceManaRecovery);
+        if (context.SourceManaRecovery > 0)
+        {
+            if (context.Request.TickEffect is not null)
+            {
+                throw new InvalidOperationException("Periodic ticks cannot restore source mana.");
+            }
+
+            var mana = snapshot.SourceMana ?? throw new InvalidOperationException("Mana recovery requires a current source mana snapshot.");
+            var sourceHealth = projections.Single(value => value.CombatantId == snapshot.Source.Id);
+            var next = Math.Min(mana.Maximum, checked(mana.Current + context.SourceManaRecovery));
+            if (sourceHealth.CurrentHealth > 0 && next != mana.Current)
+            {
+                changes.Add(new ManaChanged(snapshot.Source.Id, mana.Current, next));
+            }
+        }
+
         changes.AddRange(projections.Where(p => p.BecameDefeated)
             .Select(p => new CombatantDefeated(p.CombatantId)));
         return changes.ToImmutable();

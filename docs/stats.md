@@ -33,7 +33,8 @@ is equipped, or `UpdateNonEquipmentStats` to preserve equipped contributions. Ex
 current-health/effect updates retain its resolved offensive inputs.
 
 HealthRecovery and ManaRecovery are flat points per game second; only Flat
-modifiers are accepted. Player content starts at 2 HP/s and 10 mana/s. Other
+modifiers are accepted. Player content starts at 0 HP/s and 3 mana/s, with a 200-point mana pool.
+Equipment can still supply HP/mana recovery. Other
 definitions default to zero. Recovery reads the resolved rates and current
 maxima; it cannot revive actors. Whole HP is restored with a retained fractional
 remainder while hurt, and full/defeated actors do not bank recovery.
@@ -72,13 +73,20 @@ and factors are sorted before aggregation for order-independent evaluation. HP m
 below 1; armor, evasion, mana and movement cannot become negative. Resistance
 may be negative for weakness and is capped at 1, matching the existing combat
 contract; no new 75% resistance cap is introduced. CriticalChance is clamped to
-[0,1]. Integer combat projection floors after stacking, not between modifiers.
+[0,1]. LifeLeech and ManaLeech also clamp to [0,1]; their item modifiers are additive Flat fractions, so 0.01 means 1%. Integer combat projection floors after stacking, not between modifiers.
 
 Outgoing damage has one combined global+typed Increased pool and all matching
 More factors. Base global and typed coefficients multiply; both default to 1.
 Flat modification of a damage coefficient is rejected: use Increased or More.
 With neutral bases, +20% global Increased, +30% Fire Increased and 20% global
 More produce a Fire coefficient of `(1 + .2 + .3) × 1.2 = 1.8`.
+
+Equipped life and mana leech are read from the source's current resolved stats at each
+impact. Their actual-loss basis excludes defense prevention and overkill. Life recovery
+rounds upward; mana stays decimal. The current source mana and maximum are captured
+with the combatants at the same session version, and one combat commit publishes all
+health and mana changes. No resource is restored by misses, periodic ticks or self-hits.
+The character sheet and item details show percentages and link to EN/UK explanations.
 
 The basic attack pipeline adds the resolved source d20 modifier to the payload's
 attack-specific modifier. After raw dice, `SourceDamageStep` adds projected typed AddedDamage to attacks
@@ -114,7 +122,7 @@ through the adapter to apply changes during a session.
 
 Both actors have an `ActorStats` capability. It reads resolved values and supplies
 movement speed to the existing motor before input/movement run; it does not own
-HP or modifier arithmetic. Player: 100 HP, 500 mana, armor 0, evasion 0, speed 6.
+HP or modifier arithmetic. Player: 100 HP, 200 mana, armor 0, evasion 0, speed 6; base recovery is 0 HP/s and 3 mana/s.
 Sentinel: 40 HP, armor rating 12, evasion rating 40, speed 3. The Sentinel armor
 was migrated from 2 at coefficient 5 to 12 at coefficient 30; evasion 40 retains
 the old threshold 10 through `6 + rating/10`. Attack definitions retain their own dice, flat damage, costs

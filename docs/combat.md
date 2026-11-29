@@ -239,6 +239,31 @@ attack validator requires a living source at impact. Post-launch source death
 remains an unresolved gameplay rule.
 
 
+## Life and mana leech
+
+The ordinary attack factory adds leech after defenses and target health proposals.
+It adds equipped/stat-derived fractions to the optional explicit `LifestealDefinition`
+and `ManaLeechDefinition`, capped at 1 per resource. At most one explicit definition of
+each kind is accepted; unknown or repeated definitions are rejected. Leech consumes no dice.
+
+Both behaviors use the opponent's final projected HP loss, including earlier target
+health adjustments and excluding overkill. Life recovery rounds upward to integer HP.
+Mana recovery remains decimal. Self-damage, zero loss, periodic ticks and defeated
+sources do not recover resources. Source stats are refreshed at impact, including when
+a previously launched attack lands after equipment removal.
+
+`CombatStateRead` and `CombatStateSnapshot` optionally carry current `SourceMana` for
+resource-aware actors, captured at the same version as combatant health. Legacy fixtures
+may omit it when no mana behavior is selected. Effects propose `SourceManaRecovery`;
+mandatory finalization clamps it to capacity and creates `ManaChanged`. Configurable
+steps cannot inject canonical health or mana transitions, and ticks cannot recover
+historical source resources. Trace steps retain the mana proposal before clamping.
+
+`InMemoryCombatState` stages HP, effects, mana and receipts before one immutable
+publication. It validates previous balances, capacity, living source, participant
+identity and the shared version. Failed and stale commits publish no partial changes;
+a replayed resolution cannot recover resources twice.
+
 ## Attack initiation and resource costs
 
 `AttackInitiationService.Start(requestId, sourceId, definition)` accepts one

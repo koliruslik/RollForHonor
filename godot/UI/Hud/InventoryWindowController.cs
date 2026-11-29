@@ -46,6 +46,7 @@ internal sealed class InventoryWindowController
         _refreshCharacter = refreshCharacter;
         _recordAction = recordAction;
         _details.DropRequested += DiscardSelected;
+        _details.SellRequested += SellSelected;
         _details.Closed += CloseDetails;
         _inventory.ItemSelected += SelectItem;
         _inventory.ItemActivated += ActivateItem;
@@ -190,6 +191,25 @@ internal sealed class InventoryWindowController
         _selected = null;
         _details.Hide();
         _comparison.Hide();
+    }
+
+    private void SellSelected()
+    {
+        if (_selected is null || !CanDiscardItem(_selected.Id))
+        {
+            return;
+        }
+
+        if (_arena.SellOwnedItem(_selected.Id) <= 0)
+        {
+            _inventory.ShowStatus(L.Text("Could not sell. Make room for equipment returned to the bag."));
+            return;
+        }
+
+        CloseDetails();
+        Invalidate();
+        Refresh();
+        _refreshCharacter();
     }
 
     private void DiscardSelected()

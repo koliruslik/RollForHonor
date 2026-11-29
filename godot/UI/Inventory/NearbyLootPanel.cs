@@ -41,7 +41,7 @@ public partial class NearbyLootPanel : Control
         _panel = UiLayout.Panel(this, "Panel", new Rect2(0, 0, 320, 160));
         _panel.AddThemeStyleboxOverride("panel", HonorTheme.Panel(new Color(HonorTheme.Ink, 0.58f), new Color(HonorTheme.Border, 0.35f), 8));
         UiLayout.Place(_panel, UiLayout.Text(L.Text("Nearby loot"), 16, HonorTheme.Brass, true), new Rect2(12, 6, 296, 26));
-        UiLayout.Place(_panel, UiLayout.Text(L.Text("G · Click · Drag items into bag"), 11, HonorTheme.Muted), new Rect2(12, 32, 296, 22));
+        UiLayout.Place(_panel, UiLayout.Text(L.Text("G: take · Hold G: sell nearby items"), 11, HonorTheme.Muted), new Rect2(12, 32, 296, 22));
         _autoGold = UiLayout.Place(_panel, new Button { Name = "AutoGold", ToggleMode = true, FocusMode = FocusModeEnum.None }, new Rect2(158, 8, 150, 24));
         _autoGold.AddThemeFontSizeOverride("font_size", 11);
 

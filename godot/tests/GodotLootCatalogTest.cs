@@ -45,7 +45,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
                 .Count()
                 .ShouldBe(8);
             item.Affixes.All(affix => affix.RollContext is not null).ShouldBeTrue();
-            item.Affixes.All(affix => affix.DefinitionId is not ("life-leech" or "mana-leech" or "critical-bonus" or "critical-multiplier")).ShouldBeTrue();
+            item.Affixes.All(affix => affix.DefinitionId is not ("critical-bonus" or "critical-multiplier")).ShouldBeTrue();
             item.Affixes.All(affix => affix.TierId != "T0").ShouldBeTrue();
         }
     }

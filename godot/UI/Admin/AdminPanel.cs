@@ -37,6 +37,13 @@ public partial class AdminPanel : Control
     private SpinBox _experienceAmount;
     private CheckButton _infiniteGold;
     private Button _raiseLevel;
+    private Button _skipMap;
+    private OptionButton _monsters;
+    private SpinBox _enemyLevel;
+    private OptionButton _enemyRarity;
+    private OptionButton _enemyWeapon;
+    private OptionButton _enemyHelmet;
+    private readonly string[] _enemyRoles = ["sword", "bow", "wand", "boss"];
     private Label _progression;
     private DynamicEntity[] _actorChoices = [];
     private StatKey[] _statChoices = [];
@@ -168,6 +175,8 @@ public partial class AdminPanel : Control
         var experience = _runtime.CombatState.ReadExperience(owner, Content.Progression.ExperienceContent.Curve);
         _infiniteGold.SetPressedNoSignal(wallet.Infinite);
         _raiseLevel.Disabled = experience.Level >= 10;
+        _skipMap.Disabled = !_arena.RunEnabled || _arena.RoundComplete || _arena.RunComplete
+            || _runtime.CombatState.Read(owner, owner).Source.IsDefeated;
         L.SetText(_progression, L.Format($"Gold: {wallet.Balance}\nTotal experience: {experience.Total}\nLevel {experience.Level} / 10"));
     }
 
@@ -195,14 +204,74 @@ public partial class AdminPanel : Control
     private void BuildWorld(Control page)
     {
         UiLayout.Place(page, UiLayout.Text(L.Text("Monster"), 17), new Rect2(12, 14, 160, 32));
-        var monsters = UiLayout.Place(page, new OptionButton { Name = "Monster" }, new Rect2(180, 14, 330, 36));
-        monsters.AddItem(L.Text("Sentinel"));
+        _monsters = UiLayout.Place(page, new OptionButton { Name = "Monster" }, new Rect2(180, 14, 440, 36));
+        foreach (var name in new[] { "Raider", "Sentinel", "Invoker", "Warden of the Gate" })
+        {
+            _monsters.AddItem(L.Text(name));
+        }
+
+        _monsters.Selected = 1;
+        UiLayout.Place(page, UiLayout.Text(L.Text("Enemy level"), 17), new Rect2(12, 66, 160, 36));
+        _enemyLevel = UiLayout.Place(page, new SpinBox { Name = "EnemyLevel", MinValue = 1, MaxValue = 50, Step = 1, Value = 1 }, new Rect2(180, 66, 160, 36));
+        UiLayout.Place(page, UiLayout.Text(L.Text("Equipment rarity"), 17), new Rect2(12, 118, 160, 36));
+        _enemyRarity = UiLayout.Place(page, new OptionButton { Name = "EnemyRarity" }, new Rect2(180, 118, 440, 36));
+        foreach (var rarity in Enum.GetValues<ItemRarity>())
+        {
+            _enemyRarity.AddItem(L.Text(rarity.ToString()), (int)rarity);
+        }
+
+        UiLayout.Place(page, UiLayout.Text(L.Text("Weapon"), 17), new Rect2(12, 170, 160, 36));
+        _enemyWeapon = UiLayout.Place(page, new OptionButton { Name = "EnemyWeapon" }, new Rect2(180, 170, 440, 36));
+        UiLayout.Place(page, UiLayout.Text(L.Text("Helmet"), 17), new Rect2(12, 222, 160, 36));
+        _enemyHelmet = UiLayout.Place(page, new OptionButton { Name = "EnemyHelmet" }, new Rect2(180, 222, 440, 36));
+        _monsters.ItemSelected += _ => RefreshEnemyGear();
+        RefreshEnemyGear();
         UiLayout.Place(page, UiLayout.Button(L.Text("Spawn monster"), () =>
         {
-            SetStatus(_arena.QueueAdminEnemy() ? L.Text("Spawn queued. Sandbox enemies do not count toward the round.") : L.Text("Cannot spawn after player defeat."));
-        }), new Rect2(180, 64, 330, 42)).Name = "Spawn";
-        var note = UiLayout.Place(page, UiLayout.Text(L.Text("Sandbox changes apply immediately. The world keeps running."), 15, HonorTheme.Muted), new Rect2(12, 128, 500, 74));
+            var queued = _arena.QueueAdminEnemy(_enemyRoles[_monsters.Selected], (int)_enemyLevel.Value,
+                (ItemRarity)_enemyRarity.GetSelectedId(),
+                _enemyWeapon.Selected <= 0 ? null : _enemyWeapon.GetItemMetadata(_enemyWeapon.Selected).AsString(),
+                _enemyHelmet.Selected <= 0 ? null : _enemyHelmet.GetItemMetadata(_enemyHelmet.Selected).AsString());
+            SetStatus(queued ? L.Text("Spawn queued. Close admin tools to release the enemy.") : L.Text("Invalid enemy settings or player defeated."));
+        }), new Rect2(180, 284, 440, 42)).Name = "Spawn";
+        _skipMap = UiLayout.Place(page, UiLayout.Button(L.Text("Skip current map"), () =>
+        {
+            if (_arena.QueueAdminMapSkip())
+            {
+                Closed?.Invoke();
+            }
+        }), new Rect2(180, 346, 440, 42));
+        _skipMap.Name = "SkipMap";
+        var note = UiLayout.Place(page, UiLayout.Text(L.Text("The world is paused while admin tools are open. Skipping a map grants no rewards."), 15, HonorTheme.Muted), new Rect2(12, 412, 650, 104));
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+    }
+
+    private void RefreshEnemyGear()
+    {
+        var role = _enemyRoles[_monsters.Selected];
+        var boss = role == "boss";
+        _enemyWeapon.Clear();
+        _enemyHelmet.Clear();
+        _enemyWeapon.AddItem(L.Text(boss ? "Unique boss weapon" : "Role default"));
+        _enemyHelmet.AddItem(L.Text(boss ? "No equipment" : "Role default"));
+        _enemyHelmet.AddItem(L.Text("No helmet"));
+        _enemyHelmet.SetItemMetadata(1, "none");
+        foreach (var entry in GameLootCatalog.Bases.Where(entry => entry.GetProperty("item_level").GetInt32() == 1
+            && entry.GetProperty("loot_enabled").GetBoolean()))
+        {
+            var slot = entry.GetProperty("slot").GetString();
+            var picker = slot == "helmet" ? _enemyHelmet : slot == "weapon"
+                && entry.GetProperty("tags").EnumerateArray().Any(tag => tag.GetString() == role) ? _enemyWeapon : null;
+            if (picker is not null)
+            {
+                picker.AddItem(L.Text(entry.GetProperty("name").GetString()));
+                picker.SetItemMetadata(picker.ItemCount - 1, entry.GetProperty("id").GetString());
+            }
+        }
+
+        _enemyRarity.Disabled = boss;
+        _enemyWeapon.Disabled = boss;
+        _enemyHelmet.Disabled = boss;
     }
 
     private void BuildItems(Control page)

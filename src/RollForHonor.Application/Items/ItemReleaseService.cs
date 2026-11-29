@@ -37,13 +37,17 @@ public sealed class ItemReleaseService
         ArgumentException.ThrowIfNullOrWhiteSpace(itemId);
         var read = _state.ReadEquipment(owner);
 
+        return CanRelease(read, itemId, layout) ? _state.TryReleaseItem(owner, itemId, read.Version) : null;
+    }
+
+    internal static bool CanRelease(EquipmentStateRead read, string itemId, InventoryGridLayout? layout)
+    {
         if (!read.OwnedItems.ContainsKey(itemId))
         {
-            return null;
+            return false;
         }
 
         var slot = read.Loadout.Slots.FirstOrDefault(pair => pair.Value.Id == itemId);
-
         if (slot.Value is not null)
         {
             var proposed = new EquipmentLoadoutService(read.Rules).Unequip(read.Loadout, slot.Key);
@@ -53,14 +57,13 @@ public sealed class ItemReleaseService
             var returning = read.Loadout.Slots.Values
                 .Where(item => item.Id != itemId && !retained.Contains(item.Id))
                 .ToArray();
-
             if (returning.Length > 0 && (layout is null || !CanReturnItems(read, layout, returning)))
             {
-                return null;
+                return false;
             }
         }
 
-        return _state.TryReleaseItem(owner, itemId, read.Version);
+        return true;
     }
 
     private static bool CanReturnItems(EquipmentStateRead read,

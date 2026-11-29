@@ -11,11 +11,14 @@ namespace RollForHonor.Godot.UI.Hud;
 internal sealed class ArenaRoundPresenter
 {
     internal string SelectedLootId => _nearbyLoot.Visible ? _nearbyLoot.SelectedItemId : null;
+    internal bool IsRouteOpen => _route.Visible;
+    internal event Action RouteVisibilityChanged;
 
     private readonly Control _design;
     private readonly Func<bool> _isBlocked;
     private readonly Func<float> _occupiedWidth;
     private readonly Action<ItemInstance> _hoverItem;
+    private readonly Action _restart;
     private GameBootstrap _runtime;
     private GreyboxArena _arena;
     private NearbyLootPanel _nearbyLoot;
@@ -26,13 +29,20 @@ internal sealed class ArenaRoundPresenter
     private Panel _capacityNotice;
     private TimeSpan _capacityNoticeUntil;
     private int _dismissedRound = -1;
+    private RunRouteWindow _route;
+    private Button _finishMap;
+    private Panel _waveCountdown;
+    private Label _nextWaveLabel;
+    private Label _waveSeconds;
 
-    internal ArenaRoundPresenter(Control design, Func<bool> isBlocked, Func<float> occupiedWidth, Action<ItemInstance> hoverItem)
+    internal ArenaRoundPresenter(Control design, Func<bool> isBlocked, Func<float> occupiedWidth,
+        Action<ItemInstance> hoverItem, Action restart)
     {
         _design = design;
         _isBlocked = isBlocked;
         _occupiedWidth = occupiedWidth;
         _hoverItem = hoverItem;
+        _restart = restart;
         Build();
     }
 
@@ -64,6 +74,14 @@ internal sealed class ArenaRoundPresenter
         _capacityNotice.Visible = available && _runtime.GameTime < _capacityNoticeUntil;
         _roundBanner.Visible = available && _arena.RoundComplete && _dismissedRound != _arena.RoundNumber;
         _nextRound.Visible = available && _arena.RoundComplete;
+        if (_arena.RunEnabled)
+        {
+            _roundBanner.Hide();
+            _nextRound.Hide();
+        }
+
+        RefreshRoute(available);
+        RefreshWaveCountdown(available);
         _lootPrompt.Visible = available;
 
         if (!_arena.RoundsEnabled)
@@ -76,9 +94,29 @@ internal sealed class ArenaRoundPresenter
 
         if (alive)
         {
-            L.SetText(_design.GetNode<Label>("Objective/ObjectiveText"), _arena.RoundComplete ? L.Text("Free time")
+            if (_arena.RunEnabled)
+            {
+                L.SetText(_design.GetNode<Label>("Objective/ObjectiveTitle"), _arena.CurrentMapName);
+            }
+
+            L.SetText(_design.GetNode<Label>("Objective/ObjectiveText"), _arena.RunEnabled ? _arena.RunObjective : _arena.RoundComplete ? L.Text("Free time")
                 : L.Format($"Round {_arena.RoundNumber} · Defeated {_arena.DefeatedCount}/{GreyboxArena.EnemiesPerRound}"));
         }
+    }
+
+    internal bool CloseRoute()
+    {
+        if (!_route.Visible)
+        {
+            return false;
+        }
+
+        if (!_route.CloseInspection())
+        {
+            _route.Close();
+        }
+
+        return true;
     }
 
     private void Build()
@@ -108,5 +146,61 @@ internal sealed class ArenaRoundPresenter
         _lootPrompt.Name = "LootPrompt";
         _lootPrompt.HorizontalAlignment = HorizontalAlignment.Center;
         _lootPrompt.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        BuildRoute();
+        BuildWaveCountdown();
+    }
+
+    private void BuildWaveCountdown()
+    {
+        _waveCountdown = UiLayout.Panel(_design, "WaveCountdown", new Rect2(750, 30, 420, 108));
+        _waveCountdown.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _nextWaveLabel = UiLayout.Place(_waveCountdown, UiLayout.Text("", 20, HonorTheme.Parchment), new Rect2(16, 8, 388, 28));
+        _nextWaveLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        _waveSeconds = UiLayout.Place(_waveCountdown, UiLayout.Text("", 48, HonorTheme.Brass, true), new Rect2(16, 36, 388, 62));
+        _waveSeconds.Name = "Seconds";
+        _waveSeconds.HorizontalAlignment = HorizontalAlignment.Center;
+        _waveCountdown.Hide();
+    }
+
+    private void RefreshWaveCountdown(bool available)
+    {
+        _waveCountdown.Position = new Vector2((_design.Size.X - 420) / 2, 30);
+        var remaining = _arena.NextWaveDelay.TotalSeconds;
+        _waveCountdown.Visible = available && _arena.RunEnabled
+            && !_arena.RoundComplete && remaining > 0;
+        if (_waveCountdown.Visible)
+        {
+            L.SetText(_nextWaveLabel, _arena.WaveNumber == 0 ? L.Text("First wave in")
+                : L.Format($"Next wave {(_arena.WaveNumber + 1)} in"));
+            _waveSeconds.Text = Math.Ceiling(remaining).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void BuildRoute()
+    {
+        _route = UiLayout.Place(_design, new RunRouteWindow { Name = "RunRoute" }, new Rect2(0, 0, 1920, 1080));
+        _route.VisibilityChanged += () => RouteVisibilityChanged?.Invoke();
+        _finishMap = UiLayout.Place(_design, UiLayout.Button(L.Text("Finish map"), () =>
+        {
+            if (_arena.CanFinishMap && !_isBlocked())
+            {
+                _route.Open(_arena, _runtime, _restart);
+            }
+        }, true), new Rect2(1550, 372, 333, 52));
+        _finishMap.Name = "FinishMap";
+        _finishMap.Hide();
+    }
+
+    private void RefreshRoute(bool available)
+    {
+        _finishMap.Position = new Vector2(_design.Size.X - 370, 372);
+        _finishMap.Visible = available && _arena.CanFinishMap && !_route.Visible;
+        L.SetText(_finishMap, _arena.RunComplete ? L.Text("Finish run") : L.Text("Finish map"));
+        if (_route.Visible && (!available || !_arena.CanFinishMap))
+        {
+            _route.Close();
+        }
+
+        _route.Refresh();
     }
 }

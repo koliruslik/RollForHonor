@@ -54,22 +54,39 @@ public static class GameLootCatalog
     /// <param name="source">The defeated actor identity used for unique item instances.</param>
     /// <param name="dice">Caller-owned randomness; reference browsing never calls this method.</param>
     /// <param name="luck">Captured player Luck for occurrence, rarity, gold quantity and affix rolls.</param>
+    /// <param name="goldMultiplier">Positive map/level multiplier applied to gold bounds before rolling.</param>
+    /// <param name="lootMultiplier">Nonnegative relative equipment chance multiplier, applied after Luck.</param>
+    /// <param name="boostedRarity">Optional enemy-equipment rarity receiving a separate bonus.</param>
+    /// <param name="rarityMultiplier">Nonnegative relative multiplier for that rarity.</param>
     /// <exception cref="ArgumentNullException">The source identity or dice source is null.</exception>
     /// <exception cref="ArgumentException">Live item content violates Domain rules.</exception>
     /// <exception cref="OverflowException">Weights or item values exceed their numeric range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A reward multiplier is invalid or the boosted rarity is undefined.</exception>
     /// <returns>Captured group rolls and an optional generated item, suitable for placement retries.</returns>
     /// <exception cref="InvalidOperationException">The profile is unknown or its gated base/affix pool is insufficient.</exception>
-    public static MonsterLoot Roll(string monsterId, CombatantId source, IDiceRoller dice, decimal luck)
+    public static MonsterLoot Roll(string monsterId, CombatantId source, IDiceRoller dice, decimal luck,
+        decimal goldMultiplier = 1, decimal lootMultiplier = 1, ItemRarity? boostedRarity = null, decimal rarityMultiplier = 1)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(dice);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(goldMultiplier);
+        ArgumentOutOfRangeException.ThrowIfNegative(lootMultiplier);
+        ArgumentOutOfRangeException.ThrowIfNegative(rarityMultiplier);
+        if (boostedRarity is { } rarity && !Enum.IsDefined(rarity))
+        {
+            throw new ArgumentOutOfRangeException(nameof(boostedRarity));
+        }
+
         var monster = Monsters.Single(entry => entry.GetProperty("id").GetString() == monsterId);
         var gold = monster.GetProperty("gold");
         var goldGroup = new LootGroupDefinition("gold", new(1, 100),
-            [new(1, LootOutcome.GoldEntry(new GoldRange(gold.GetProperty("minimum").GetInt64(), gold.GetProperty("maximum").GetInt64())))]);
+            [new(1, LootOutcome.GoldEntry(new GoldRange(
+                Math.Max(1, checked((long)decimal.Ceiling(gold.GetProperty("minimum").GetInt64() * goldMultiplier))),
+                Math.Max(1, checked((long)decimal.Ceiling(gold.GetProperty("maximum").GetInt64() * goldMultiplier))))))]);
         var roller = new LootGroupRoller();
         var goldRoll = roller.Roll([goldGroup], 0, dice, luck).Single();
-        var equipment = roller.Roll([EquipmentGroup(monsterId, luck)], 0, dice, luck).Single();
+        var group = EquipmentGroup(monsterId, luck, lootMultiplier, boostedRarity, rarityMultiplier);
+        var equipment = roller.Roll([group], 0, dice, luck).Single();
 
         if (equipment.Outcome.IsEmpty)
         {
@@ -92,12 +109,23 @@ public static class GameLootCatalog
     /// <summary>Builds the exact single-roll occurrence/rarity table used by rewards and the reference.</summary>
     /// <param name="monsterId">The registered monster reward profile.</param>
     /// <param name="luck">Captured player Luck; negative values behave as zero.</param>
+    /// <param name="equipmentMultiplier">Nonnegative map/level equipment occurrence multiplier.</param>
+    /// <param name="boostedRarity">Optional worn-equipment rarity receiving a relative bonus.</param>
+    /// <param name="rarityMultiplier">Nonnegative multiplier for the selected rarity.</param>
     /// <returns>Ordered thresholds on the configured precision die, with no randomness consumed.</returns>
     /// <exception cref="InvalidOperationException">The monster is unknown.</exception>
     /// <exception cref="ArgumentException">The configured base distribution or resolution is invalid.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The configured Luck scale or resolution is invalid.</exception>
-    public static LootGroupDefinition EquipmentGroup(string monsterId, decimal luck = 0)
+    /// <exception cref="ArgumentOutOfRangeException">A multiplier, rarity, configured Luck scale or resolution is invalid.</exception>
+    public static LootGroupDefinition EquipmentGroup(string monsterId, decimal luck = 0, decimal equipmentMultiplier = 1,
+        ItemRarity? boostedRarity = null, decimal rarityMultiplier = 1)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(equipmentMultiplier);
+        ArgumentOutOfRangeException.ThrowIfNegative(rarityMultiplier);
+        if (boostedRarity is { } boosted && !Enum.IsDefined(boosted))
+        {
+            throw new ArgumentOutOfRangeException(nameof(boostedRarity));
+        }
+
         var monster = Monsters.Single(entry => entry.GetProperty("id").GetString() == monsterId);
         var threshold = 1;
         var bands = new List<LootBand>();
@@ -110,8 +138,10 @@ public static class GameLootCatalog
         }
 
         var group = new LootGroupDefinition("equipment", new(1, threshold - 1), bands);
-        return new LootLuckPolicy(monster.GetProperty("equipment_luck_scale").GetDecimal(),
+        var adjusted = new LootLuckPolicy(monster.GetProperty("equipment_luck_scale").GetDecimal(),
             monster.GetProperty("equipment_roll_sides").GetInt32()).Apply(group, new(luck));
+        return equipmentMultiplier == 1 && rarityMultiplier == 1 ? adjusted
+            : LootChanceMultiplierPolicy.Apply(adjusted, equipmentMultiplier, boostedRarity, rarityMultiplier);
     }
 
     /// <summary>Creates a current base at an explicit rarity using current weighted families and retained rolls.</summary>
@@ -288,6 +318,8 @@ public static class GameLootCatalog
             "resistance" => StatType.Resistance,
             "hp_regen" => StatType.HealthRecovery,
             "mana_regen" => StatType.ManaRecovery,
+            "life_leech" => StatType.LifeLeech,
+            "mana_leech" => StatType.ManaLeech,
             "accuracy" => StatType.AttackModifier,
             "attribute" when id == "all-attributes" => StatType.Strength,
             "attribute" => Enum.Parse<StatType>(id, true),

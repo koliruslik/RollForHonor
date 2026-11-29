@@ -190,7 +190,8 @@ public sealed class GodotAutoPickupTest(Node testScene) : TestClass(testScene)
             await Frames(30);
             Runtime.CombatState.ReadGoldWallet(arena.Player.CombatantId).Balance.ShouldBe(8);
             arena.Drops.Single().Item.ShouldBeSameAs(item);
-            arena._UnhandledKeyInput(new InputEventKey { PhysicalKeycode = Key.G, Pressed = true });
+            hud._Input(new InputEventKey { PhysicalKeycode = Key.G, Pressed = true });
+            hud._Input(new InputEventKey { PhysicalKeycode = Key.G, Pressed = false });
             Runtime.CombatState.ReadEquipment(arena.Player.CombatantId).OwnedItems[item.Id].ShouldBeSameAs(item);
             arena.AutoGoldPickupEnabled.ShouldBeTrue();
         }

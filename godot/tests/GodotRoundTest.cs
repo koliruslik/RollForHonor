@@ -283,7 +283,8 @@ public sealed class GodotRoundTest : TestClass
                 .ToArray();
             entries.Length.ShouldBe(2);
             entries.Single(entry => entry.Item.Id == ring.Id).EmitSignal(Control.SignalName.MouseEntered);
-            arena._UnhandledKeyInput(new InputEventKey { PhysicalKeycode = Key.G, Pressed = true });
+            hud._Input(new InputEventKey { PhysicalKeycode = Key.G, Pressed = true });
+            hud._Input(new InputEventKey { PhysicalKeycode = Key.G, Pressed = false });
             state.ReadEquipment(owner).OwnedItems[ring.Id].ShouldBeSameAs(ring);
             arena.Drops.Single().Item.ShouldBeSameAs(bow);
             hud._Process(0);
@@ -338,7 +339,7 @@ public sealed class GodotRoundTest : TestClass
             arena.Player.GetRequiredComponent<RollForHonor.Godot.Gameplay.Combat.WeaponSkills>().RequestSecondary(arena.Player.Position + Vector3.Right * 5 + Vector3.Up);
             decimal Mana() => runtime.CombatState.ReadForStart(owner, "arena-shot", Guid.NewGuid()).Resources.Single().Amount;
             var spent = Mana();
-            spent.ShouldBeLessThan(500);
+            spent.ShouldBeLessThan(200);
             runtime._Process(1);
             arena._PhysicsProcess(0);
             Mana().ShouldBeGreaterThan(spent);
@@ -443,6 +444,11 @@ public sealed class GodotRoundTest : TestClass
             }
             admin.GetNode<Button>("Panel/Tabs/World/Spawn").EmitSignal(Button.SignalName.Pressed);
             await Frames(2);
+            arena.AdminEnemies.Count.ShouldBe(0);
+            TestScene.GetTree().Paused.ShouldBeTrue();
+            hud._Input(new InputEventKey { PhysicalKeycode = Key.F3, Pressed = true });
+            TestScene.GetTree().Paused.ShouldBeFalse();
+            await Frames(2);
             arena.AdminEnemies.Count.ShouldBe(1);
             arena.Enemies.Count.ShouldBe(2);
             arena.DefeatedCount.ShouldBe(0);
@@ -452,6 +458,7 @@ public sealed class GodotRoundTest : TestClass
             text.ShouldContain("Admin: created");
             text.ShouldContain("Admin: spawned");
             journal.LastRoll.ShouldBeNull();
+            admin.Open();
             admin.GetNode<TabContainer>("Panel/Tabs").CurrentTab = 2;
             admin.GetNode<SpinBox>("Panel/Tabs/Stats/Value").GetLineEdit().GrabFocus();
             hud._Input(new InputEventKey { PhysicalKeycode = Key.F3, Pressed = true });

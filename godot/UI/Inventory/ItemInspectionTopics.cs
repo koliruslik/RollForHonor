@@ -80,7 +80,7 @@ public static class ItemInspectionTopics
         var range = affix.Ranges[index];
         var status = StatusEffectPresentation.ForStat(modifier.Key.Type);
         var scale = modifier.Operation != StatOperation.Flat || status?.Stats.Guaranteed == modifier.Key.Type
-            || modifier.Key.Type is StatType.Resistance or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance ? 100 : 1;
+            || modifier.Key.Type is StatType.LifeLeech or StatType.ManaLeech or StatType.Resistance or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance ? 100 : 1;
 
         return L.Format($"{value} [{range.Minimum * scale:0.##}/{range.Maximum * scale:0.##}] {affix.EffectiveQualityRoll}% {affix.TierId}");
     }

@@ -193,6 +193,8 @@ public partial class CharacterPanel : Control
         };
         AddStat(rows, L.Text("Health recovery"), new(StatType.HealthRecovery));
         AddStat(rows, L.Text("Mana recovery"), new(StatType.ManaRecovery));
+        AddStat(rows, L.Text("Life leech"), new(StatType.LifeLeech));
+        AddStat(rows, L.Text("Mana leech"), new(StatType.ManaLeech));
         AddStat(rows, L.Text("Experience gain"), new(StatType.ExperienceGain));
         AddStat(rows, L.Text("Movement speed"), new StatKey(StatType.MovementSpeed));
     }
@@ -244,6 +246,7 @@ public partial class CharacterPanel : Control
         StatType.HealthRecovery or StatType.ManaRecovery => value.ToString("0.##", CultureInfo.InvariantCulture) + L.Text(" /s"),
         StatType.PoisonDice or StatType.IgniteDice or StatType.BleedDice => StatusEffectPresentation.Damage(StatusEffectPresentation.ForStat(key.Type), value),
         StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance => (value * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%",
+        StatType.LifeLeech or StatType.ManaLeech => (value * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%",
         StatType.Resistance => (value * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%",
         StatType.MovementSpeed => FormatMovementBonus(value, baseStats.Get(key)),
         StatType.AttackSpeed or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.DamageMultiplier or StatType.CriticalMultiplier => ((value - 1) * 100).ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture) + "%",
@@ -274,7 +277,7 @@ public partial class CharacterPanel : Control
     private Label Row(VBoxContainer rows, string name, StatKey? key = null)
     {
         var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 28) };
-        var linked = key is { } stat && (stat.DamageKind is not null || stat.Type is StatType.Armor or StatType.Evasion or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.CriticalMultiplier or StatType.HealthRecovery or StatType.ManaRecovery or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.PoisonChance or StatType.PoisonDice or StatType.IgniteChance or StatType.IgniteDice or StatType.BleedChance or StatType.BleedDice);
+        var linked = key is { } stat && (stat.DamageKind is not null || stat.Type is StatType.Armor or StatType.Evasion or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.CriticalMultiplier or StatType.HealthRecovery or StatType.ManaRecovery or StatType.LifeLeech or StatType.ManaLeech or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.PoisonChance or StatType.PoisonDice or StatType.IgniteChance or StatType.IgniteDice or StatType.BleedChance or StatType.BleedDice);
         var heading = linked
             ? new RichTextLabel { FitContent = true, ScrollActive = false, MetaUnderlined = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop }
             : (Control)new Label { Text = name, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };

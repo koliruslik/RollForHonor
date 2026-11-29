@@ -12,14 +12,16 @@ d20 attacks, typed damage, defenses and effects.
 - Weapon roles: fast bow (4/s), intermediate sword (3/s), slow charged wand (1/s before release grace); integer dice/flat formulas grow with progression.
 - Free primary attacks: faster bow arrows, sword melee swings and charged wand bolts (×0.5 weapon-base damage on early release, ×2 after the attack-speed-scaled ready time). Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.
 - A skill browser shows actual parameters and secondary upgrades up to rank five. Each upgrade costs one skill point. Retreating shot exposes its target to 20–40% more damage for five seconds; repeated applications refresh the duration.
-- Rounds of ten randomly placed ranged enemies, appearing in successive pairs,
-  with a completion banner and unlimited free time before starting the next round.
+- A run through five locations with ten waves each, followed by a separate boss arena. Maps configure five or ten simultaneous enemies per wave, enemy-level offsets, equipment rarity, combat effects and gold/XP/loot multipliers. After completion, Finish map opens a full-screen route graph with inspectable enemies, modifiers and loot probabilities; a separate action enters the selected next location.
+- Eight-second inter-wave breaks have a top-center countdown. Death offers a focused Restart run button. F3 pauses the world and provides a reward-free Skip current map action; run-enemy damage has a shared ×0.5 multiplier.
+- Melee Raiders, ranged Sentinels and Invokers use shared equipment and weapon skills. Enemies remember the last seen player position, route around obstacles and can spend movement skills during pursuit even without an attack hit.
+- The unequipped Warden of the Gate uses telegraphed sword strikes, thrown bombs and collision-aware charges. Player state and uncollected loot carry through map transitions within the same session.
 - Guaranteed world gold and optional equipment from accepted Sentinel tables; nearby gold is picked up automatically within 2.5 units (Ctrl+G toggles it). Items use manual pickup.
   G, mouse pickup and dragging into an open bag remain available. Drop bag items with the card button or by
   dragging them onto uncovered world space.
 - Weapon affixes can poison, ignite or bleed. Chances normalize to actual attack speed; poison stacks independently, ignite/bleed refresh only their duration, and bleeding slows movement.
 - Natural-one misses, rating-based glancing hits and armor, and a separate critical d20 (20+ succeeds, base ×2).
-- Flat health/mana recovery stats, initially 2 HP/s and 10 mana/s for the player.
+- Flat health/mana recovery stats: no base HP recovery, 200 base mana and 3 mana/s; item recovery bonuses remain active.
 - An action journal for combat, defeats, automatic experience awards, pickups, equipment and sandbox changes.
 - Immediate once-per-defeat XP, level progression through 10 and a live experience bar; Sentinel starts at 10 XP.
 - Clockwise cooldown masks with remaining time below each skill, plus a wand charge gauge with a hidden 200 ms release grace window.
@@ -39,6 +41,7 @@ d20 attacks, typed damage, defenses and effects.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
 - A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (21 first-generation bases live), all 59 affix families, each with T7–T1 tiers, and recent combat.
+- Equipment Life Leech and Mana Leech restore resources from actual hit damage, with visible percentages and linked explanations.
 - Ukrainian/English interface with saved live language switching, localized item/affix names and searchable reference.
 - Engine-independent combat rules and Application use cases, version-checked
   in-memory state, console scenarios and automated tests.
@@ -65,7 +68,7 @@ The interface initially uses Ukrainian. Choose **Мова / Language** in Settin
 and Apply to switch immediately between Ukrainian and English; the choice is saved.
 Launch with `godot --path godot --language en` to override the saved startup language;
 see [localization](docs/interface.md#localization) for scope and catalogs.
-Press **F2** to switch between the arena and combat laboratory. Switching scenes
+Press **Ctrl+Shift+F2** to switch between the arena and combat laboratory. Switching scenes
 or restarting creates a fresh session and resets its state.
 
 ### Arena controls
@@ -82,17 +85,19 @@ or restarting creates a fresh session and resets its state.
 | Alt | Show affix ranges, quality and current tier while inspecting items |
 | Mouse wheel | Zoom |
 | F3 | Toggle live admin tools |
-| G | Pick up the selected nearby item within 2.5 world units |
+| Tap G | Pick up the selected nearby item within 2.5 world units |
+| Hold G | Sell nearby ground items; gold drops remain pickups |
 | Ctrl+G | Toggle automatic gold pickup |
 | I / C | Toggle inventory / character stats independently; gameplay continues |
 | H / Reference | Open the searchable game reference; gameplay pauses |
 | Escape | Close an overlay or open pause/settings/navigation |
 | R | Restart the arena |
-| F2 | Open the combat laboratory |
+| Ctrl+Shift+F2 | Open the combat laboratory |
 
-After the tenth defeat, explore and collect loot for as long as you like.
-Choose Next round to start another five pairs; health, mana, equipment and
-uncollected loot carry over. Primary attributes start at zero. Each level after
+After ten waves, explore and collect loot for as long as you like, then choose
+the next map. Five wave maps lead to the final boss. Health, mana, equipment and
+uncollected loot carry over; [run rules](docs/runs.md) describe initial tuning.
+Primary attributes start at zero. Each level after
 the first awards two attribute points and one separate skill point. Spend attribute
 points with the + buttons in Character; the Skills window spends earned skill
 points (nine by level 10). Monster XP advances levels automatically; thresholds

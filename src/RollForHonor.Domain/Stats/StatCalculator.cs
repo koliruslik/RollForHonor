@@ -70,6 +70,7 @@ public sealed class StatCalculator
         {
             StatType.CharacterLevel => Math.Clamp(decimal.Floor(result), 1, 10),
             StatType.Resistance => Math.Min(1, result),
+            StatType.LifeLeech or StatType.ManaLeech => Math.Clamp(result, 0, 1),
             StatType.CriticalChance => Math.Clamp(result, 0, 1),
             StatType.MaxHealth => Math.Max(1, result),
             StatType.AttackModifier => result,

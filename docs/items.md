@@ -40,7 +40,7 @@ missing weaker ranks were completed. Previously captured items are unchanged.
 Discrete integer families that already begin at +1 can share values across
 adjacent weaker ranks. The new Projectile Speed and Increased Experience Gain
 families grant percentage
-Increased modifiers. The four unsupported leech/critical families remain disabled. See the [full catalog](loot-tables.md).
+Increased modifiers. Life Leech and Mana Leech are enabled prefixes; the two critical affix families remain disabled. See the [full catalog](loot-tables.md).
 
 `AffixInstance` retains its owned ID, definition/family/tier IDs, compatibility,
 natural/effective d100 quality, captured Luck/tier-roll context, concrete modifier values, captured selected-tier intervals and the
@@ -239,9 +239,14 @@ fixtures; their authored affixes are not the production drop pool.
 
 Extra typed damage dice are resolved in the common raw-damage step before source
 scaling, quality and defenses. They do not affect periodic ticks. AttackSpeed is a
-resolved cadence coefficient used by the arena's weapon cooldown. Leech and
-independent critical families appear as prepared entries in the reference and are
-excluded from generation until separately enabled; current affix-level-1 Sentinel families work.
+resolved cadence coefficient used by the arena's weapon cooldown. Life Leech rolls on
+weapons, amulets and either ring; Mana Leech also rolls on offhands. Existing weights,
+T7–T1 values and item-level gates are unchanged. Leech is a fraction of actual opposing
+hit HP loss after defenses, excluding overkill. Equipped fractions add, capped at 100%.
+Life rounds upward to integer HP; mana retains fractional points. Both stop at their
+resource maximum and ignore misses, periodic ticks, self-damage and defeated sources.
+Removing or selling equipment removes its leech before subsequent impacts. Independent
+critical affix families remain prepared and excluded from generation.
 
 The Markdown [tables](loot-tables.md) are generated from the runtime JSON:
 

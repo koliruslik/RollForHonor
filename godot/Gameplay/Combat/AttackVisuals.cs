@@ -89,11 +89,11 @@ internal static class AttackVisuals
         Ribbon(parent, points, new Color("fff3d0"), 0.06f, 0.16, 1);
     }
 
-    internal static void Ring(Node3D parent, Vector3 origin, Color color, float radius)
+    internal static void Ring(Node3D parent, Vector3 origin, Color color, float radius, double lifetime = 0.3)
     {
         Ribbon(parent, Enumerable.Range(0, 33)
             .Select(index => origin + new Vector3(Mathf.Cos(index * Mathf.Tau / 32), 0, Mathf.Sin(index * Mathf.Tau / 32)) * radius)
-            .ToArray(), color, 0.06f, 0.3);
+            .ToArray(), color, 0.06f, lifetime);
     }
 
     internal static void Impact(Node3D parent, Vector3 point, Color color)

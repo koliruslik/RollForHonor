@@ -148,7 +148,7 @@ public partial class CombatDemoScene : Node3D
     /// <inheritdoc />
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (@event is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.F2 })
+        if (@event is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.F2, CtrlPressed: true, ShiftPressed: true })
         {
             GetTree().ChangeSceneToFile("res://ArenaBootstrap.tscn");
             GetViewport().SetInputAsHandled();

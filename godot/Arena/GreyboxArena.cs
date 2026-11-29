@@ -56,6 +56,7 @@ public partial class GreyboxArena : Node3D
         Opponent = GetNode<Enemy>("Sentinel");
         CameraRig = GetNode<ArenaCamera>("CameraRig");
 
+        _lastManaRecovery = _runtime.GameTime;
         RegisterActorStats(Player);
         foreach (var target in GetTargets())
         {
@@ -100,11 +101,26 @@ public partial class GreyboxArena : Node3D
         GetNode<Button>("HUD/Info/Rows/Workbench").Pressed += OpenWorkbench;
         GetNode<Button>("HUD/Info/Rows/Restart").Pressed += Restart;
         ConfigurePresentation();
+        if (RunEnabled)
+        {
+            InitializeRun();
+        }
     }
 
     /// <inheritdoc />
     public override void _Process(double delta)
     {
+        if (RunEnabled)
+        {
+            foreach (var participant in _enemies)
+            {
+                var current = _runtime.CombatState.Read(participant.CombatantId, participant.CombatantId).Source;
+                participant.GetNode<Label3D>("Status").Text = L.Format($"{L.Text(participant.MonsterName)} · Level {participant.EncounterLevel}\nHP {current.Health}/{current.MaxHealth}");
+            }
+
+            return;
+        }
+
         var actor = _runtime.CombatState.Read(Player.CombatantId, Player.CombatantId).Source;
         var launch = _runtime.CombatState.ReadForStart(Player.CombatantId, "arena-shot", Guid.NewGuid());
         var mode = Player.GetRequiredComponent<ActorState>().IsDefeated ? "Defeated" : "Active";
@@ -114,7 +130,7 @@ public partial class GreyboxArena : Node3D
 
         _status.Text = $"HP {actor.Health}/{actor.MaxHealth} | Mana {launch.Resources.Single().Amount}\n" +
             $"{mode} | Ground height {Player.GlobalPosition.Y:0.00}\n" +
-            "WASD: move | Mouse: face | RMB: shoot\nWheel: zoom | R: restart | F2: combat lab";
+            "WASD: move | Mouse: face | RMB: shoot\nWheel: zoom | R: restart | Ctrl+Shift+F2: combat lab";
     }
 
     /// <inheritdoc />
@@ -125,13 +141,9 @@ public partial class GreyboxArena : Node3D
             return;
         }
 
-        if (key.PhysicalKeycode == Key.F2)
+        if (key.PhysicalKeycode == Key.F2 && key.CtrlPressed && key.ShiftPressed)
         {
             OpenWorkbench();
-        }
-        else if (@event.IsActionPressed("rfh_pickup", false, true))
-        {
-            PickUpNearest();
         }
         else if (key.PhysicalKeycode == Key.R)
         {
@@ -160,6 +172,18 @@ public partial class GreyboxArena : Node3D
     private void ConfigureOpponent(Enemy enemy)
     {
         RegisterActorStats(enemy);
+        if (RunEnabled && _run is not null && !enemy.IsRunEnemy)
+        {
+            var profile = _runtime.CombatState.ReadEquipment(enemy.CombatantId).NonEquipmentProfile;
+            _runtime.CombatState.UpdateNonEquipmentStats(enemy.CombatantId,
+                new(profile.BaseValues, profile.Modifiers.Append(new(new(StatType.DamageMultiplier),
+                    StatOperation.More, _run.Rules.EnemyDamageMultiplier - 1, "enemy-damage-baseline"))));
+        }
+
+        if (enemy.IsRunEnemy && !enemy.IsBoss)
+        {
+            EquipRunEnemy(enemy);
+        }
         enemy.GetRequiredComponent<ActorState>().Configure(() =>
             _runtime.CombatState.Read(enemy.CombatantId, enemy.CombatantId).Source.IsDefeated);
 
@@ -171,7 +195,7 @@ public partial class GreyboxArena : Node3D
         var skills = enemy.GetRequiredComponent<WeaponSkills>();
         skills.Configure(() => _runtime.CombatState.ReadEquipment(enemy.CombatantId).Loadout.GetItem(EquipmentSlot.Weapon),
             () => _runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.AttackSpeed)), _runtime.CombatState,
-            enemy.Controls.WeaponBranch, enemy.Controls.WeaponBranch == "bow" ? attack : null, body => body is Player,
+            enemy.Controls.WeaponBranch, !enemy.IsRunEnemy && enemy.Controls.WeaponBranch == "bow" ? attack : null, body => body is Player,
             () => _runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.ProjectileSpeed)));
         combat.ContactCompleted += (contact, input, name) => OnContact(enemy.Name, contact, input, name);
 
@@ -183,6 +207,12 @@ public partial class GreyboxArena : Node3D
                 return start.ReadyAt <= _runtime.GameTime && start.Resources.Any(value => value.Resource.Value == "mana" && value.Amount >= skills.SecondaryMana);
             });
         enemy.CompleteConfiguration();
+        if (enemy.IsBoss)
+        {
+            enemy.GetNode<Node3D>("Visual/EquippedWeapon").Hide();
+            enemy.GetNode<Node3D>("Visual").AddChild(new BossAttackVisual { Name = "BossAttackVisual" });
+            enemy.GetRequiredComponent<RollForHonor.Godot.Gameplay.AI.BossController>().Configure(Player, _runtime.CombatState, (_run?.Rules ?? RollForHonor.Godot.Gameplay.Runs.RunRules.Load()).Boss);
+        }
     }
 
     private void Append(string entry)

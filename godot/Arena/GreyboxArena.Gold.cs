@@ -7,6 +7,7 @@ using RollForHonor.Godot.Gameplay.Actors;
 using RollForHonor.Infrastructure.Dice;
 using RollForHonor.Domain.Stats;
 using RollForHonor.Domain.Rewards;
+using RollForHonor.Domain.Items.Models;
 using RollForHonor.Domain.Combat.State.Models;
 using RollForHonor.Godot.Gameplay.Items;
 using RollForHonor.Godot.UI.Hud;
@@ -89,8 +90,9 @@ public partial class GreyboxArena
     private void CreateMonsterLoot(Enemy enemy)
     {
         var monster = GameLootCatalog.Monsters.Single(entry => entry.GetProperty("id").GetString() == "sentinel");
+        var baseExperience = enemy.IsBoss ? (_run?.Rules ?? Gameplay.Runs.RunRules.Load()).Boss.Experience : monster.GetProperty("experience").GetInt64();
         var experience = _runtime.CombatState.TryAwardExperience(Player.CombatantId, enemy.CombatantId,
-            monster.GetProperty("experience").GetInt64(), RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);
+            checked((long)decimal.Ceiling(baseExperience * enemy.ExperienceFactor)), RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);
 
         if (experience is not null)
         {
@@ -104,8 +106,16 @@ public partial class GreyboxArena
         }
 
         var loot = GameLootCatalog.Roll("sentinel", enemy.CombatantId, new RandomDiceRoller(_roundRandom),
-            _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck)));
-        PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);
+            _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck)),
+            enemy.GoldFactor, enemy.LootFactor, enemy.EquipmentRarity, enemy.RarityChanceMultiplier);
+        if (enemy.IsBoss)
+        {
+            PlaceGoldReward(enemy.CombatantId, checked((long)decimal.Ceiling((_run?.Rules ?? Gameplay.Runs.RunRules.Load()).Boss.Gold * enemy.GoldFactor)), enemy.Position);
+        }
+        else
+        {
+            PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);
+        }
 
         if (loot.Item is not null)
         {
