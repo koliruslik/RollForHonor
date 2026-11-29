@@ -12,7 +12,7 @@ using RollForHonor.Domain.Combat.State.Services;
 
 namespace RollForHonor.Application.Combat.Services;
 
-/// <summary>Composes basic attack rules, new-status application and explicitly selected supported attack behaviors.</summary>
+/// <summary>Composes basic attack rules, new statuses and additive equipped/explicit life and mana leech.</summary>
 /// <remarks>Supports ordinary attack payloads; periodic tick scheduling and stat/equipment aggregation are separate consumers.</remarks>
 public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
 {
@@ -51,7 +51,7 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException">Attack or snapshot is null.</exception>
-    /// <exception cref="InvalidOperationException">A behavior is unsupported or lifesteal is specified more than once.</exception>
+    /// <exception cref="InvalidOperationException">A behavior is unsupported or a leech behavior is specified more than once.</exception>
     public ICombatStep Create(AttackInstance attack, CombatStateSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(attack);
@@ -59,10 +59,32 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
         var pipeline = _statusRules.Length == 0 ? _pipeline : new CombatPipeline(
             [_pipeline, new ApplyOnHitStatusesStep(_statusRules, attack.AttacksPerSecond)]);
         var behaviors = attack.Attack.Behaviors;
-        if (behaviors.Count == 0) return pipeline;
-        if (behaviors.Count != 1 || behaviors[0] is not LifestealDefinition lifesteal)
-            throw new InvalidOperationException("The basic factory supports one lifesteal behavior; stacking/unknown behaviors require explicit composition.");
-        return new CombatPipeline([pipeline,
-            new ApplyEffectsStep([new LifestealEffect(lifesteal, new HealthStateProjector())], "AfterTargetHealthEffects")]);
+        var selectedLife = behaviors
+            .OfType<LifestealDefinition>()
+            .ToArray();
+        var selectedMana = behaviors
+            .OfType<ManaLeechDefinition>()
+            .ToArray();
+        if (behaviors.Any(value => value is not (LifestealDefinition or ManaLeechDefinition))
+            || selectedLife.Length > 1 || selectedMana.Length > 1)
+        {
+            throw new InvalidOperationException("The basic factory supports at most one explicit life and one explicit mana leech behavior.");
+        }
+
+        var life = Math.Clamp(snapshot.Source.Offense.LifeLeech + (selectedLife.SingleOrDefault()?.Fraction ?? 0), 0, 1);
+        var mana = Math.Clamp(snapshot.Source.Offense.ManaLeech + (selectedMana.SingleOrDefault()?.Fraction ?? 0), 0, 1);
+        var effects = new List<ICombatEffect>();
+        if (life > 0)
+        {
+            effects.Add(new LifestealEffect(new(life), new HealthStateProjector()));
+        }
+
+        if (mana > 0)
+        {
+            effects.Add(new ManaLeechEffect(new(mana), new HealthStateProjector()));
+        }
+
+        return effects.Count == 0 ? pipeline : new CombatPipeline([pipeline,
+            new ApplyEffectsStep(effects, "AfterTargetHealthEffects")]);
     }
 }

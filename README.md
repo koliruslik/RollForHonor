@@ -41,6 +41,7 @@ d20 attacks, typed damage, defenses and effects.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
 - A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (21 first-generation bases live), all 59 affix families, each with T7–T1 tiers, and recent combat.
+- Equipment Life Leech and Mana Leech restore resources from actual hit damage, with visible percentages and linked explanations.
 - Ukrainian/English interface with saved live language switching, localized item/affix names and searchable reference.
 - Engine-independent combat rules and Application use cases, version-checked
   in-memory state, console scenarios and automated tests.

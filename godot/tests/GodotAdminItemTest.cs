@@ -56,7 +56,7 @@ public sealed class GodotAdminItemTest : TestClass
             affix.TierId.ShouldBe("T1");
             affix.EffectiveQualityRoll.ShouldBe(25);
             var fresh = AdminItemCatalog.Empty("dexterity-weapon-travel", Guid.NewGuid().ToString(), ItemRarity.Legendary, 1);
-            AdminItemCatalog.Families(fresh.Base, 1).Any(value => value.GetProperty("id").GetString() == "life-leech").ShouldBeFalse();
+            AdminItemCatalog.Families(fresh.Base, 1).Any(value => value.GetProperty("id").GetString() == "life-leech").ShouldBeTrue();
             Should.Throw<ArgumentException>(() => AdminItemCatalog.Build(fresh, ItemRarity.Legendary, 1,
                 [new("added-fire", "T1", 100)]));
             Should.Throw<ArgumentException>(() => AdminItemCatalog.Build(fresh, ItemRarity.Legendary, 1,

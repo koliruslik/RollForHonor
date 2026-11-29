@@ -4836,3 +4836,15 @@ msgstr "{0}  Підібрати / утрим.: продати"
 
 msgid "{0}\nSell value: {1} gold"
 msgstr "{0}\nЦіна продажу: {1} зол."
+
+msgid "Life leech"
+msgstr "Викрадення здоров’я"
+
+msgid "Mana leech"
+msgstr "Викрадення мани"
+
+msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. HP recovery rounds upward and stops at maximum health. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
+msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Відновлення HP округлюється вгору до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."
+
+msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. Fractional mana is retained and recovery stops at maximum mana. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
+msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Дробова мана зберігається до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."

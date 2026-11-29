@@ -180,7 +180,16 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
     {
         ArgumentNullException.ThrowIfNull(sourceId);
         ArgumentNullException.ThrowIfNull(targetId);
-        lock (_gate) return new(_data.Version, _data.Actors[sourceId], _data.Actors[targetId]);
+        lock (_gate)
+        {
+            ManaPoolSnapshot? mana = null;
+            if (_data.Stats.TryGetValue(sourceId, out var stats))
+            {
+                mana = new(_data.Resources[sourceId].GetValueOrDefault(new ResourceId("mana")), stats.Get(new(StatType.MaxMana)));
+            }
+
+            return new(_data.Version, _data.Actors[sourceId], _data.Actors[targetId], mana);
+        }
     }
 
     /// <inheritdoc />
@@ -248,11 +257,13 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
             if (_data.Applied.Contains(resolution.ResolutionId)) return CombatCommitStatus.AlreadyApplied;
             if (resolution.BasedOnStateVersion != _data.Version) return CombatCommitStatus.VersionConflict;
             var actors = _data.Actors.ToBuilder();
+            var resources = _data.Resources;
             foreach (var change in resolution.Changes)
             {
                 var id = change switch
                 {
                     HealthChanged value => value.CombatantId,
+                    ManaChanged value => value.CombatantId,
                     EffectApplied value => value.CombatantId,
                     EffectRemoved value => value.CombatantId,
                     EffectDurationRefreshed value => value.CombatantId,
@@ -262,6 +273,22 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
                 if (id != resolution.Result.SourceId && id != resolution.Result.Target.TargetId)
                     throw new InvalidOperationException("The change targets a participant outside the resolution.");
                 var actor = actors[id];
+                if (change is ManaChanged mana)
+                {
+                    var key = new ResourceId("mana");
+                    if (id != resolution.Result.SourceId || actor.IsDefeated
+                        || !_data.Stats.TryGetValue(id, out var stats)
+                        || !resources[id].TryGetValue(key, out var current)
+                        || current != mana.PreviousMana || mana.CurrentMana < current
+                        || mana.CurrentMana > stats.Get(new(StatType.MaxMana)))
+                    {
+                        throw new InvalidOperationException("The mana recovery proposal is stale or outside the living source's capacity.");
+                    }
+
+                    resources = resources.SetItem(id, resources[id].SetItem(key, mana.CurrentMana));
+                    continue;
+                }
+
                 actors[id] = change switch
                 {
                     HealthChanged health when actor.Health == health.PreviousHealth => Copy(actor, health.CurrentHealth, actor.Effects),
@@ -278,12 +305,18 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
                     _ => throw new InvalidOperationException("The defeat proposal is inconsistent.")
                 };
             }
+            if (resolution.Changes.Any(change => change is ManaChanged) && actors[resolution.Result.SourceId].IsDefeated)
+            {
+                throw new InvalidOperationException("A defeated source cannot receive mana recovery.");
+            }
+
             if (actors[resolution.Result.Target.TargetId].IsDefeated != resolution.Result.Target.IsDefeated)
                 throw new InvalidOperationException("The result and projected target defeat disagree.");
             _data = _data with
             {
                 Version = checked(_data.Version + 1),
                 Actors = actors.ToImmutable(),
+                Resources = resources,
                 Applied = _data.Applied.Add(resolution.ResolutionId)
             };
             return CombatCommitStatus.Applied;

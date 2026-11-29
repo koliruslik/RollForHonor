@@ -30,8 +30,14 @@ public sealed class CombatOffense
     /// <summary>Gets the nonnegative dice count captured by each new poison stack.</summary>
     public int PoisonDice { get; }
 
-    /// <summary>Gets captured production status inputs, including source talent and buff modifiers.</summary>
+    /// <summary>Gets captured resolved status and leech inputs, including source equipment, talent and buff modifiers.</summary>
     public RollForHonor.Domain.Stats.StatBlock StatusStats { get; }
+
+    /// <summary>Gets the equipped/stat-derived fraction of opposing hit HP loss restored as life.</summary>
+    public decimal LifeLeech => Math.Clamp(StatusStats.Get(new(RollForHonor.Domain.Stats.StatType.LifeLeech)), 0, 1);
+
+    /// <summary>Gets the equipped/stat-derived fraction of opposing hit HP loss restored as mana.</summary>
+    public decimal ManaLeech => Math.Clamp(StatusStats.Get(new(RollForHonor.Domain.Stats.StatType.ManaLeech)), 0, 1);
 
     private readonly ImmutableDictionary<DamageType, decimal> _multipliers;
 
@@ -44,7 +50,7 @@ public sealed class CombatOffense
     /// <param name="criticalMultiplier">The coefficient on a successful critical check.</param>
     /// <param name="poisonChance">Optional reference-speed poison chance; omitted reads statusStats.</param>
     /// <param name="poisonDice">Optional nonnegative poison dice count; omitted reads statusStats.</param>
-    /// <param name="statusStats">Optional resolved status statistics, including per-status duration/damage/frequency/slow coefficients.</param>
+    /// <param name="statusStats">Optional resolved status and leech statistics, including duration/damage/frequency/slow coefficients.</param>
     /// <exception cref="ArgumentException">Damage types are undefined/duplicated, coefficients are negative, or a flat bonus is null.</exception>
     public CombatOffense(int attackModifier = 0, IEnumerable<KeyValuePair<DamageType, decimal>>? multipliers = null,
         IEnumerable<DamageAmount>? addedDamage = null, IEnumerable<DamageComponent>? addedDice = null, int criticalRollBonus = 0, decimal criticalMultiplier = 2, decimal? poisonChance = null, int? poisonDice = null, RollForHonor.Domain.Stats.StatBlock? statusStats = null)

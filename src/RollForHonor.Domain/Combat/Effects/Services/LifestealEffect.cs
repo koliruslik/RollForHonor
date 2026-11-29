@@ -32,15 +32,12 @@ public sealed class LifestealEffect : ICombatEffect
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(dice);
         var request = context.Request;
-        if (request.TickEffect is not null || request.SourceId == request.TargetId || _definition.Fraction == 0)
+        if (request.TickEffect is not null || request.SourceId == request.TargetId || request.StateSnapshot.Source.IsDefeated || _definition.Fraction == 0)
+        {
             return context;
-        var damage = context.AfterDefenses ?? throw new InvalidOperationException("Lifesteal requires completed defenses.");
-        var target = request.StateSnapshot.Target;
-        var adjustments = context.HealthAdjustments.Where(value => value.CombatantId == target.Id);
-        var amount = damage.Sum();
-        if (amount > 0) adjustments = adjustments.Append(new HealthAdjustment(target.Id, -amount));
-        var projected = _projector.Project(target, adjustments.ToArray());
-        var lost = Math.Max(0, target.Health - projected.CurrentHealth);
+        }
+
+        var lost = LeechHealthLoss.Calculate(context, _projector);
         var healing = checked((int)Math.Ceiling(lost * _definition.Fraction));
         return healing == 0 ? context : context with
         {

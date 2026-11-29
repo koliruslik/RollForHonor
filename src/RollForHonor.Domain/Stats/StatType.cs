@@ -148,5 +148,11 @@ public enum StatType
     ProjectileSpeed,
 
     /// <summary>Multiplicative experience-reward coefficient; neutral one, captured when a defeat is rewarded.</summary>
-    ExperienceGain
+    ExperienceGain,
+
+    /// <summary>Fraction of actual opposing hit HP loss restored as life; neutral zero, capped at one.</summary>
+    LifeLeech,
+
+    /// <summary>Fraction of actual opposing hit HP loss restored as mana; neutral zero, capped at one.</summary>
+    ManaLeech
 }

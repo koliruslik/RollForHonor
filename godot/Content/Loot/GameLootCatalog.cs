@@ -318,6 +318,8 @@ public static class GameLootCatalog
             "resistance" => StatType.Resistance,
             "hp_regen" => StatType.HealthRecovery,
             "mana_regen" => StatType.ManaRecovery,
+            "life_leech" => StatType.LifeLeech,
+            "mana_leech" => StatType.ManaLeech,
             "accuracy" => StatType.AttackModifier,
             "attribute" when id == "all-attributes" => StatType.Strength,
             "attribute" => Enum.Parse<StatType>(id, true),

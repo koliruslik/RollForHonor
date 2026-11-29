@@ -2220,7 +2220,7 @@
 	  "tier_id": "T1"
 	}
   },
-  "enabled": false
+  "enabled": true
 },
   {
   "id": "mana-leech",
@@ -2283,7 +2283,7 @@
 	  "tier_id": "T1"
 	}
   },
-  "enabled": false
+  "enabled": true
 },
   {
 	"id": "strength",

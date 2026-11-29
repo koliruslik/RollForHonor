@@ -16,13 +16,17 @@ public sealed record CombatStateRead
     /// <summary>Gets current target data from the same read.</summary>
     public CombatantSnapshot Target { get; }
 
+    /// <summary>Gets optional current source mana for resource-aware hit behaviors.</summary>
+    public ManaPoolSnapshot? SourceMana { get; }
+
     /// <summary>Captures a consistent read supplied by an adapter.</summary>
     /// <param name="version">The non-negative version covering both participants.</param>
     /// <param name="source">Immutable current source data.</param>
+    /// <param name="sourceMana">Optional current source mana/capacity from this same state version.</param>
     /// <param name="target">Immutable current target data; reuse source for a self-target read.</param>
     /// <exception cref="ArgumentNullException">A participant is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The version is negative.</exception>
-    public CombatStateRead(long version, CombatantSnapshot source, CombatantSnapshot target)
+    public CombatStateRead(long version, CombatantSnapshot source, CombatantSnapshot target, ManaPoolSnapshot? sourceMana = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(version);
         ArgumentNullException.ThrowIfNull(source);
@@ -30,5 +34,6 @@ public sealed record CombatStateRead
         Version = version;
         Source = source;
         Target = target;
+        SourceMana = sourceMana;
     }
 }

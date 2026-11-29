@@ -17,7 +17,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 - Equipment occurrence/rarity use cumulative probabilities F(L) = F(0) ** (1 + max(0, Luck) / scale), with scale 100 and a single d1000000 selection roll. Thresholds round half upward to that precision.
 - Slot, base, family and occupancy weights remain unchanged. Luck does not bypass item-level gates. The live bestiary uses captured player Luck; these base tables use Luck 0.
 - Defeat captures outcomes once. Placement, inspection and pickup retries do not reroll them.
-- Four prepared leech/critical affix families remain excluded from drops. Independent base critical checks are active; enabling those affix families is a separate decision.
+- Life and mana leech are live equipment prefixes. The two prepared critical affix families remain excluded from drops; independent base critical checks are active.
 - Prices and research probability exports are not runtime inputs. Base templates supply implicit stats; existing bow damage/cadence/mana and inventory shapes are retained.
 - A playable run grants one selected Common bow, sword or wand, once. Each uses its shared weapon-skill templates. The legacy full kit is only a fixture.
 
@@ -751,7 +751,7 @@ Damage types: Piercing, Bludgeoning, Slashing, Fire, Cold, Lightning.
 
 `life-leech` · prefix · weight 10 · slots: weapon, amulet, ring1, ring2.
 
-Prepared; excluded from generation until separately enabled.
+Enabled.
 
 | Tier | Minimum ilvl | Value range | Unit |
 | --- | ---: | --- | --- |
@@ -767,7 +767,7 @@ Prepared; excluded from generation until separately enabled.
 
 `mana-leech` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
 
-Prepared; excluded from generation until separately enabled.
+Enabled.
 
 | Tier | Minimum ilvl | Value range | Unit |
 | --- | ---: | --- | --- |

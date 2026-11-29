@@ -73,13 +73,20 @@ and factors are sorted before aggregation for order-independent evaluation. HP m
 below 1; armor, evasion, mana and movement cannot become negative. Resistance
 may be negative for weakness and is capped at 1, matching the existing combat
 contract; no new 75% resistance cap is introduced. CriticalChance is clamped to
-[0,1]. Integer combat projection floors after stacking, not between modifiers.
+[0,1]. LifeLeech and ManaLeech also clamp to [0,1]; their item modifiers are additive Flat fractions, so 0.01 means 1%. Integer combat projection floors after stacking, not between modifiers.
 
 Outgoing damage has one combined global+typed Increased pool and all matching
 More factors. Base global and typed coefficients multiply; both default to 1.
 Flat modification of a damage coefficient is rejected: use Increased or More.
 With neutral bases, +20% global Increased, +30% Fire Increased and 20% global
 More produce a Fire coefficient of `(1 + .2 + .3) × 1.2 = 1.8`.
+
+Equipped life and mana leech are read from the source's current resolved stats at each
+impact. Their actual-loss basis excludes defense prevention and overkill. Life recovery
+rounds upward; mana stays decimal. The current source mana and maximum are captured
+with the combatants at the same session version, and one combat commit publishes all
+health and mana changes. No resource is restored by misses, periodic ticks or self-hits.
+The character sheet and item details show percentages and link to EN/UK explanations.
 
 The basic attack pipeline adds the resolved source d20 modifier to the payload's
 attack-specific modifier. After raw dice, `SourceDamageStep` adds projected typed AddedDamage to attacks

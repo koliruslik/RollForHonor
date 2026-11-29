@@ -56,13 +56,14 @@ public sealed record CombatCapturedStep(string Name, int Depth, int DiceStartInd
 /// <param name="Effects">Selected effects and recipients.</param>
 /// <param name="HealthAdjustments">Signed health proposals before final projection.</param>
 /// <param name="NewEffectsResolved">Whether new status selection has completed.</param>
+/// <param name="SourceManaRecovery">Proposed fractional source mana recovery before clamping.</param>
 /// <param name="StateChanges">Proposed state changes at this point; none are committed here.</param>
 public sealed record CombatStepState(AttackRollResult? AttackRoll, AttackOutcome? Outcome,
     DamageCalculationResult? BeforeDefenses, DamageCalculationResult? AfterDefenses,
     ImmutableArray<ResolvedCombatEffect> Effects, ImmutableArray<HealthAdjustment> HealthAdjustments,
-    bool NewEffectsResolved, ImmutableArray<ICombatStateChange> StateChanges)
+    bool NewEffectsResolved, ImmutableArray<ICombatStateChange> StateChanges, decimal SourceManaRecovery = 0)
 {
     internal static CombatStepState From(CombatContext context) => new(context.AttackRoll,
         context.AttackOutcome, context.BeforeDefenses, context.AfterDefenses, context.EffectsApplied,
-        context.HealthAdjustments, context.NewEffectsResolved, context.StateChanges);
+        context.HealthAdjustments, context.NewEffectsResolved, context.StateChanges, context.SourceManaRecovery);
 }

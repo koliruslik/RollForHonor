@@ -62,7 +62,8 @@ public sealed class ItemStatRules
     private static StatOperation[] GetDefaultOperations(StatType type) => type switch
     {
         StatType.PoisonChance or StatType.PoisonDice or StatType.AttackModifier or StatType.CriticalRollBonus or StatType.Strength or StatType.Dexterity or StatType.Constitution
-            or StatType.Intelligence or StatType.Luck or StatType.HealthRecovery or StatType.ManaRecovery => [StatOperation.Flat],
+            or StatType.Intelligence or StatType.Luck or StatType.HealthRecovery or StatType.ManaRecovery
+            or StatType.LifeLeech or StatType.ManaLeech => [StatOperation.Flat],
         StatType.MovementSpeed or StatType.AttackSpeed or StatType.ProjectileSpeed or StatType.ExperienceGain or StatType.CriticalChance or StatType.CriticalMultiplier
             or StatType.DamageMultiplier => [StatOperation.Increased, StatOperation.More],
         _ => [StatOperation.Flat, StatOperation.Increased, StatOperation.More]

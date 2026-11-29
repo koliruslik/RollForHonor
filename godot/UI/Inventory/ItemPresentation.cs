@@ -200,7 +200,7 @@ public static class ItemPresentation
             return L.Format($"{formula} {name} per tick; {status.Duration.TotalSeconds:0.##} s");
         }
 
-        var fractional = modifier.Operation != StatOperation.Flat || modifier.Key.Type is StatType.Resistance or StatType.CriticalMultiplier or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance;
+        var fractional = modifier.Operation != StatOperation.Flat || modifier.Key.Type is StatType.LifeLeech or StatType.ManaLeech or StatType.Resistance or StatType.CriticalMultiplier or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance;
         var amount = modifier.Amount * (fractional ? 100 : 1);
         var number = amount.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);
         var unit = fractional ? "%" : "";
@@ -258,7 +258,7 @@ public static class ItemPresentation
         }
 
         var fractional = modifier.Operation == StatOperation.Increased
-            || key.Type is StatType.Resistance or StatType.CriticalMultiplier or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance;
+            || key.Type is StatType.LifeLeech or StatType.ManaLeech or StatType.Resistance or StatType.CriticalMultiplier or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance;
         var number = (modifier.Amount * (fractional ? 100 : 1)).ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);
         return L.Format($"{number}{(fractional ? "%" : "")} {nameText}");
     }
@@ -288,6 +288,8 @@ public static class ItemPresentation
             StatType.MaxMana => L.Text("maximum mana"),
             StatType.AttackSpeed => L.Text("attack speed"),
             StatType.ProjectileSpeed => L.Text("projectile speed"),
+            StatType.LifeLeech => L.Text("Life leech"),
+            StatType.ManaLeech => L.Text("Mana leech"),
             StatType.ExperienceGain => L.Text("experience gain"),
             StatType.MovementSpeed => L.Text("movement speed"),
             StatType.AttackModifier => L.Text("accuracy"),
