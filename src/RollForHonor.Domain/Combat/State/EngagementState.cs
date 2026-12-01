@@ -22,6 +22,23 @@ public sealed class EngagementState
         IsManual = target is not null;
     }
 
+    /// <summary>Restores selection and its original combat deadline without creating a new interaction.</summary>
+    /// <param name="target">The saved target, or null.</param>
+    /// <param name="isManual">Whether selection was manually locked.</param>
+    /// <param name="combatUntil">The nonnegative exclusive game-time deadline.</param>
+    /// <exception cref="ArgumentException">Manual selection has no target or the deadline is negative.</exception>
+    public void Restore(CombatantId? target, bool isManual, TimeSpan combatUntil)
+    {
+        if (combatUntil < TimeSpan.Zero || isManual && target is null)
+        {
+            throw new ArgumentException("Invalid saved engagement.");
+        }
+
+        TargetId = target;
+        IsManual = isManual;
+        CombatUntil = combatUntil;
+    }
+
     /// <summary>Ends combat and clears selection when this participant leaves play.</summary>
     public void Reset()
     {

@@ -21,9 +21,9 @@ public sealed class AttackInstance
     private AttackEndReason? _endReason;
 
     /// <summary>Gets the identity shared by the instance's independently resolved impacts.</summary>
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; private init; } = Guid.NewGuid();
     /// <summary>Gets accepted launch cadence for status-chance normalization; null denotes a cadence-free fixture.</summary>
-    public decimal? AttacksPerSecond { get; }
+    public decimal? AttacksPerSecond { get; private init; }
 
     /// <summary>Gets the source identity read afresh at each admitted impact.</summary>
     public CombatantId SourceId { get; }
@@ -69,6 +69,37 @@ public sealed class AttackInstance
         _now = now ?? (() => TimeSpan.Zero);
         StartedAt = startedAt ?? _now();
         ExpiresAt = ExecutionRules.MaxLifetime is { } lifetime ? StartedAt + lifetime : null;
+    }
+
+    /// <summary>Captures launch data and consumed target admissions without advancing its lifetime.</summary>
+    /// <returns>An independent snapshot on the current game timeline.</returns>
+    public AttackInstanceSnapshot CaptureSnapshot()
+    {
+        lock (_gate)
+        {
+            return new(Id, SourceId, Attack, ExecutionRules, StartedAt, AttacksPerSecond, _contacted.ToArray(), _endReason);
+        }
+    }
+
+    internal static AttackInstance Restore(AttackInstanceSnapshot saved, CombatImpactService impacts, Func<TimeSpan> now)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Id == Guid.Empty || saved.StartedAt < TimeSpan.Zero || saved.StartedAt > now()
+            || saved.AttacksPerSecond is <= 0 || saved.Contacted is null || saved.Contacted.Any(value => value is null)
+            || saved.Contacted.Distinct().Count() != saved.Contacted.Length
+            || saved.EndReason is { } reason && !Enum.IsDefined(reason))
+        {
+            throw new ArgumentException("Invalid captured attack.", nameof(saved));
+        }
+
+        var attack = new AttackInstance(saved.SourceId, saved.Attack, impacts, saved.ExecutionRules, now, saved.StartedAt)
+        {
+            Id = saved.Id,
+            AttacksPerSecond = saved.AttacksPerSecond,
+            _endReason = saved.EndReason
+        };
+        attack._contacted.UnionWith(saved.Contacted);
+        return attack;
     }
 
     /// <summary>Calculates a contact that the caller expects to be eligible.</summary>

@@ -108,7 +108,8 @@ critical die, bonus and multiplier are retained in the breakdown and inspection.
 restricted to amulets/rings (+0…3 per modifier). The prepared critical affix
 families remain disabled until separately enabled; no crit bonus is granted at start.
 [Equipment](equipment.md) recomposes occupied slots atomically. Automatic
-active-effect modifier collection and game save/load are not implemented yet.
+active-effect modifier collection remains separate work. [Save snapshots](saving.md)
+retain stat inputs, advancement, resources and independent effect timers.
 
 ## Editable content
 

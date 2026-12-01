@@ -101,14 +101,25 @@ public partial class PlayerInput : EntityComponent
     /// <summary>Queues primary button release after any previously queued charge-start command.</summary>
     public void ReleasePrimaryCharge() => _commands.Enqueue(new ReleaseCharge());
 
-    private sealed record ReleaseCharge : IEntityCommand
+    internal static IEntityCommand RestoreCommand(Gameplay.Persistence.SavedCommand command, DynamicEntity actor) => command.Kind switch
     {
+        "release" => new ReleaseCharge(),
+        "cursor" => new CursorShot(new Vector2(command.Point.X, command.Point.Y), actor.GetRequiredComponent<MouseFacing>(), command.Secondary),
+        _ => throw new System.ArgumentException("Unknown saved command.")
+    };
+
+    private sealed record ReleaseCharge : IEntityCommand, Gameplay.Persistence.ISavedCommand
+    {
+        Gameplay.Persistence.SavedCommand Gameplay.Persistence.ISavedCommand.CaptureCommand() => new("release", new(0, 0, 0), false);
+
         /// <inheritdoc />
         public void Execute(DynamicEntity actor) => actor.GetRequiredComponent<WeaponSkills>().ReleasePrimary();
     }
 
-    private sealed record CursorShot(Vector2 Screen, MouseFacing Facing, bool Secondary) : IEntityCommand
+    private sealed record CursorShot(Vector2 Screen, MouseFacing Facing, bool Secondary) : IEntityCommand, Gameplay.Persistence.ISavedCommand
     {
+        Gameplay.Persistence.SavedCommand Gameplay.Persistence.ISavedCommand.CaptureCommand() => new("cursor", new(Screen.X, Screen.Y, 0), Secondary);
+
         /// <inheritdoc />
         public void Execute(DynamicEntity actor)
         {

@@ -9,6 +9,41 @@ namespace RollForHonor.Domain.Items.Affixes.Services;
 /// <summary>Rolls one shared d100 quality for an explicitly selected tier and stores concrete modifier values.</summary>
 public sealed class AffixRoller
 {
+    /// <summary>Restores captured affix values and provenance without consulting current content or rolling dice.</summary>
+    /// <param name="instanceId">The retained nonblank affix identity.</param>
+    /// <param name="definition">Captured family, compatibility, tier identifiers and selected tier ranges.</param>
+    /// <param name="tierId">The captured selected tier.</param>
+    /// <param name="quality">The retained natural d100.</param>
+    /// <param name="modifiers">The actual captured values, aligned with the selected tier ranges.</param>
+    /// <param name="luck">Captured nonnegative generation Luck.</param>
+    /// <param name="tierRoll">Optional captured natural tier d20.</param>
+    /// <param name="tierProgressionBonus">Captured progression bonus from zero through three.</param>
+    /// <returns>An immutable restored instance with its original values.</returns>
+    /// <exception cref="ArgumentException">Identity, tier, rolls or modifiers are invalid.</exception>
+    /// <exception cref="ArgumentNullException">A required input is null.</exception>
+    public AffixInstance Restore(string instanceId, AffixDefinition definition, string tierId, DiceRoll quality,
+        IReadOnlyList<ItemModifier> modifiers, decimal luck, DiceRoll? tierRoll, int tierProgressionBonus)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(instanceId);
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(quality);
+        ArgumentNullException.ThrowIfNull(modifiers);
+        var tier = definition.Tiers.SingleOrDefault(value => value.Id == tierId);
+        if (tier is null || quality.Formula.Count != 1 || quality.Formula.Sides != 100
+            || luck < 0 || tierProgressionBonus is < 0 or > 3
+            || tierRoll is not null && (tierRoll.Formula.Count != 1 || tierRoll.Formula.Sides != 20)
+            || modifiers.Count != tier.Modifiers.Count
+            || modifiers.Where((value, index) => value is null || value.Key != tier.Modifiers[index].Key
+                || value.Operation != tier.Modifiers[index].Operation || value.Amount < tier.Modifiers[index].Minimum
+                || value.Amount > tier.Modifiers[index].Maximum).Any())
+        {
+            throw new ArgumentException("Invalid captured affix.");
+        }
+
+        return new(instanceId, definition, tierId, quality.Total, modifiers,
+            new AffixRollContext(new GenerationLuck(luck), tierRoll, quality, tierProgressionBonus));
+    }
+
     /// <summary>Rolls a natural d100, adds Luck up to 100 and interpolates the effective quality inclusively.</summary>
     /// <param name="instanceId">A nonblank identity unique within the eventual item.</param>
     /// <param name="definition">The immutable affix definition.</param>

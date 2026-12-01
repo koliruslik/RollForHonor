@@ -2,6 +2,10 @@ using Godot;
 using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Reference;
+using System;
+using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.UI.Localization;
+using RollForHonor.Godot.UI.Saves;
 
 namespace RollForHonor.Godot.UI.Menu;
 
@@ -12,6 +16,7 @@ public partial class MainMenuScreen : Control
     private SettingsPanel _settings;
     private ReferencePanel _reference;
     private InspectionStack _inspector;
+    private LoadGameWindow _loadWindow;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -24,6 +29,11 @@ public partial class MainMenuScreen : Control
         AddChild(_settings);
         _menu.StartRequested += () => GetTree().ChangeSceneToFile("res://ArenaBootstrap.tscn");
         BuildReference();
+        _loadWindow = new LoadGameWindow { Name = "LoadWindow" };
+        _menu.GetNode<Control>("Design").AddChild(_loadWindow);
+        _menu.LoadRequested += () => _loadWindow.Open();
+        _loadWindow.LoadRequested += LoadSavedRun;
+        _loadWindow.Closed += () => _menu.GetNode<Button>("Design/Load").GrabFocus();
         _menu.SettingsRequested += () =>
         {
             _inspector.Hide();
@@ -46,7 +56,11 @@ public partial class MainMenuScreen : Control
             return;
         }
 
-        if (_settings.Visible)
+        if (_loadWindow.Visible)
+        {
+            _loadWindow.Close();
+        }
+        else if (_settings.Visible)
         {
             _settings.Close();
         }
@@ -79,5 +93,18 @@ public partial class MainMenuScreen : Control
             _inspector.Clear();
             _menu.FocusStart();
         };
+    }
+
+    private void LoadSavedRun(RunSaveSlot slot)
+    {
+        try
+        {
+            RunSaveFiles.Load(GetTree(), slot);
+        }
+        catch (Exception error) when (RunSaveFiles.IsSaveError(error))
+        {
+            GD.PushWarning("Game load failed: " + error.Message);
+            _loadWindow.ShowLoadError();
+        }
     }
 }

@@ -298,6 +298,29 @@ public sealed class AttackContactTests : CombatDiagnosticTestBase
         return contact;
     }
 
+    /// <summary>Restoring an accepted attack retains consumed contacts, original expiry and the once-paid launch cost.</summary>
+    [Fact]
+    public void RestoredAttackDoesNotRepeatContactsOrLaunchCosts()
+    {
+        var rig = new Rig();
+        var attack = rig.Start(new(AttackRepeatPolicy.OncePerTarget, maxLifetime: TimeSpan.FromSeconds(2)));
+        Assert.True(Contact(attack, rig.Target.Id).Impact!.IsCommitted);
+        var saved = RollForHonor.Infrastructure.Persistence.SnapshotJson.Restore<AttackInstanceSnapshot>(
+            RollForHonor.Infrastructure.Persistence.SnapshotJson.Capture(attack.CaptureSnapshot()));
+        rig.Now = TimeSpan.FromSeconds(0.75);
+        var restored = rig.Starts.RestoreAttack(saved);
+
+        Assert.Equal(attack.Id, restored.Id);
+        Assert.Equal(attack.AttacksPerSecond, restored.AttacksPerSecond);
+        Assert.Equal(AttackContactStatus.TargetAlreadyContacted, Contact(restored, rig.Target.Id).Status);
+        Assert.True(Contact(restored, rig.Other.Id).Impact!.IsCommitted);
+        Assert.Equal(80, rig.State.Balance(rig.Source.Id, Rig.Mana));
+        Assert.Single(rig.State.Started);
+        rig.Now = TimeSpan.FromSeconds(2);
+        Assert.False(restored.UpdateLifetime());
+        Assert.Equal(AttackEndReason.LifetimeExpired, restored.EndReason);
+    }
+
     private sealed class Rig
     {
         internal static readonly ResourceId Mana = new("mana");

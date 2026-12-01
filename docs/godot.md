@@ -15,8 +15,8 @@ and cooldown are committed at launch, not charged again on each impact.
 combatant views, resources, cooldowns and deduplication receipts. Reads and writes
 are synchronized; each successful transaction publishes one replacement state.
 A conservative session-wide version rejects stale proposals without partial
-changes or automatic retries. State is session-local and is not persisted; this
-is not a complete character/inventory model.
+changes or automatic retries. State belongs to one session; explicit
+[save snapshots](saving.md) reconstruct it in a fresh bootstrap.
 
 The baseline `BasicAttackPipelineFactory` composes attack rolls, hit quality,
 typed damage, defense and new-status application. Runtime coefficients are

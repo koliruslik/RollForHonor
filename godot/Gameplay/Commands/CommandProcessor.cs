@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.Gameplay.Input;
 using RollForHonor.Godot.Gameplay.Actors;
 
 namespace RollForHonor.Godot.Gameplay.Commands;
@@ -35,5 +38,24 @@ public partial class CommandProcessor : EntityComponent
     {
         ArgumentNullException.ThrowIfNull(command);
         _commands.Enqueue(command);
+    }
+
+    internal SavedCommand[] CaptureCommands() => _commands.Select(command => command switch
+    {
+        AttackAt primary => new SavedCommand("aim", SavedVector.From(primary.Point), false),
+        SecondaryAttackAt secondary => new SavedCommand("aim", SavedVector.From(secondary.Point), true),
+        ISavedCommand saved => saved.CaptureCommand(),
+        _ => throw new InvalidOperationException("Unsupported queued command in save.")
+    }).ToArray();
+
+    internal void RestoreCommands(SavedCommand[] saved)
+    {
+        _commands.Clear();
+        foreach (var command in saved)
+        {
+            _commands.Enqueue(command.Kind == "aim"
+                ? command.Secondary ? new SecondaryAttackAt(command.Point.Value) : new AttackAt(command.Point.Value)
+                : PlayerInput.RestoreCommand(command, Host));
+        }
     }
 }

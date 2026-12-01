@@ -84,7 +84,8 @@ public partial class WeaponSkills : EntityComponent
         _state = state;
         _fallbackBranch = fallbackBranch;
         _primary = primary;
-        _launcher.CanHit = canHit;
+        _launcher.CanHit = body => body.IsInsideTree() && !body.IsQueuedForDeletion()
+            && Host.GetParent().IsAncestorOf(body) && canHit?.Invoke(body) != false;
         var actorVisual = Host.GetNodeOrNull<Node3D>("Visual");
         if (actorVisual is not null && _visual is null)
         {
@@ -135,18 +136,10 @@ public partial class WeaponSkills : EntityComponent
             new(payload.AttackRoll, payload.AttackModifier, payload.OutcomeShiftRules, payload.Damage, payload.Effects, payload.Tags,
                 payload.Behaviors, template.Parameters.GetProperty("partialDamage").GetDecimal()),
             definition.Cooldown, definition.BaseCosts, definition.ExecutionRules);
-        _charge = new ChargedWeaponDelivery();
-        _chargeAim = point;
-        _charge.Configure(Host, _state, template.PrimaryChargeDuration(speed),
-            template.PrimaryReadyDuration(speed) / template.PrimaryChargeDuration(speed),
-            full =>
-            {
-                var origin = Host.GlobalPosition + Vector3.Up * ProjectileAttack.ShotHeight;
-                var currentDirection = _chargeAim - origin;
-                var aim = currentDirection.IsFinite() && !currentDirection.IsZeroApprox() ? _chargeAim : origin + direction;
-                _launcher.RequestAttack(aim, full ? definition : partial, Delivery);
-            }, () => _charge = null);
-        Host.GetParent().AddChild(_charge);
+        BeginCapturedCharge(new ChargeSave(definition, partial, template.Branch, template.Parameters, template.Rank,
+            projectileSpeed, useTemplateSpeed, Gameplay.Persistence.SavedVector.From(point),
+            Gameplay.Persistence.SavedVector.From(direction), template.PrimaryChargeDuration(speed),
+            template.PrimaryReadyDuration(speed) / template.PrimaryChargeDuration(speed), null));
 
         return AttackStartResult.PendingCharge();
     }

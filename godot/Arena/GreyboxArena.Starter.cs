@@ -41,6 +41,7 @@ public partial class GreyboxArena
         _starterSelected = true;
         _starterOverlay.Hide();
         GetTree().Paused = _starterPreviousPause;
+        SaveRun(automatic: true);
 
         return true;
     }

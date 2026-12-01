@@ -13,6 +13,13 @@ public partial class ArenaHud
     /// <returns>The layout corresponding to canonical unequipped ownership.</returns>
     public InventoryGridLayout ReadBagLayout() => _items.ReadBagLayout();
 
+    internal void RestoreBagPositions(System.Collections.Generic.IReadOnlyDictionary<string, RollForHonor.Domain.Items.Inventory.Models.InventoryPosition> positions)
+    {
+        _inventory.RestorePositions(positions);
+        _items.Invalidate();
+        _items.Refresh();
+    }
+
     /// <summary>Capacity-checks and publishes one captured pickup against the live bag layout.</summary>
     /// <param name="item">The unowned dropped instance.</param>
     /// <param name="destination">Optional exact top-left bag cell.</param>

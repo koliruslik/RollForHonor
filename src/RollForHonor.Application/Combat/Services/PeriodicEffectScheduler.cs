@@ -29,6 +29,44 @@ public sealed class PeriodicEffectScheduler
         _ticks = ticks ?? throw new ArgumentNullException(nameof(ticks));
     }
 
+    /// <summary>Captures timers without consuming another tick or expiry.</summary>
+    /// <returns>Independent scheduling data on the saved game timeline.</returns>
+    public PeriodicSchedulerSnapshot CaptureSnapshot() => new(_time, _observed.ToArray(), _active
+        .Select(entry => new ScheduledEffectSnapshot(entry.Key, entry.Value.Target, entry.Value.Next,
+            entry.Value.Interval, entry.Value.Duration, entry.Value.ExpiresAt, entry.Value.Stopped))
+        .ToArray());
+
+    /// <summary>Validates and replaces timer state after the authoritative actors have been restored.</summary>
+    /// <param name="snapshot">The captured timer clock and independent deadlines.</param>
+    /// <exception cref="ArgumentException">A timer is invalid or its target/effect is absent.</exception>
+    /// <exception cref="ArgumentNullException">The snapshot is null.</exception>
+    public void RestoreSnapshot(PeriodicSchedulerSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        var active = new Dictionary<EffectInstanceId, ScheduledEffect>();
+        foreach (var entry in snapshot.Effects)
+        {
+            if (snapshot.Time < TimeSpan.Zero || entry.Interval < TimeSpan.Zero || entry.Duration <= TimeSpan.Zero
+                || entry.ExpiresAt < TimeSpan.Zero || entry.Next < TimeSpan.Zero
+                || !_state.Read(entry.Target, entry.Target).Target.Effects.Any(effect => effect.Id == entry.Id))
+            {
+                throw new ArgumentException("Invalid captured periodic schedule.", nameof(snapshot));
+            }
+
+            active.Add(entry.Id, new(entry.Target, entry.Next, entry.Interval, entry.Duration, entry.ExpiresAt) { Stopped = entry.Stopped });
+        }
+
+        _active.Clear();
+        foreach (var entry in active)
+        {
+            _active.Add(entry.Key, entry.Value);
+        }
+
+        _observed.Clear();
+        _observed.UnionWith(snapshot.Observed);
+        _time = snapshot.Time;
+    }
+
     /// <summary>Registers periodic effects and received-damage debuffs from committed resolutions, ignoring duplicate notifications.</summary>
     /// <param name="resolution">A successfully committed impact; rejected proposals must never be supplied.</param>
     /// <param name="appliedAt">Game time when the impact committed, no earlier than the last advancement.</param>

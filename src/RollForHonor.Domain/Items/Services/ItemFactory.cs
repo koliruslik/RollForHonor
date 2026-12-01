@@ -47,7 +47,7 @@ public sealed class ItemFactory
         ValidateAffixes(definition, rarity, entries);
         ValidateModifiers(definition, entries);
 
-        return new ItemInstance(id, definition, rarity, entries, generationLevel, progression);
+        return new ItemInstance(id, definition, rarity, entries, generationLevel, progression, RarityRules.GetCapacity(rarity));
     }
 
     private void ValidateAffixes(ItemDefinition definition, ItemRarity rarity, AffixInstance[] affixes)

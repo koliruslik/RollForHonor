@@ -36,7 +36,7 @@ public partial class WeaponSkillDelivery : Node3D
     {
         if (_branch == "sword")
         {
-            if (_secondary)
+            if (_secondary && !_restored)
             {
                 _source.GetRequiredComponent<MovementMotor>().BeginBurst(_direction,
                     _tuning.GetProperty("distance").GetSingle(), _tuning.GetProperty("duration").GetSingle());

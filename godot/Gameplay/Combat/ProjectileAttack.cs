@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using RollForHonor.Application.Combat.Models;
 using RollForHonor.Application.Combat.Ports;
@@ -144,5 +145,21 @@ public partial class ProjectileAttack : EntityComponent
         var input = _state.Read(Host.CombatantId, target);
         var contact = body is ICombatBody ? attack.ResolveContact(target) : attack.ContactEnvironment();
         ContactCompleted?.Invoke(contact, input, body.Name);
+    }
+
+    internal KeyValuePair<string, AttackInstanceSnapshot>[] CaptureLatest() => _latestByKey
+        .Select(entry => KeyValuePair.Create(entry.Key, entry.Value.CaptureSnapshot()))
+        .ToArray();
+
+    internal void RestoreLatest(KeyValuePair<string, AttackInstanceSnapshot>[] saved, Guid? last,
+        Func<AttackInstanceSnapshot, AttackInstance> restore)
+    {
+        _latestByKey.Clear();
+        foreach (var entry in saved)
+        {
+            _latestByKey.Add(entry.Key, restore(entry.Value));
+        }
+
+        LastAttack = last is null ? null : _latestByKey.Values.Single(attack => attack.Id == last);
     }
 }
