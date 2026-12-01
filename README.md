@@ -46,9 +46,12 @@ d20 attacks, typed damage, defenses and effects.
 - Engine-independent combat rules and Application use cases, version-checked
   in-memory state, console scenarios and automated tests.
 
-This is an early prototype. Training targets are stationary; the enemy uses
-direct pursuit without pathfinding. Each run starts with one chosen Common bow, sword or wand.
-Procedural maps and game save/load are not implemented.
+This is an early prototype with authored maps and static-obstacle pathfinding.
+Each run starts with one chosen Common bow, sword or wand.
+Runs autosave at each map entrance. Escape → **Save game** records the current
+battle, and **F5** writes a separate quick save. **Load** in the title or pause
+menu lists all slots with previews, save times, player levels and map information.
+See [saving and loading](docs/saving.md). Procedural maps are not implemented.
 
 Browse [live loot, per-monster rewards and all affix tiers](docs/loot-tables.md),
 or open Reference in the game and choose Monsters, Items or Affixes.
@@ -91,6 +94,7 @@ or restarting creates a fresh session and resets its state.
 | I / C | Toggle inventory / character stats independently; gameplay continues |
 | H / Reference | Open the searchable game reference; gameplay pauses |
 | Escape | Close an overlay or open pause/settings/navigation |
+| F5 during play | Write a quick save |
 | R | Restart the arena |
 | Ctrl+Shift+F2 | Open the combat laboratory |
 

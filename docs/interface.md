@@ -63,13 +63,19 @@ keeps new numbers near an existing impact from occupying the same text center.
 | Hold G | Sell nearby ground items; gold drops remain pickups |
 | H or Reference button | Open the searchable reference and pause the game |
 | Escape or Menu button | Close the current overlay, or open/close pause |
+| F5 | Record the current run in the separate quick-save slot |
 | R | Restart the arena while gameplay is active |
 | Ctrl+Shift+F2 | Switch between the arena and the combat laboratory |
 
-Pause offers Resume, Restart, Reference, Settings and Main Menu beneath a centered Session
+Pause offers Resume, Save game, Load, Restart, Reference, Settings and Main Menu beneath a centered Session
 heading. Full application exit is available from the title screen. Restart and
 returning through Start Game create fresh sessions; current equipment
-and resources are not saved. Settings persistence is separate from game saving.
+and resources reset. **Save game** in the pause menu captures the current run;
+the single **Load** button in both menus opens a shared save browser. Each card
+shows its manual/auto/quick type, a small world preview, local save date/time,
+character level, map name/depth and enemy level. Clicking a card loads that
+moment. Escape closes the browser and keeps the game paused. See
+[saving and loading](saving.md). Settings use their separate files.
 
 ## HUD and character information
 
@@ -316,8 +322,8 @@ delivery and secondary skill. `starter-items.json` and `StarterItemCatalog` rema
 explicit laboratory/presentation fixture. Opening UI never grants items.
 
 Future export presets must include the authored JSON content in the package.
-Owned-item crafting, inventory save/load,
-progression/class screens and game save/load remain separate work.
+Owned-item crafting and class screens remain separate work. The run snapshot
+now retains inventory ownership and player-arranged bag positions.
 
 ## Searchable reference
 

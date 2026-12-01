@@ -212,8 +212,8 @@ exact requested rectangle for native dragging, then requests
 an atomic version-checked grant. The adapter rejects defeated owners and
 duplicate ownership across the session. Failed pickup leaves the same captured
 instance on the ground; retrying never rerolls it. Administrative initial-kit
-grants do not use the pickup service. Crafting owned/equipped items and game
-save/load remain future work.
+grants do not use the pickup service. [Save snapshots](saving.md) retain exact
+owned, equipped and ground instances, including their captured rolls.
 
 
 `ItemReleaseService` uses a version-checked release port to remove one owned bag
@@ -463,4 +463,5 @@ stats with one immutable state replacement. Raising maxima never heals/refills.
 Stale requests, lost ownership, insufficient funds, defeated owners and projection
 overflow do not partially spend or change the item. Repeating a successful quote
 returns AlreadyApplied. Retrying a conflicted quote reuses its first captured
-result instead of rolling again. Save/load remains unimplemented.
+result instead of rolling again. [Save snapshots](saving.md) retain the resulting
+items, balances and successful upgrade receipts.

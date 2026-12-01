@@ -23,8 +23,10 @@ resources, cooldowns and effects. Current resources are not automatically
 refilled. Uncollected ground items and gold move to a single entrance cache
 on the next map, retaining exact instances and amounts. Approach the chest to
 use the existing nearby-loot menu and gold collection. Captured placement
-retries also remain in the session. Reloading or starting a new run creates a fresh session; this
-is not a disk save implementation. Legacy paired rounds remain available in
+retries also remain in the session. Each map entrance writes an independent
+autosave. The pause menu can also save the current battle; loading restores its
+captured state. Starting or restarting a run creates a fresh session. See
+[saving and loading](saving.md). Legacy paired rounds remain available in
 `Arena/RoundArena.tscn` for existing sandbox tests.
 
 ## Content and route

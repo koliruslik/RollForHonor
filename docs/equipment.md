@@ -143,4 +143,6 @@ Equipment operations enforce capacity in Application, including calls from other
 screens. Pickup also checks the supplied live bag layout before an atomic grant.
 Manual bag positions remain local to the inventory view; low-level ownership
 registration and direct adapter proposals do not enforce bag placement. Future
-transfers, owned-item crafting and persistence need a shared layout owner.
+transfers and owned-item crafting need a shared layout owner. The current
+[run snapshot](saving.md) captures the host's bag positions alongside canonical
+ownership and restores both before gameplay resumes.
