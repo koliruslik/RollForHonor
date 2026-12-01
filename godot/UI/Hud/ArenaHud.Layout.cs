@@ -6,12 +6,16 @@ using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.UI.Localization;
 using RollForHonor.Godot.Gameplay.Input;
+using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.UI.Saves;
 
 namespace RollForHonor.Godot.UI.Hud;
 
 public partial class ArenaHud
 {
     private readonly List<(Button Button, Label Binding, string Action, string Title)> _navigationButtons = [];
+    private Label _saveStatus;
+    private LoadGameWindow _loadWindow;
 
     private void BuildHud()
     {
@@ -59,16 +63,53 @@ public partial class ArenaHud
     private void BuildPause()
     {
         _pauseShade = UiLayout.Place(_design, new ColorRect { Color = new Color(0.01f, 0.02f, 0.025f, 0.8f), Visible = false }, new Rect2(0, 0, 1920, 1080));
-        _pause = UiLayout.Panel(_design, "Pause", new Rect2(650, 238, 620, 604));
+        _pause = UiLayout.Panel(_design, "Pause", new Rect2(650, 170, 620, 740));
         var title = UiLayout.Place(_pause, UiLayout.Text(L.Text("SESSION"), 22, HonorTheme.Brass, true), new Rect2(54, 32, 512, 48));
         title.HorizontalAlignment = HorizontalAlignment.Center;
         UiLayout.Divider(_pause, new Rect2(54, 112, 512, 2));
-        UiLayout.Place(_pause, UiLayout.Button(L.Text("Resume"), () => _navigation.Resume(), true), new Rect2(54, 160, 512, 60));
-        UiLayout.Place(_pause, UiLayout.Button(L.Text("Restart"), () => _navigation.Navigate("res://ArenaBootstrap.tscn")), new Rect2(54, 244, 512, 60));
-        UiLayout.Place(_pause, UiLayout.Button(L.Text("Reference"), ToggleReference), new Rect2(54, 328, 512, 60));
-        UiLayout.Place(_pause, UiLayout.Button(L.Text("Settings"), () => _navigation.OpenSettings()), new Rect2(54, 412, 512, 60));
-        UiLayout.Place(_pause, UiLayout.Button(L.Text("Main menu"), () => _navigation.Navigate("res://Bootstrap.tscn")), new Rect2(54, 496, 512, 60));
+        UiLayout.Place(_pause, UiLayout.Button(L.Text("Resume"), () => _navigation.Resume(), true), new Rect2(54, 138, 512, 54));
+        _saveStatus = UiLayout.Place(_pause, UiLayout.Text("", 18, HonorTheme.Brass), new Rect2(54, 656, 512, 56));
+        _saveStatus.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        var save = UiLayout.Place(_pause, UiLayout.Button(L.Text("Save game"), SaveCurrentRun), new Rect2(54, 208, 512, 54));
+        save.Name = "SaveGame";
+        var load = UiLayout.Place(_pause, UiLayout.Button(L.Text("Load"), () => _loadWindow.Open(_arena.SaveDirectory)), new Rect2(54, 278, 512, 54));
+        load.Name = "Load";
+        _loadWindow = new LoadGameWindow { Name = "LoadWindow" };
+        _design.AddChild(_loadWindow);
+        _loadWindow.LoadRequested += LoadSavedRun;
+        _loadWindow.Closed += () => load.GrabFocus();
+        UiLayout.Place(_pause, UiLayout.Button(L.Text("Restart"), () => _navigation.Navigate("res://ArenaBootstrap.tscn")), new Rect2(54, 348, 512, 54));
+        UiLayout.Place(_pause, UiLayout.Button(L.Text("Reference"), ToggleReference), new Rect2(54, 418, 512, 54));
+        UiLayout.Place(_pause, UiLayout.Button(L.Text("Settings"), () => _navigation.OpenSettings()), new Rect2(54, 488, 512, 54));
+        UiLayout.Place(_pause, UiLayout.Button(L.Text("Main menu"), () => _navigation.Navigate("res://Bootstrap.tscn")), new Rect2(54, 558, 512, 54));
+        _pause.VisibilityChanged += () =>
+        {
+            if (_pause.Visible)
+            {
+                save.Disabled = _arena is null || !_arena.RunEnabled || !_arena.SavingEnabled || _arena.NeedsStarterWeapon || !_arena.PlayerIsAliveForSave;
+                L.SetText(_saveStatus, "");
+            }
+        };
         _pause.Hide();
+    }
+
+    private void LoadSavedRun(RunSaveSlot slot)
+    {
+        try
+        {
+            RunSaveFiles.Load(GetTree(), slot, _arena.SaveDirectory);
+        }
+        catch (Exception error) when (RunSaveFiles.IsSaveError(error))
+        {
+            GD.PushWarning("Game load failed: " + error.Message);
+            _loadWindow.ShowLoadError();
+        }
+    }
+
+    private void SaveCurrentRun()
+    {
+        var saved = _arena.SaveRun(false);
+        L.SetText(_saveStatus, L.Text(saved ? "Game saved." : "Could not save the game."));
     }
 
     private void BuildSettings()

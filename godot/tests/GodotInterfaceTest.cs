@@ -52,20 +52,24 @@ public sealed class GodotInterfaceTest : TestClass
             var settings = 0;
             var exited = 0;
             var references = 0;
+            var loads = 0;
             view.StartRequested += () => started++;
             view.SettingsRequested += () => settings++;
             view.ExitRequested += () => exited++;
             view.ReferenceRequested += () => references++;
+            view.LoadRequested += () => loads++;
 
             view.GetNode<Button>("Design/Start").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Settings").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Exit").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Reference").EmitSignal(BaseButton.SignalName.Pressed);
+            view.GetNode<Button>("Design/Load").EmitSignal(BaseButton.SignalName.Pressed);
 
             started.ShouldBe(1);
             settings.ShouldBe(1);
             exited.ShouldBe(1);
             references.ShouldBe(1);
+            loads.ShouldBe(1);
         }
         finally
         {

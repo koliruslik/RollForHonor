@@ -93,14 +93,17 @@ public partial class BossAreaDelivery : Node3D
             Name = "WindupFill",
             Mesh = mesh,
             Position = Vector3.Up * 0.015f,
-            Scale = new(_kind == 1 ? 0.001f : 1, 1, 0.001f),
+            Scale = new(_kind == 1 ? Mathf.Max(0.001f, WindupProgress) : 1, 1, Mathf.Max(0.001f, WindupProgress)),
             MaterialOverride = AttackVisuals.Material(new Color(1, 0.32f, 0.08f, 0.65f))
         };
         _warning.AddChild(_fill);
         _pose = _source.GetNodeOrNull<BossAttackVisual>("Visual/BossAttackVisual");
         if (_kind == 1)
         {
-            _bombFrom = _source.AimPoint + Vector3.Up * 0.8f;
+            if (!_restored)
+            {
+                _bombFrom = _source.AimPoint + Vector3.Up * 0.8f;
+            }
             _bomb = new MeshInstance3D
             {
                 Name = "ThrownBomb",
@@ -117,7 +120,13 @@ public partial class BossAreaDelivery : Node3D
             AddChild(_bomb);
         }
 
-        _pose?.Windup(_kind, 0);
+        _pose?.Windup(_kind, WindupProgress);
+        if (_impacted)
+        {
+            _warning.Hide();
+            _bomb?.Hide();
+            _pose?.Strike(_kind);
+        }
     }
 
     /// <inheritdoc />

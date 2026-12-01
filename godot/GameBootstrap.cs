@@ -50,6 +50,10 @@ public partial class GameBootstrap : Node3D
     [Export(PropertyHint.File, "*.tscn")]
     public string StartupScenePath { get; set; } = "res://Arena.tscn";
 
+    internal Gameplay.Persistence.RunSave PendingRunSave { get; set; }
+    internal bool SkipTestDiscovery { get; set; }
+    internal bool RunLoadSucceeded { get; private set; }
+
     /// <inheritdoc />
     public override void _EnterTree()
     {
@@ -87,16 +91,35 @@ public partial class GameBootstrap : Node3D
     {
 #if DEBUG
         _testEnvironment = TestEnvironment.From(OS.GetCmdlineArgs());
-        if (_testEnvironment.ShouldRunTests)
+        if (_testEnvironment.ShouldRunTests && !SkipTestDiscovery)
         {
             CallDeferred(MethodName.RunTests);
             return;
         }
 #endif
         if (ResourceLoader.Exists(StartupScenePath))
-            AddChild(GD.Load<PackedScene>(StartupScenePath).Instantiate());
+        {
+            var scene = GD.Load<PackedScene>(StartupScenePath).Instantiate();
+            if (scene is Arena.GreyboxArena arena)
+            {
+                arena.SavingEnabled = true;
+                arena.PendingRestore = PendingRunSave;
+            }
+
+            AddChild(scene);
+            RunLoadSucceeded = scene is Arena.GreyboxArena loaded && loaded.PendingRestore is null;
+        }
     }
 
+    internal void RestoreTimeline(TimeSpan time)
+    {
+        if (time < TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(time));
+        }
+
+        _gameTime = time;
+    }
 #if DEBUG
     private void RunTests()
     {

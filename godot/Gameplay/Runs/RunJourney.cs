@@ -99,6 +99,35 @@ internal sealed class RunJourney
     private readonly List<int> _visited = [0];
     private readonly Dictionary<int, int> _visitedLevels = new();
 
+    internal RunJourney(JourneySave saved)
+    {
+        if (saved.Nodes.Length != 10 || saved.Nodes.Where((node, index) => node.Id != index).Any()
+            || saved.CurrentNodeId < 0 || saved.CurrentNodeId >= saved.Nodes.Length || saved.EnemyLevel < 1
+            || saved.Visited.Length == 0 || saved.Visited[0] != 0 || saved.Visited[^1] != saved.CurrentNodeId
+            || saved.Visited.Distinct().Count() != saved.Visited.Length
+            || saved.Visited.Where((id, index) => id < 0 || id >= saved.Nodes.Length || saved.Nodes[id].Depth != index + 1).Any()
+            || saved.Rules.WaveMaps != 5 || saved.Rules.WavesPerMap != 10)
+        {
+            throw new ArgumentException("Invalid saved route.", nameof(saved));
+        }
+
+        Rules = saved.Rules;
+        Nodes = Array.AsReadOnly(saved.Nodes);
+        CurrentNodeId = saved.CurrentNodeId;
+        EnemyLevel = saved.EnemyLevel;
+        _visited.Clear();
+        _visited.AddRange(saved.Visited);
+        foreach (var pair in saved.VisitedLevels)
+        {
+            _visitedLevels.Add(pair.Key, pair.Value);
+        }
+
+        if (saved.Offered)
+        {
+            OfferChoices();
+        }
+    }
+
     internal RunJourney(Random random = null)
     {
         random ??= new Random(0);
@@ -117,6 +146,9 @@ internal sealed class RunJourney
         EnemyLevel = Rules.StartingEnemyLevel;
         _visitedLevels[0] = EnemyLevel;
     }
+
+    internal JourneySave CaptureSave() => new(Rules, Nodes.ToArray(), CurrentNodeId, EnemyLevel,
+        _visited.ToArray(), _visitedLevels.ToArray(), Choices.Length > 0);
 
     internal void OfferChoices()
     {
@@ -171,3 +203,6 @@ internal sealed class RunJourney
         return bounds[target.Id];
     }
 }
+
+internal sealed record JourneySave(RunRules Rules, RunGraphNode[] Nodes, int CurrentNodeId, int EnemyLevel,
+    int[] Visited, KeyValuePair<int, int>[] VisitedLevels, bool Offered);

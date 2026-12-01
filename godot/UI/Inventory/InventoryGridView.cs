@@ -70,6 +70,17 @@ public partial class InventoryGridView : Control
     private readonly InventoryGridService _placement = new();
     private readonly Dictionary<string, InventoryPosition> _remembered = new();
     private readonly Dictionary<string, InventoryPosition> _requested = new();
+
+    internal void RestorePositions(IReadOnlyDictionary<string, InventoryPosition> positions)
+    {
+        Layout = new(Columns, Rows);
+        _remembered.Clear();
+        _requested.Clear();
+        foreach (var entry in positions)
+        {
+            _requested.Add(entry.Key, entry.Value);
+        }
+    }
     private Dictionary<string, ItemInstance> _items = new(StringComparer.Ordinal);
     private Control _overlay;
     private Rect2 _preview;

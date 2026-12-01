@@ -11,7 +11,7 @@ namespace RollForHonor.Godot.Gameplay.Actors;
 public abstract partial class DynamicEntity : CharacterBody3D, ICombatBody
 {
     /// <inheritdoc />
-    public CombatantId CombatantId { get; } = new(Guid.NewGuid());
+    public CombatantId CombatantId { get; private set; } = new(Guid.NewGuid());
 
     /// <inheritdoc />
     public Vector3 AimPoint => GlobalPosition + Vector3.Up * 0.9f;
@@ -65,4 +65,14 @@ public abstract partial class DynamicEntity : CharacterBody3D, ICombatBody
         where T : EntityComponent => _components
             .OfType<T>()
             .Single();
+
+    internal void RestoreIdentity(CombatantId identity)
+    {
+        if (IsInsideTree())
+        {
+            throw new InvalidOperationException("Restore actor identities before scene-tree entry.");
+        }
+
+        CombatantId = identity ?? throw new ArgumentNullException(nameof(identity));
+    }
 }

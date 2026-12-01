@@ -126,6 +126,26 @@ public partial class ArenaHud : CanvasLayer
             return;
         }
 
+        if (_loadWindow.Visible)
+        {
+            if (@event.IsActionPressed("rfh_menu"))
+            {
+                _loadWindow.Close();
+                GetViewport().SetInputAsHandled();
+            }
+
+            return;
+        }
+
+        if (@event is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.F5 } quickKey
+            && !quickKey.CtrlPressed && !quickKey.AltPressed && !quickKey.MetaPressed && !quickKey.ShiftPressed
+            && GetViewport().GuiGetFocusOwner() is not LineEdit && !GetViewport().GuiIsDragging())
+        {
+            _arena.SaveRun(Gameplay.Persistence.RunSaveSlot.Quick);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (HandleLootKey(@event))
         {
             return;

@@ -36,6 +36,7 @@ public partial class ChargedWeaponDelivery : Node3D
         };
         AddChild(_orb);
         GlobalPosition = _source.AimPoint;
+        _orb.Scale = Vector3.One * (float)(0.4 + Progress * 1.6);
     }
 
     /// <inheritdoc />

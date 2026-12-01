@@ -11,6 +11,9 @@ public partial class MainMenuView : Control
     /// <summary>Raised when the player starts a fresh arena session.</summary>
     public event Action StartRequested;
 
+    /// <summary>Raised when the player opens the shared list of saved sessions.</summary>
+    public event Action LoadRequested;
+
     /// <summary>Raised when presentation settings are requested.</summary>
     public event Action SettingsRequested;
 
@@ -54,16 +57,19 @@ public partial class MainMenuView : Control
     {
         var start = UiLayout.Button(L.Text("Start game"), () => StartRequested?.Invoke(), true);
         start.Name = "Start";
-        UiLayout.Place(design, start, new Rect2(128, 576, 496, 64));
+        UiLayout.Place(design, start, new Rect2(128, 556, 496, 54));
+        var load = UiLayout.Button(L.Text("Load"), () => LoadRequested?.Invoke());
+        load.Name = "Load";
+        UiLayout.Place(design, load, new Rect2(128, 628, 496, 54));
         var settings = UiLayout.Button(L.Text("Settings"), () => SettingsRequested?.Invoke());
         settings.Name = "Settings";
-        UiLayout.Place(design, settings, new Rect2(128, 656, 496, 64));
+        UiLayout.Place(design, settings, new Rect2(128, 700, 496, 54));
         var reference = UiLayout.Button(L.Text("Reference"), () => ReferenceRequested?.Invoke());
         reference.Name = "Reference";
-        UiLayout.Place(design, reference, new Rect2(128, 736, 496, 64));
+        UiLayout.Place(design, reference, new Rect2(128, 772, 496, 54));
         var exit = UiLayout.Button(L.Text("Exit"), () => ExitRequested?.Invoke());
         exit.Name = "Exit";
-        UiLayout.Place(design, exit, new Rect2(128, 816, 496, 64));
+        UiLayout.Place(design, exit, new Rect2(128, 844, 496, 54));
         start.GrabFocus();
     }
 

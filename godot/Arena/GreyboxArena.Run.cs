@@ -148,6 +148,7 @@ public partial class GreyboxArena
         _pendingRound = true;
         _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.MapStartDelaySeconds);
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
+        SaveRun(automatic: true);
     }
 
     private void ReplaceRunMap()

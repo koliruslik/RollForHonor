@@ -104,6 +104,11 @@ public partial class GreyboxArena : Node3D
         if (RunEnabled)
         {
             InitializeRun();
+            if (PendingRestore is { } saved)
+            {
+                RestoreRun(saved);
+                PendingRestore = null;
+            }
         }
     }
 
@@ -160,7 +165,10 @@ public partial class GreyboxArena : Node3D
     private void RegisterActorStats(DynamicEntity actor)
     {
         var stats = actor.GetRequiredComponent<ActorStats>();
-        _runtime.CombatState.AddStatCombatant(actor.CombatantId, stats.Definition.CreateProfile());
+        if (!_restoringActors)
+        {
+            _runtime.CombatState.AddStatCombatant(actor.CombatantId, stats.Definition.CreateProfile());
+        }
         stats.Configure(() => _runtime.CombatState.GetStats(actor.CombatantId));
         actor.GetRequiredComponent<CombatAwareness>().Configure(_runtime.CombatState, () => _runtime.GameTime);
     }
@@ -172,7 +180,7 @@ public partial class GreyboxArena : Node3D
     private void ConfigureOpponent(Enemy enemy)
     {
         RegisterActorStats(enemy);
-        if (RunEnabled && _run is not null && !enemy.IsRunEnemy)
+        if (!_restoringActors && RunEnabled && _run is not null && !enemy.IsRunEnemy)
         {
             var profile = _runtime.CombatState.ReadEquipment(enemy.CombatantId).NonEquipmentProfile;
             _runtime.CombatState.UpdateNonEquipmentStats(enemy.CombatantId,
@@ -180,7 +188,7 @@ public partial class GreyboxArena : Node3D
                     StatOperation.More, _run.Rules.EnemyDamageMultiplier - 1, "enemy-damage-baseline"))));
         }
 
-        if (enemy.IsRunEnemy && !enemy.IsBoss)
+        if (!_restoringActors && enemy.IsRunEnemy && !enemy.IsBoss)
         {
             EquipRunEnemy(enemy);
         }

@@ -21,6 +21,8 @@ public partial class InventoryPanel : Control
     /// <summary>Gets remembered and pending cells used when returning equipment to the bag.</summary>
     public IReadOnlyDictionary<string, InventoryPosition> PreferredPositions => _bag.PreferredPositions;
 
+    internal void RestorePositions(IReadOnlyDictionary<string, InventoryPosition> positions) => _bag.RestorePositions(positions);
+
     /// <summary>Gets or sets the nearby-world item lookup for native dragging.</summary>
     public Func<string, ItemInstance> ResolveWorldItem { get; set; }
 

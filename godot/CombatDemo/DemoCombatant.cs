@@ -12,5 +12,15 @@ public partial class DemoCombatant : StaticBody3D, ICombatBody
     public Vector3 AimPoint => GlobalPosition + Vector3.Up * 0.9f;
 
     /// <summary>Gets the unique identity registered by the owning demo scene.</summary>
-    public CombatantId CombatantId { get; } = new(Guid.NewGuid());
+    public CombatantId CombatantId { get; private set; } = new(Guid.NewGuid());
+
+    internal void RestoreIdentity(CombatantId identity)
+    {
+        if (IsInsideTree())
+        {
+            throw new InvalidOperationException("Restore target identities before tree entry.");
+        }
+
+        CombatantId = identity;
+    }
 }

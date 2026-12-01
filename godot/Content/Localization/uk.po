@@ -4843,6 +4843,57 @@ msgstr "Викрадення здоров’я"
 msgid "Mana leech"
 msgstr "Викрадення мани"
 
+msgid "Save game"
+msgstr "Зберегти гру"
+
+msgid "Load"
+msgstr "Завантажити"
+
+msgid "Manual save"
+msgstr "Ручне збереження"
+
+msgid "Autosave"
+msgstr "Автозбереження"
+
+msgid "Quick save"
+msgstr "Швидке збереження"
+
+msgid "Quick save created."
+msgstr "Швидке збереження створено."
+
+msgid "No saves yet."
+msgstr "Збережень ще немає."
+
+msgid "Preview unavailable"
+msgstr "Знімок недоступний"
+
+msgid "Save is damaged or incompatible."
+msgstr "Збереження пошкоджене або несумісне."
+
+msgid "Saved {0:dd.MM.yyyy HH:mm:ss} · Player level {1}"
+msgstr "Збережено {0:dd.MM.yyyy HH:mm:ss} · Рівень персонажа {1}"
+
+msgid "{0} · Map {1}/6 · Enemy level {2}"
+msgstr "{0} · Карта {1}/6 · Рівень ворогів {2}"
+
+msgid "Load manual save"
+msgstr "Завантажити ручне збереження"
+
+msgid "Load autosave"
+msgstr "Завантажити автозбереження"
+
+msgid "Game saved."
+msgstr "Гру збережено."
+
+msgid "Game autosaved."
+msgstr "Гру автоматично збережено."
+
+msgid "Could not save the game."
+msgstr "Не вдалося зберегти гру."
+
+msgid "Could not load this save. The file is missing, damaged or incompatible."
+msgstr "Не вдалося завантажити збереження. Файл відсутній, пошкоджений або несумісний."
+
 msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. HP recovery rounds upward and stops at maximum health. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
 msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Відновлення HP округлюється вгору до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."
 
