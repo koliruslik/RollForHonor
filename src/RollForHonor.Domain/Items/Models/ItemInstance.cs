@@ -14,6 +14,9 @@ public sealed class ItemInstance
     /// <summary>Gets the explicit capacity category; removing affixes does not lower it.</summary>
     public ItemRarity Rarity { get; }
 
+    /// <summary>Gets the affix capacity validated when this instance was created; future crafting uses its supplied rules.</summary>
+    public int CapturedAffixCapacity { get; }
+
     /// <summary>Gets the captured source level retained for generation provenance and explicit administrative fixtures.</summary>
     public int GenerationLevel { get; }
 
@@ -27,13 +30,14 @@ public sealed class ItemInstance
     public IReadOnlyList<AffixInstance> Affixes { get; }
 
     internal ItemInstance(string id, ItemDefinition definition, ItemRarity rarity, AffixInstance[] affixes, int generationLevel = 1,
-        ItemProgression? progression = null)
+        ItemProgression? progression = null, int capturedAffixCapacity = 0)
     {
         Progression = progression ?? new();
         GenerationLevel = generationLevel;
         Id = id;
         Base = definition;
         Rarity = rarity;
+        CapturedAffixCapacity = capturedAffixCapacity;
         Affixes = Array.AsReadOnly(affixes);
     }
 }

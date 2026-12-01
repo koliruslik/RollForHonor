@@ -50,6 +50,13 @@ public sealed class AttackInitiationService
             diagnostics => StartCore(requestId, sourceId, definition, diagnostics));
     }
 
+    /// <summary>Reconstructs an already accepted attack without spending resources or starting a new cooldown.</summary>
+    /// <param name="snapshot">Captured launch identity, payload, deadlines and contact history.</param>
+    /// <returns>An execution context connected to this session's impact service and game clock.</returns>
+    /// <exception cref="ArgumentException">The captured attack is invalid.</exception>
+    /// <exception cref="ArgumentNullException">The snapshot is null.</exception>
+    public AttackInstance RestoreAttack(AttackInstanceSnapshot snapshot) => AttackInstance.Restore(snapshot, _impacts, _now);
+
     private AttackStartResult StartCore(Guid requestId, CombatantId sourceId, AttackDefinition definition,
         AttackStartDiagnostics diagnostics)
     {

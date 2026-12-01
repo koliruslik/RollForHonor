@@ -21,8 +21,8 @@ namespace RollForHonor.Infrastructure.Combat;
 /// <remarks>
 /// Combat, initiation and equipment ports share one conservative session version. Reads and publication are synchronized;
 /// changes are prepared in immutable collections and published with one state replacement.
-/// Item acquisition publishes version-checked ownership after Application validates bag capacity; administrative grants bypass capacity. Transfers and persistence are not implemented.
-/// Nothing is persisted, and a new adapter starts a separate session.
+/// Item acquisition publishes version-checked ownership after Application validates bag capacity; administrative grants bypass capacity.
+/// Explicit snapshots reconstruct isolated sessions; file storage and scene reconstruction belong to the host. Cross-owner transfers are not implemented.
 /// </remarks>
 public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackInitiationAdapter, IItemAcquisitionStateAdapter, IItemReleaseStateAdapter, IItemSaleStateAdapter, IManaRecoveryStateAdapter, IHealthRecoveryStateAdapter, IGoldPickupStateAdapter, IItemUpgradeStateAdapter, RollForHonor.Application.Stats.IAttributeAdvancementStateAdapter
 {

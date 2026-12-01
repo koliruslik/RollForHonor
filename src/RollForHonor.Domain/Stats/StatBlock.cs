@@ -15,6 +15,10 @@ public sealed class StatBlock
         _values = values?.ToImmutableDictionary() ?? ImmutableDictionary<StatKey, decimal>.Empty;
     }
 
+    /// <summary>Reads the immutable explicitly stored inputs, retaining omitted neutral defaults for snapshot reconstruction.</summary>
+    /// <returns>The immutable attribute map; callers cannot change this block.</returns>
+    public IReadOnlyDictionary<StatKey, decimal> CaptureValues() => _values;
+
     /// <summary>Reads one value without modifying the set.</summary>
     /// <param name="key">The scalar or qualified attribute.</param>
     /// <returns>The stored value, or neutral one for maximum HP, damage, attack-speed, projectile-speed, experience and status coefficients, two for critical multiplier, and zero otherwise.</returns>
