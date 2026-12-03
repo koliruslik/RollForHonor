@@ -20,6 +20,9 @@ public partial class MainMenuView : Control
     /// <summary>Raised when the shared game reference is requested.</summary>
     public event Action ReferenceRequested;
 
+    /// <summary>Raised when the player opens the isolated performance benchmark.</summary>
+    public event Action BenchmarkRequested;
+
     /// <summary>Raised when the player requests application exit.</summary>
     public event Action ExitRequested;
 
@@ -67,15 +70,18 @@ public partial class MainMenuView : Control
         var reference = UiLayout.Button(L.Text("Reference"), () => ReferenceRequested?.Invoke());
         reference.Name = "Reference";
         UiLayout.Place(design, reference, new Rect2(128, 772, 496, 54));
+        var benchmark = UiLayout.Button(L.Text("Benchmark"), () => BenchmarkRequested?.Invoke());
+        benchmark.Name = "Benchmark";
+        UiLayout.Place(design, benchmark, new Rect2(128, 844, 496, 54));
         var exit = UiLayout.Button(L.Text("Exit"), () => ExitRequested?.Invoke());
         exit.Name = "Exit";
-        UiLayout.Place(design, exit, new Rect2(128, 844, 496, 54));
+        UiLayout.Place(design, exit, new Rect2(128, 916, 496, 54));
         start.GrabFocus();
     }
 
     private static void BuildFooter(Control design)
     {
-        UiLayout.Divider(design, new Rect2(128, 944, 496, 1));
-        UiLayout.Place(design, UiLayout.Text(L.Text("THE ASHEN COURT"), 16, HonorTheme.Muted), new Rect2(128, 960, 496, 32));
+        UiLayout.Divider(design, new Rect2(128, 1000, 496, 1));
+        UiLayout.Place(design, UiLayout.Text(L.Text("THE ASHEN COURT"), 16, HonorTheme.Muted), new Rect2(128, 1016, 496, 32));
     }
 }

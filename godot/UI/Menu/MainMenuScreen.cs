@@ -9,7 +9,7 @@ using RollForHonor.Godot.UI.Saves;
 
 namespace RollForHonor.Godot.UI.Menu;
 
-/// <summary>Connects title-screen navigation to fresh game sessions, settings and application exit.</summary>
+/// <summary>Connects title navigation to game sessions, settings, the performance benchmark and application exit.</summary>
 public partial class MainMenuScreen : Control
 {
     private MainMenuView _menu;
@@ -40,6 +40,7 @@ public partial class MainMenuScreen : Control
             _settings.Open();
         };
         _menu.ReferenceRequested += () => _reference.Open(ReferenceCatalog.Create());
+        _menu.BenchmarkRequested += () => GetTree().ChangeSceneToFile("res://Diagnostics/Benchmark/Benchmark.tscn");
         _menu.ExitRequested += () => GetTree().Quit();
         _settings.Closed += () =>
         {

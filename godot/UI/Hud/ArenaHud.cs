@@ -187,7 +187,7 @@ public partial class ArenaHud : CanvasLayer
 
             _arena.ToggleAutoGoldPickup();
         }
-        else if (key.PhysicalKeycode == Key.F3)
+        else if (key.PhysicalKeycode == Key.F3 && AdminAccess.Allowed)
         {
             if (_admin.Visible)
             {
