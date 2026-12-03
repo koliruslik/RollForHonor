@@ -49,11 +49,10 @@ internal static class AttackVisuals
         }
 
         mesh.SurfaceEnd();
-        var visual = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var visual = TransientAttackMesh.Create(mesh, material);
+        visual.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         parent.AddChild(visual);
-        var tween = visual.CreateTween();
-        tween.TweenProperty(material, "albedo_color:a", 0f, lifetime);
-        tween.TweenCallback(Callable.From(visual.QueueFree));
+        visual.Fade(lifetime);
     }
 
     internal static void Lightning(Node3D parent, Vector3 from, Vector3 to)
