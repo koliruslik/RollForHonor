@@ -330,8 +330,8 @@ captured pending queue when placement is blocked and retries without rerolling.
 
 ## Sandbox tools
 
-F3 opens the live admin panel and pauses the shared game clock until the panel
-closes. In run mode,
+F3 opens the live admin panel in Debug builds, or Release launched with
+`-- --admin`, and pauses the shared game clock until the panel closes. In run mode,
 World → Skip current map completes the map without skipped-enemy rewards and
 enables Finish map to open the route graph. The enemy spawner offers Raider, Sentinel, Invoker and Warden roles, levels
 1–50, released first-generation role weapons/helmets and worn-item rarity.
