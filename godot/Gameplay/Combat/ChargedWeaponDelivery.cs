@@ -29,11 +29,8 @@ public partial class ChargedWeaponDelivery : Node3D
     /// <inheritdoc />
     public override void _Ready()
     {
-        _orb = new MeshInstance3D
-        {
-            Mesh = new SphereMesh { Radius = 0.16f, Height = 0.32f },
-            MaterialOverride = AttackVisuals.Material(new("a9dfff"))
-        };
+        _orb = TransientAttackMesh.Create(new SphereMesh { Radius = 0.16f, Height = 0.32f },
+            AttackVisuals.Material(new("a9dfff")));
         AddChild(_orb);
         GlobalPosition = _source.AimPoint;
         _orb.Scale = Vector3.One * (float)(0.4 + Progress * 1.6);

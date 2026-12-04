@@ -4858,6 +4858,87 @@ msgstr "Автозбереження"
 msgid "Quick save"
 msgstr "Швидке збереження"
 
+msgid "Benchmark"
+msgstr "Бенчмарк"
+
+msgid "Stop"
+msgstr "Зупинити"
+
+msgid "Complete"
+msgstr "Завершено"
+
+msgid "Performance benchmark"
+msgstr "Тест продуктивності"
+
+msgid "Combat benchmark · real weapon skills · about 45 seconds"
+msgstr "Бойовий тест · справжні навички зброї · близько 45 секунд"
+
+msgid "Standard · 6 / 18 / 36 combatants"
+msgstr "Звичайний · 6 / 18 / 36 учасників бою"
+
+msgid "Stress · 36 / 72 / 108 combatants"
+msgstr "Стрес-тест · 36 / 72 / 108 учасників бою"
+
+msgid "Ready to run"
+msgstr "Готово до запуску"
+
+msgid "Frame time · 0–100 ms · lines: 60 / 30 FPS"
+msgstr "Час кадру · 0–100 мс · лінії: 60 / 30 FPS"
+
+msgid "Game enemies with swords, bows and wands; primary and secondary skills, real shadows.\nEach stage: 5s warm-up + 10s measurement. Stops after 3s below 10 FPS or a 1s frame.\nVSync is temporarily off; FPS is capped at 240. Settings are restored after the test.\nKeep the game in the foreground. Reports stay on this PC."
+msgstr "Ігрові вороги з мечами, луками й посохами; основні та вторинні навички, справжні тіні.\nНа етап: 5 с прогріву + 10 с вимірювання. Зупинка: 3 с нижче 10 FPS або кадр від 1 с.\nVSync тимчасово вимкнено; ліміт 240 FPS. Після тесту налаштування відновлюються.\nНе згортайте гру. Звіти залишаються на цьому ПК."
+
+msgid "Run benchmark"
+msgstr "Запустити тест"
+
+msgid "Open report folder"
+msgstr "Відкрити теку звіту"
+
+msgid "A rendered window is required. Headless results are not a GPU benchmark."
+msgstr "Потрібне вікно з відображенням графіки. Режим headless не перевіряє GPU."
+
+msgid "Benchmark complete"
+msgstr "Тест завершено"
+
+msgid "Interrupted: the game lost focus. Run again in the foreground."
+msgstr "Перервано: гра втратила фокус. Повторіть тест в активному вікні."
+
+msgid "Benchmark stopped"
+msgstr "Тест зупинено"
+
+msgid "Warm-up"
+msgstr "Прогрів"
+
+msgid "Measuring"
+msgstr "Вимірювання"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Stage {0}/3 · {1} combatants · {2} · {3:0}s"
+msgstr "Етап {0}/3 · {1} учасників · {2} · {3:0} с"
+
+msgid "{0:0.00} ms"
+msgstr "{0:0.00} мс"
+
+msgid "FPS {0:0} · Frame {1:0.00} ms\nCPU (game) {2:0.0}% · RAM {3:0} MiB\nGPU render {4} · Draw calls {5:0}"
+msgstr "FPS {0:0} · Кадр {1:0.00} мс\nCPU (гра) {2:0.0}% · RAM {3:0} МіБ\nРендер GPU {4} · Виклики малювання {5:0}"
+
+msgid "Partial"
+msgstr "Частково"
+
+msgid "{0} combatants · {1}\nAverage {2:0.0} FPS · P95 {3:0.00} ms · P99 {4:0.00} ms\nCPU {5:0.0}% · Peak RAM {6:0} MiB"
+msgstr "{0} учасників · {1}\nУ середньому {2:0.0} FPS · P95 {3:0.00} мс · P99 {4:0.00} мс\nCPU {5:0.0}% · Пік RAM {6:0} МіБ"
+
+msgid "Stopped: performance limit reached. Try the standard profile or lower graphics settings."
+msgstr "Зупинено: досягнуто межі продуктивності. Спробуйте звичайний режим або нижчі налаштування графіки."
+
+msgid "Report saved locally. Open the folder to share the JSON file."
+msgstr "Звіт збережено локально. Відкрийте теку, щоб надіслати JSON-файл."
+
+msgid "Could not save the report. The results remain on screen."
+msgstr "Не вдалося зберегти звіт. Результати залишаються на екрані."
+
 msgid "Quick save created."
 msgstr "Швидке збереження створено."
 

@@ -87,9 +87,14 @@ public partial class AdminPanel : Control
         _editor.Configure(runtime, arena);
     }
 
-    /// <summary>Refreshes current actor/catalog choices and opens the live tools.</summary>
+    /// <summary>Refreshes actor/catalog choices and opens tools only in debug builds or explicitly enabled release sessions.</summary>
     public void Open()
     {
+        if (!AdminAccess.Allowed)
+        {
+            return;
+        }
+
         _actorChoices = new DynamicEntity[] { _arena.Player }
             .Concat(_arena.Enemies)
             .Concat(_arena.AdminEnemies)

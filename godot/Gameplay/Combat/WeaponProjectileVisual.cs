@@ -25,37 +25,29 @@ public partial class WeaponProjectileVisual : Node3D
         Basis = Basis.LookingAt(direction, Mathf.Abs(direction.Dot(Vector3.Up)) > 0.99f ? Vector3.Right : Vector3.Up);
         if (IsMagic)
         {
-            AddChild(new MeshInstance3D
-            {
-                Mesh = new SphereMesh { Radius = 0.11f, Height = 0.22f },
-                Scale = new(1, 1, 3.5f),
-                MaterialOverride = AttackVisuals.Material(new("b8dfff"))
-            });
+            var bolt = TransientAttackMesh.Create(new SphereMesh { Radius = 0.11f, Height = 0.22f },
+                AttackVisuals.Material(new("b8dfff")));
+            bolt.Scale = new(1, 1, 3.5f);
+            AddChild(bolt);
         }
         else
         {
-            AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0.025f, BottomRadius = 0.025f, Height = 0.85f },
-                Rotation = new(Mathf.Pi / 2, 0, 0),
-                MaterialOverride = AttackVisuals.Material(new("b69260"))
-            });
-            AddChild(new MeshInstance3D
-            {
-                Mesh = new CylinderMesh { TopRadius = 0, BottomRadius = 0.11f, Height = 0.24f },
-                Rotation = new(-Mathf.Pi / 2, 0, 0),
-                Position = new(0, 0, -0.5f),
-                MaterialOverride = AttackVisuals.Material(new("e7e2ce"))
-            });
+            var shaft = TransientAttackMesh.Create(new CylinderMesh { TopRadius = 0.025f, BottomRadius = 0.025f, Height = 0.85f },
+                AttackVisuals.Material(new("b69260")));
+            shaft.Rotation = new(Mathf.Pi / 2, 0, 0);
+            AddChild(shaft);
+            var tip = TransientAttackMesh.Create(new CylinderMesh { TopRadius = 0, BottomRadius = 0.11f, Height = 0.24f },
+                AttackVisuals.Material(new("e7e2ce")));
+            tip.Rotation = new(-Mathf.Pi / 2, 0, 0);
+            tip.Position = new(0, 0, -0.5f);
+            AddChild(tip);
             foreach (var rotation in new[] { 0f, Mathf.Pi / 2 })
             {
-                AddChild(new MeshInstance3D
-                {
-                    Mesh = new BoxMesh { Size = new(0.19f, 0.015f, 0.24f) },
-                    Position = new(0, 0, 0.32f),
-                    Rotation = new(0, 0, rotation),
-                    MaterialOverride = AttackVisuals.Material(new("c5d6bd"))
-                });
+                var feather = TransientAttackMesh.Create(new BoxMesh { Size = new(0.19f, 0.015f, 0.24f) },
+                    AttackVisuals.Material(new("c5d6bd")));
+                feather.Position = new(0, 0, 0.32f);
+                feather.Rotation = new(0, 0, rotation);
+                AddChild(feather);
             }
         }
     }

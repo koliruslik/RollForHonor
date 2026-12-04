@@ -37,6 +37,7 @@ d20 attacks, typed damage, defenses and effects.
 - Captured Luck bonuses for affix-tier d20 rolls and capped d100 quality/gold amounts; existing rolls remain immutable.
 - Main-hand/offhand equipment with owned items, atomic stat updates and capacity-checked, version-checked equip/unequip operations.
 - Styled title/settings/pause screens, target selection, clickable status icons, resource bars, combat history and dice traces.
+- A separate title-menu [combat benchmark](docs/benchmark.md) with real weapon skills, shadowed lighting, guarded standard/stress profiles and local per-processor telemetry.
 - Floating damage shows separate numbers in distinct type colors, dim glancing hits, bold criticals and localized gray misses.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
@@ -87,7 +88,7 @@ or restarting creates a fresh session and resets its state.
 | U / upgrade icon | Open/close paid item upgrades |
 | Alt | Show affix ranges, quality and current tier while inspecting items |
 | Mouse wheel | Zoom |
-| F3 | Toggle live admin tools |
+| F3 | Toggle live admin tools in Debug builds, or Release launched with `-- --admin` |
 | Tap G | Pick up the selected nearby item within 2.5 world units |
 | Hold G | Sell nearby ground items; gold drops remain pickups |
 | Ctrl+G | Toggle automatic gold pickup |

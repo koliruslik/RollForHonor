@@ -169,6 +169,12 @@ gold on the ground and optional equipment; see [rewards](rewards.md).
 
 ## Action journal and admin tools
 
+Admin tools are available in the editor and Debug exports. Release exports
+require an explicit user argument: `"Roll For Honor.exe" -- --admin`.
+Without it, F3 and the panel's open action are disabled. This is a development
+convenience switch, not a security boundary; it does not remove admin code or
+sanitize saves previously changed through these tools.
+
 F3 → Progression provides separate gold and exact-XP additions, an infinite-gold
 toggle and a +1-level button (disabled at level ten). Infinite gold preserves the
 real wallet and bypasses upgrade payments; turning it off restores normal costs.
