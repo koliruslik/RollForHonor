@@ -333,6 +333,12 @@ now retains inventory ownership and player-arranged bag positions.
 
 ## Searchable reference
 
+The bestiary covers Sentinel, Raider, Invoker, Warden and the training target.
+Enemy level, equipment rarity and map selectors refresh the reward preview
+with captured player Luck. The boss uses four independent equipment rolls;
+its item rows show the probability of at least one copy per defeat. See
+[enemy previews](runs.md#equipment-and-rewards) for the calculation boundaries.
+
 Reference is available from the title screen, pause menu, the HUD button and H.
 It opens on Monsters, with a creature library and details for the selected entry.
 Items and Affixes are full-width tables; Rules keeps grouped explanations, and

@@ -58,15 +58,23 @@ public static class GameLootCatalog
     /// <param name="lootMultiplier">Nonnegative relative equipment chance multiplier, applied after Luck.</param>
     /// <param name="boostedRarity">Optional enemy-equipment rarity receiving a separate bonus.</param>
     /// <param name="rarityMultiplier">Nonnegative relative multiplier for that rarity.</param>
+    /// <param name="equipmentLevel">Optional defeated enemy level controlling eligible base generations.</param>
+    /// <param name="rewardIndex">Nonnegative independent reward index, preserving unique item identities across repeated rolls.</param>
     /// <exception cref="ArgumentNullException">The source identity or dice source is null.</exception>
     /// <exception cref="ArgumentException">Live item content violates Domain rules.</exception>
     /// <exception cref="OverflowException">Weights or item values exceed their numeric range.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A reward multiplier is invalid or the boosted rarity is undefined.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A reward multiplier is invalid, the boosted rarity is undefined, or the equipment level is below one, or the reward index is negative.</exception>
     /// <returns>Captured group rolls and an optional generated item, suitable for placement retries.</returns>
     /// <exception cref="InvalidOperationException">The profile is unknown or its gated base/affix pool is insufficient.</exception>
     public static MonsterLoot Roll(string monsterId, CombatantId source, IDiceRoller dice, decimal luck,
-        decimal goldMultiplier = 1, decimal lootMultiplier = 1, ItemRarity? boostedRarity = null, decimal rarityMultiplier = 1)
+        decimal goldMultiplier = 1, decimal lootMultiplier = 1, ItemRarity? boostedRarity = null, decimal rarityMultiplier = 1, int? equipmentLevel = null, int rewardIndex = 0)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(rewardIndex);
+        if (equipmentLevel is < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(equipmentLevel));
+        }
+
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(dice);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(goldMultiplier);
@@ -94,13 +102,14 @@ public static class GameLootCatalog
         }
 
         var slot = Weighted(monster.GetProperty("slots").EnumerateArray(), dice).GetProperty("slot").GetString();
-        var level = monster.GetProperty("item_level").GetInt32();
+        var level = equipmentLevel ?? monster.GetProperty("item_level").GetInt32();
         var pool = Bases
             .Where(entry => entry.GetProperty("loot_enabled").GetBoolean())
             .Where(entry => entry.GetProperty("slot").GetString() == slot && entry.GetProperty("item_level").GetInt32() <= level)
             .ToArray();
         var selected = Weighted(pool, dice);
-        var item = CreateItem(selected.GetProperty("id").GetString(), $"{source.Value:N}:equipment", equipment.Outcome.Rarity.Value,
+        var identity = rewardIndex == 0 ? $"{source.Value:N}:equipment" : $"{source.Value:N}:equipment:{rewardIndex}";
+        var item = CreateItem(selected.GetProperty("id").GetString(), identity, equipment.Outcome.Rarity.Value,
             dice, luck, monster.GetProperty("occupied_slot_percent").GetInt32(), level);
 
         return new(goldRoll, equipment, item);

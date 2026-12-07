@@ -8,6 +8,8 @@ d20 attacks, typed damage, defenses and effects.
 
 ## Current state
 
+- The bestiary covers all five enemy types with level, worn-rarity and map selectors for live loot probabilities; the Warden has 3000 HP and four independent equipment rolls.
+
 - WASD movement, mouse-facing, a following top-down camera and two attacks per weapon.
 - Weapon roles: fast bow (4/s), intermediate sword (3/s), slow charged wand (1/s before release grace); integer dice/flat formulas grow with progression.
 - Free primary attacks: faster bow arrows, sword melee swings and charged wand bolts (×0.5 weapon-base damage on early release, ×2 after the attack-speed-scaled ready time). Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.

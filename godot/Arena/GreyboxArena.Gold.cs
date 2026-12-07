@@ -105,21 +105,31 @@ public partial class GreyboxArena
             }
         }
 
-        var loot = GameLootCatalog.Roll("sentinel", enemy.CombatantId, new RandomDiceRoller(_roundRandom),
-            _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck)),
-            enemy.GoldFactor, enemy.LootFactor, enemy.EquipmentRarity, enemy.RarityChanceMultiplier);
-        if (enemy.IsBoss)
-        {
-            PlaceGoldReward(enemy.CombatantId, checked((long)decimal.Ceiling((_run?.Rules ?? Gameplay.Runs.RunRules.Load()).Boss.Gold * enemy.GoldFactor)), enemy.Position);
-        }
-        else
-        {
-            PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);
-        }
+        var rules = _run?.Rules ?? Gameplay.Runs.RunRules.Load();
+        var luck = _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck));
+        var count = enemy.IsBoss ? rules.Boss.EquipmentRolls : 1;
+        var dice = new RandomDiceRoller(_roundRandom);
 
-        if (loot.Item is not null)
+        for (var index = 0; index < count; index++)
         {
-            CreateDrop(loot.Item, enemy.Position);
+            var loot = GameLootCatalog.Roll("sentinel", enemy.CombatantId, dice, luck,
+                enemy.GoldFactor, enemy.LootFactor, enemy.EquipmentRarity, enemy.RarityChanceMultiplier, enemy.EncounterLevel, index);
+            if (index == 0)
+            {
+                if (enemy.IsBoss)
+                {
+                    PlaceGoldReward(enemy.CombatantId, checked((long)decimal.Ceiling(rules.Boss.Gold * enemy.GoldFactor)), enemy.Position);
+                }
+                else
+                {
+                    PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);
+                }
+            }
+
+            if (loot.Item is not null)
+            {
+                CreateDrop(loot.Item, enemy.Position);
+            }
         }
     }
 

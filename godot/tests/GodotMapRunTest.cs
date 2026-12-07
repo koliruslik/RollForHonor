@@ -132,11 +132,19 @@ public sealed class GodotMapRunTest : TestClass
             runtime.CombatState.ReadEquipment(player).OwnedItems[cachedItem.Item.Id].ShouldBeSameAs(cachedItem.Item);
             arena.PickUpGold(cachedGold.LootId).ShouldBeTrue();
             runtime.CombatState.ReadGoldWallet(player).Balance.ShouldBe(123 + cachedGold.Reward.Amount);
+            var dropsBeforeBoss = arena.Drops.Count;
+            var goldBeforeBoss = arena.GoldDrops.Count;
             var bossState = runtime.CombatState.Read(boss.CombatantId, boss.CombatantId).Source;
+            bossState.MaxHealth.ShouldBe(arena.Journey.Rules.Boss.Health);
             runtime.CombatState.UpdateCombatant(new(boss.CombatantId, 0, bossState.MaxHealth, bossState.Armor,
                 bossState.Evasion, bossState.Resistances, bossState.Effects, bossState.Offense));
             await Frames(2);
             arena.RunComplete.ShouldBeTrue();
+            arena.Drops.Count.ShouldBe(dropsBeforeBoss + arena.Journey.Rules.Boss.EquipmentRolls);
+            arena.GoldDrops.Count.ShouldBe(goldBeforeBoss + 1);
+            arena.Drops.Select(drop => drop.Item.Id).Distinct().Count().ShouldBe(arena.Drops.Count);
+            var bossGold = arena.GoldDrops.Single(drop => drop.Reward.SourceId == boss.CombatantId);
+            bossGold.Reward.Amount.ShouldBe((long)decimal.Ceiling(arena.Journey.Rules.Boss.Gold * boss.GoldFactor));
             arena.MapChoiceCount.ShouldBe(0);
             arena.ChooseNextMap(0).ShouldBeFalse();
         }

@@ -88,6 +88,12 @@ internal static class RunMapPreview
         var highXp = decimal.Ceiling(decimal.Ceiling(baseXp * high.Experience) * experienceGain);
         result.AppendLine(L.Format($"Experience: {Colour(Range(lowXp, highXp), "b5c9b0")}"));
         Heading(result, "Equipment drop chance");
+        if (boss)
+        {
+            result.AppendLine(L.Format($"Equipment rolls: {journey.Rules.Boss.EquipmentRolls}"));
+            result.AppendLine(L.Text("Probabilities below are per equipment roll."));
+        }
+
         var lower = Chances(low, luck);
         var upper = Chances(high, luck);
         foreach (var rarity in new ItemRarity?[] { null, ItemRarity.Common, ItemRarity.Uncommon, ItemRarity.Rare, ItemRarity.Epic, ItemRarity.Legendary })

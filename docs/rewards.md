@@ -7,7 +7,9 @@
 Normal play applies [map-run reward factors](runs.md#equipment-and-rewards)
 on top of the baseline tables below. The three ordinary combat roles share
 the Sentinel profile; their worn equipment is separate from generated loot.
-Boss gold/XP and occurrence bonuses come from its own run profile.
+Boss gold/XP, occurrence bonuses and equipment-roll count come from its own run profile.
+The current boss makes four independent item rolls, retaining separate unique
+item identities, while gold and XP are awarded once.
 
 The session has a gold wallet and a captured world-gold pickup path. Gold is not
 credited when a reward is captured. A living player must approach within 2.5 world

@@ -29,6 +29,7 @@ internal sealed record RunBoss
     public long Experience { get; init; }
     public long Gold { get; init; }
     public decimal Loot { get; init; }
+    public int EquipmentRolls { get; init; } = 1;
     public double Windup { get; init; }
     public double Recovery { get; init; }
 }
@@ -69,7 +70,7 @@ internal sealed record RunRules
             || !float.IsFinite(rules.MinimumSpawnDistance) || rules.MinimumSpawnDistance <= 0 || rules.MinimumSpawnDistance > 30
             || !double.IsFinite(rules.WaveDelaySeconds) || rules.WaveDelaySeconds < 0
             || rules.Boss.Health < 1 || rules.Boss.Damage <= 0 || rules.Boss.Gold < 1 || rules.Boss.Experience < 1
-            || rules.Boss.Loot <= 0 || !double.IsFinite(rules.Boss.Windup) || rules.Boss.Windup <= 0
+            || rules.Boss.Loot <= 0 || rules.Boss.EquipmentRolls is < 1 or > 20 || !double.IsFinite(rules.Boss.Windup) || rules.Boss.Windup <= 0
             || !double.IsFinite(rules.Boss.Recovery) || rules.Boss.Recovery <= 0
             || rules.Maps.Any(map => string.IsNullOrWhiteSpace(map.Name) || map.EnemiesPerWave is < 1 or > 20
                 || map.Health <= 0 || map.Damage <= 0 || map.Gold <= 0 || map.Experience <= 0 || map.Loot <= 0
