@@ -9,7 +9,7 @@ using RollForHonor.Domain.Items.Models;
 using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Content.Items;
 using RollForHonor.Godot.Content.Loot;
-using RollForHonor.Godot.Gameplay.Stats;
+using RollForHonor.Godot.Gameplay.Runs;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Inventory;
 using RollForHonor.Godot.UI.Localization;
@@ -24,9 +24,10 @@ public static class LootReference
     /// <returns>One page per monster and one shared table each for bases and affixes.</returns>
     public static IReadOnlyList<ReferenceEntry> Create(decimal luck = 0)
     {
-        var result = GameLootCatalog.Monsters
-            .Select(monster => Monster(monster, Math.Max(0, luck)))
-            .ToList();
+        var result = new List<ReferenceEntry> { Monster("sentinel", luck) };
+        result.Add(Monster("raider", luck));
+        result.Add(Monster("invoker", luck));
+        result.Add(Monster("boss", luck));
         result.Add(new("loot.monster.training", L.Text("Monsters"), new(L.Text("Training target"),
             L.Text("A stationary practice target. It does not attack and drops no gold or equipment."), HonorTheme.Muted)));
         result.Add(new("loot.bases", L.Text("Items"), new(L.Text("Items"), "", HonorTheme.Parchment), Bases()));
@@ -35,44 +36,74 @@ public static class LootReference
         return result.AsReadOnly();
     }
 
-    private static ReferenceEntry Monster(JsonElement monster, decimal luck)
+    internal static ReferenceEntry Monster(string id, decimal luck, int level = 1, ItemRarity? equipmentRarity = null, int mapIndex = -1)
     {
-        using var definition = ResourceLoader.Load<ActorStatDefinition>(monster.GetProperty("stats_resource").GetString(), cacheMode: ResourceLoader.CacheMode.Ignore);
-        var stats = new StatCalculator().Calculate(definition.CreateProfile());
-        var description = L.Format($"Health {stats.Get(new(StatType.MaxHealth)):0} · Armor {stats.Get(new(StatType.Armor)):0} · Evasion {stats.Get(new(StatType.Evasion)):0} · Speed {stats.Get(new(StatType.MovementSpeed)):0.##}\nMonster level {monster.GetProperty("item_level").GetInt32()}");
-        description += "\n" + L.Format($"Experience reward: {monster.GetProperty("experience").GetInt64()}");
-        var attack = SentinelAttackContent.Create();
-        var attackText = L.Format($"Arrow: {L.Damage(attack.Attack.Damage[0])} · Attack roll +{attack.Attack.AttackModifier} · Every {attack.Cooldown.TotalSeconds:0.##} s");
-        var chances = EquipmentChances(monster, luck);
-        var chance = 100m * (1 - chances.GetValueOrDefault("none"));
-        var behavior = L.Format($"Approaches until in range, then fires arrows. Gold always drops; equipment has a {chance:0.##}% chance. Table chances are per kill.");
-
-        var topic = new InspectionTopic(L.Text(monster.GetProperty("name_en").GetString()), L.Format($"{description}\n{attackText}\n\n{behavior}"), HonorTheme.Brass,
+        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+        luck = Math.Max(0, luck);
+        var rules = RunRules.Load();
+        var boss = id == "boss";
+        var map = boss ? new RunMap { Theme = "boss" } : mapIndex >= 0 ? rules.Maps[mapIndex] : new RunMap();
+        var values = RunEncounterValues.Create(rules, map, level);
+        var monster = GameLootCatalog.Monsters.Single(entry => entry.GetProperty("id").GetString() == "sentinel");
+        var rarityMultiplier = equipmentRarity is ItemRarity.Epic or ItemRarity.Legendary ? 1 + rules.EquipmentRarityBonus : 1;
+        var rolls = boss ? rules.Boss.EquipmentRolls : 1;
+        var chances = EquipmentChances(monster, luck, values.Loot, boss ? null : equipmentRarity, rarityMultiplier);
+        var chance = 100m * (1 - Power(chances.GetValueOrDefault("none"), rolls));
+        var name = id switch { "raider" => "Raider", "invoker" => "Invoker", "boss" => rules.Boss.Name, _ => "Sentinel" };
+        var behavior = id switch
+        {
+            "raider" => "Closes in with a sword and uses a lunging secondary attack.",
+            "invoker" => "Charges wand attacks and warns before casting chain lightning.",
+            "boss" => "Uses telegraphed sword strikes, fire bombs and charges. It wears no equipment.",
+            _ => "Fires arrows and uses a retreating secondary attack."
+        };
+        var description = L.Text(behavior) + "\n" + L.Format($"Enemy level: {level}");
+        description += "\n" + L.Format($"Base health {values.Health} · Damage ×{values.Damage:0.##}");
+        description += "\n" + L.Text("Equipment bonuses are rolled separately; defeat loot is independent of worn items.");
+        description += "\n" + L.Format($"Experience reward: {decimal.Ceiling((boss ? rules.Boss.Experience : monster.GetProperty("experience").GetInt64()) * values.Experience)}");
+        description += "\n" + L.Format($"Equipment rolls: {rolls} · At least one item: {chance:0.##}%");
+        var topic = new InspectionTopic(L.Text(name), description, HonorTheme.Brass,
             facts: [new(L.Format($"Luck {luck:0.##} · Equipment {chance:0.##}%"), HonorTheme.Brass)]);
 
-        return new($"loot.monster.{monster.GetProperty("id").GetString()}", L.Text("Monsters"), topic, MonsterLoot(monster, luck), luck);
+        return new($"loot.monster.{id}", L.Text("Monsters"), topic,
+            MonsterLoot(monster, luck, level, values, boss ? null : equipmentRarity, rarityMultiplier, rolls, boss ? rules.Boss.Gold : null), luck);
     }
 
-    private static Dictionary<string, decimal> EquipmentChances(JsonElement monster, decimal luck)
+    private static decimal Power(decimal value, int exponent)
     {
-        var group = GameLootCatalog.EquipmentGroup(monster.GetProperty("id").GetString(), luck);
-        return group.Bands.Select((band, index) => new
+        var result = 1m;
+        for (var index = 0; index < exponent; index++)
         {
-            Name = band.Outcome.IsEmpty ? "none" : band.Outcome.Rarity.Value.ToString(),
-            Faces = (index + 1 < group.Bands.Count ? group.Bands[index + 1].MinimumRoll : group.Dice.Sides + 1) - band.MinimumRoll
-        })
+            result *= value;
+        }
+
+        return result;
+    }
+
+    private static Dictionary<string, decimal> EquipmentChances(JsonElement monster, decimal luck, decimal multiplier = 1, ItemRarity? rarity = null, decimal rarityMultiplier = 1)
+    {
+        var group = GameLootCatalog.EquipmentGroup(monster.GetProperty("id").GetString(), luck, multiplier, rarity, rarityMultiplier);
+        return group.Bands
+            .Select((band, index) => new
+            {
+                Name = band.Outcome.IsEmpty ? "none" : band.Outcome.Rarity.Value.ToString(),
+                Faces = (index + 1 < group.Bands.Count ? group.Bands[index + 1].MinimumRoll : group.Dice.Sides + 1) - band.MinimumRoll
+            })
             .ToDictionary(value => value.Name, value => (decimal)value.Faces / group.Dice.Sides, StringComparer.Ordinal);
     }
 
-    private static ReferenceTable MonsterLoot(JsonElement monster, decimal luck)
+    private static ReferenceTable MonsterLoot(JsonElement monster, decimal luck, int level, RunEncounterValues values, ItemRarity? boostedRarity, decimal rarityMultiplier, int rolls, long? bossGold)
     {
         var gold = monster.GetProperty("gold");
+        var minimum = decimal.Ceiling((bossGold ?? gold.GetProperty("minimum").GetInt64()) * values.Gold);
+        var maximum = decimal.Ceiling((bossGold ?? gold.GetProperty("maximum").GetInt64()) * values.Gold);
+        minimum += decimal.Floor((maximum - minimum) * (Math.Min(100, 1 + Math.Max(0, luck)) - 1) / 99);
         var rows = new List<ReferenceTableRow>
         {
-            new("gold", [L.Text("Gold"), "—", "100%", $"{gold.GetProperty("minimum").GetInt32()}–{gold.GetProperty("maximum").GetInt32()}", "—"], HonorTheme.Brass, "gold")
+            new("gold", [L.Text("Gold"), "—", "100%", $"{minimum}–{maximum}", "—"], HonorTheme.Brass, "gold")
         };
         var outcomes = monster.GetProperty("equipment_outcomes").EnumerateArray().ToArray();
-        var chances = EquipmentChances(monster, luck);
+        var chances = EquipmentChances(monster, luck, values.Loot, boostedRarity, rarityMultiplier);
         var capacities = ItemRuleContent.LoadRarityRules();
         var filters = new List<string> { "gold" };
 
@@ -97,7 +128,7 @@ public static class LootReference
                 var bases = GameLootCatalog.Bases
                     .Where(value => value.GetProperty("loot_enabled").GetBoolean())
                     .Where(value => value.GetProperty("slot").GetString() == slotId)
-                    .Where(value => value.GetProperty("item_level").GetInt32() <= monster.GetProperty("item_level").GetInt32())
+                    .Where(value => value.GetProperty("item_level").GetInt32() <= level)
                     .ToArray();
                 var baseWeight = bases.Sum(value => value.GetProperty("weight").GetInt32());
                 var slotChance = (decimal)slot.GetProperty("weight").GetInt32() / monster.GetProperty("slots").EnumerateArray().Sum(value => value.GetProperty("weight").GetInt32());
@@ -106,13 +137,13 @@ public static class LootReference
                 {
                     var itemChance = chance * slotChance * entry.GetProperty("weight").GetInt32() / baseWeight;
                     var id = entry.GetProperty("id").GetString();
-                    rows.Add(new($"{name}.{id}", [ItemPresentation.Name(entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString(), rarity), L.Text(name), Percent(itemChance), "1", affixCount],
+                    rows.Add(new($"{name}.{id}", [ItemPresentation.Name(entry.GetProperty("id").GetString(), entry.GetProperty("name").GetString(), rarity), L.Text(name), Percent(1 - Power(1 - itemChance, rolls)), rolls == 1 ? "1" : $"1–{rolls}", affixCount],
                         ItemPresentation.RarityColor(rarity), name + "|" + slotId, entry.GetProperty("name").GetString() + " " + entry.GetProperty("name_uk").GetString(), BaseTopic(entry, rarity)));
                 }
             }
         }
 
-        return new([new("Drop", 235), new("Rarity", 110), new("Per kill", 100), new("Amount", 80), new("Affixes", 80)], rows, filters);
+        return new([new("Drop", 235), new("Rarity", 110), new("Per kill", 100, new(L.Text("Per kill"), L.Text("Chance of at least one copy per defeat across all independent equipment rolls. Each roll selects rarity, slot and base separately."), HonorTheme.Brass)), new("Amount", 80), new("Affixes", 80)], rows, filters);
     }
 
     private static ReferenceTable Bases()

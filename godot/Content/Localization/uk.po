@@ -4980,3 +4980,42 @@ msgstr "Відновлює відсоток фактично втраченог�
 
 msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. Fractional mana is retained and recovery stops at maximum mana. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
 msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Дробова мана зберігається до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."
+
+msgid "Closes in with a sword and uses a lunging secondary attack."
+msgstr "Зближується з мечем і використовує додаткову атаку з ривком."
+
+msgid "Charges wand attacks and warns before casting chain lightning."
+msgstr "Заряджає атаки паличкою та попереджає перед застосуванням ланцюгової блискавки."
+
+msgid "Uses telegraphed sword strikes, fire bombs and charges. It wears no equipment."
+msgstr "Виконує позначені удари мечем, кидки вогняних бомб і ривки. Не має спорядження."
+
+msgid "Fires arrows and uses a retreating secondary attack."
+msgstr "Стріляє та використовує додаткову атаку з відступом."
+
+msgid "Base health {0} · Damage ×{1:0.##}"
+msgstr "Базове здоров’я {0} · Шкода ×{1:0.##}"
+
+msgid "Equipment bonuses are rolled separately; defeat loot is independent of worn items."
+msgstr "Бонуси спорядження випадкові; здобич не залежить від конкретних одягнених предметів."
+
+msgid "Equipment rolls: {0} · At least one item: {1:0.##}%"
+msgstr "Кидків спорядження: {0} · Хоча б один предмет: {1:0.##}%"
+
+msgid "Equipment: {0}"
+msgstr "Спорядження: {0}"
+
+msgid "Boss arena"
+msgstr "Арена боса"
+
+msgid "Base rewards"
+msgstr "Базові нагороди"
+
+msgid "Chance of at least one copy per defeat across all independent equipment rolls. Each roll selects rarity, slot and base separately."
+msgstr "Шанс отримати хоча б один екземпляр за перемогу з усіх незалежних кидків спорядження. Кожен кидок окремо визначає рідкість, слот і базу."
+
+msgid "Equipment rolls: {0}"
+msgstr "Кидків спорядження: {0}"
+
+msgid "Probabilities below are per equipment roll."
+msgstr "Нижче вказано шанси за один кидок спорядження."

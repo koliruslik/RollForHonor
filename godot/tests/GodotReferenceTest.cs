@@ -106,7 +106,7 @@ public sealed class GodotReferenceTest : TestClass
         {
             panel.Open(ReferenceCatalog.Create());
             var list = (VBoxContainer)panel.FindChild("Entries", true, false);
-            list.GetChildCount().ShouldBe(2);
+            list.GetChildCount().ShouldBe(5);
             list.GetChildren().OfType<Button>()
                 .All(button => button.GetMeta("reference_id").AsString().StartsWith("loot.monster.", System.StringComparison.Ordinal)).ShouldBeTrue();
             panel.GetNode<RichTextLabel>("Book/Article").GetParsedText().ShouldContain("40");

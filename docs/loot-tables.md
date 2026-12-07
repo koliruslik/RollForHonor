@@ -5,7 +5,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 
 ## Generation rules
 
-- Gold and equipment are independent groups. Gold requires world pickup; equipment grants zero or one item.
+- Gold and equipment are independent groups. Gold requires world pickup; equipment grants zero or one item per independent roll.
 - Equipment rarity, slot and base are separate weighted choices. Base weights split the selected slot's probability.
 - Each rarity affix slot is occupied independently with probability 55%. Capacities: Common 0, Uncommon 2, Rare 4, Epic 6, Legendary 8.
 - Eligible families are weighted without replacement; prefix/suffix labels impose no additional quotas.
@@ -23,7 +23,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 
 ## Loot by monster
 
-Sentinel is the baseline reward profile. Run Sentinels, Raiders and Invokers share this table with additional map/level and equipment-rarity chance factors; the boss has separate gold/XP rules. See [map runs](runs.md). Sandbox Sentinel uses the unmodified table. Training targets grant no rewards.
+Sentinel is the baseline reward profile. Run Sentinels, Raiders and Invokers share this table with additional map/level and equipment-rarity chance factors; the boss has separate gold/XP rules and four independent equipment rolls. The native bestiary also supports level, worn-rarity and map selection, including at-least-one per-defeat item probabilities. See [map runs](runs.md). Sandbox Sentinel uses the unmodified table. Training targets grant no rewards.
 
 ### Sentinel / Вартовий
 

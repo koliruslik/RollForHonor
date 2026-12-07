@@ -104,8 +104,25 @@ bonus doubles 0.1% to 0.2% when there is sufficient empty probability.
 Gold bounds are scaled before rolling, preserving matching generation context
 for placement retries. Boss gold/XP and its equipment occurrence factor come
 from its own profile. The boss has no worn-item rarity bonus and no equipment.
-Its optional item uses the same released-base pool; a Legendary drop is not
-guaranteed by either the boss or Legendary-equipped enemies.
+The current boss tuning is 3000 HP, ×1.75 profile damage, 1.0 s windup and
+0.7 s recovery (plus the shared 0.5 s attack-cycle interval). Base rewards are
+750 XP and 500 gold before level factors. It makes four independent equipment
+rolls, each using the same released-base pool and its ×3 occurrence factor.
+At the current baseline this guarantees four items, with independent rarities,
+slots and bases. Each captured item has a distinct identity; gold and XP are
+awarded once. A Legendary item is not guaranteed.
+
+The Reference bestiary includes Sentinel, Raider, Invoker, Warden and the
+reward-free training target. Its preview controls select enemy level (1–30),
+worn-equipment rarity and map profile. Selecting a map also selects its default
+gear rarity; that rarity can then be overridden. Boss previews disable gear
+and map selection because the boss wears no gear and uses its own arena.
+Current player Luck is retained, or zero from the title screen. Tables refresh
+without creating actors, items or random rolls. Each item row reports the
+chance of at least one copy per defeat, combining the boss's independent rolls;
+these boss row probabilities overlap and do not sum to 100%. Amount is the
+possible quantity when that row drops. Ordinary gear bonuses remain random;
+the preview displays base health and the encounter damage factor.
 
 ## Decisions and boss attacks
 

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Godot;
+using RollForHonor.Domain.Items.Models;
+using RollForHonor.Godot.Gameplay.Runs;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Localization;
 
@@ -32,6 +34,11 @@ public partial class ReferencePanel : Control
     private OptionButton _category;
     private OptionButton _tier;
     private int _tierIndex;
+    private SpinBox _enemyLevel;
+    private OptionButton _enemyEquipment;
+    private OptionButton _enemyMap;
+    private int _equipmentIndex;
+    private int _mapIndex = -1;
     private VBoxContainer _list;
     private ScrollContainer _index;
     private Label _count;
@@ -155,6 +162,21 @@ public partial class ReferencePanel : Control
         _title = UiLayout.Place(panel, UiLayout.Text("", 26, heading: true), new Rect2(282, 240, 690, 48));
         _title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _body = UiLayout.Place(panel, new RichTextLabel { Name = "Article", MetaUnderlined = true }, new Rect2(282, 300, 690, 444));
+        _enemyLevel = UiLayout.Place(panel, new SpinBox { Name = "EnemyLevel", MinValue = 1, MaxValue = 30, Step = 1, Value = 1, Prefix = L.Text("Level"), Visible = false }, new Rect2(282, 300, 150, 42));
+        _enemyLevel.ValueChanged += _ => Select(_selected);
+        _enemyEquipment = UiLayout.Place(panel, new OptionButton { Name = "EnemyEquipment", Visible = false }, new Rect2(444, 300, 240, 42));
+        _enemyEquipment.ItemSelected += index =>
+        {
+            _equipmentIndex = (int)index;
+            Select(_selected);
+        };
+        _enemyMap = UiLayout.Place(panel, new OptionButton { Name = "EnemyMap", Visible = false }, new Rect2(696, 300, 276, 42));
+        _enemyMap.ItemSelected += index =>
+        {
+            _mapIndex = (int)index - 1;
+            _equipmentIndex = _mapIndex < 0 ? 0 : (int)Enum.Parse<ItemRarity>(RunRules.Load().Maps[_mapIndex].EquipmentRarity) + 1;
+            Select(_selected);
+        };
         _body.AddThemeFontSizeOverride("normal_font_size", 18);
         _body.MetaClicked += FollowLink;
         _table = new ReferenceTableView { Name = "Table" };
@@ -230,6 +252,36 @@ public partial class ReferencePanel : Control
     private void Select(ReferenceEntry entry)
     {
         var changed = entry?.Id != _selected?.Id;
+        var monster = entry?.Table is not null && entry.Id.StartsWith("loot.monster.", StringComparison.Ordinal);
+        var boss = entry?.Id == "loot.monster.boss";
+        _enemyLevel.Visible = _enemyEquipment.Visible = _enemyMap.Visible = monster;
+        if (monster)
+        {
+            _enemyLevel.Prefix = L.Text("Level");
+            _enemyLevel.TooltipText = L.Text("Enemy level");
+            _enemyEquipment.TooltipText = L.Text("Equipment rarity");
+            _enemyEquipment.Clear();
+            _enemyEquipment.AddItem(L.Text("No equipment"));
+            foreach (var rarity in Enum.GetValues<ItemRarity>())
+            {
+                _enemyEquipment.AddItem(L.Format($"Equipment: {L.Text(rarity.ToString())}"));
+            }
+
+            _enemyEquipment.Select(boss ? 0 : _equipmentIndex);
+            _enemyEquipment.Disabled = boss;
+            _enemyMap.Clear();
+            _enemyMap.AddItem(L.Text(boss ? "Boss arena" : "Base rewards"));
+            foreach (var map in RunRules.Load().Maps)
+            {
+                _enemyMap.AddItem(L.Text(map.Name));
+            }
+
+            _enemyMap.Select(boss ? 0 : _mapIndex + 1);
+            _enemyMap.Disabled = boss;
+            entry = LootReference.Monster(entry.Id["loot.monster.".Length..], entry.CapturedLuck,
+                (int)_enemyLevel.Value, _equipmentIndex == 0 ? null : (ItemRarity)(_equipmentIndex - 1), _mapIndex);
+        }
+
         _selected = entry;
         var wide = _sectionId is "items" or "affixes";
         var left = wide ? 28 : 282;
@@ -242,7 +294,7 @@ public partial class ReferencePanel : Control
         _section.Size = new(width, 28);
         _title.Position = new(left, 240);
         _title.Size = new(width, 48);
-        _body.Position = new(left, 300);
+        _body.Position = new(left, monster ? 354 : 300);
         _body.Size = new(width, entry?.Table is null ? 444 : wide ? 78 : 156);
         L.SetText(_section, entry?.Category ?? L.Text("Search"));
         L.SetText(_title, entry?.Topic.Title ?? L.Text("No matching topics"));
@@ -291,7 +343,7 @@ public partial class ReferencePanel : Control
                 table = table.Tiers[_tierIndex];
             }
 
-            var top = wide ? 204 : 468;
+            var top = wide ? 204 : monster ? 526 : 468;
             _table.Position = new(left, top);
             _table.Display(table, wide ? _search.Text : "", _filter, new(width, 822 - top));
         }

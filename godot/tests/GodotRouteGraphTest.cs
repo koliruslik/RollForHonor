@@ -108,7 +108,7 @@ public sealed class GodotRouteGraphTest : TestClass
             nodes.GetNode<Button>("Node9").EmitSignal(Button.SignalName.Pressed);
             travel.Disabled.ShouldBeTrue();
             arena.MapDepth.ShouldBe(1);
-            route.GetNode<RichTextLabel>("MapDetails/Scroll/Details").Text.ShouldContain("1500");
+            route.GetNode<RichTextLabel>("MapDetails/Scroll/Details").Text.ShouldContain(arena.Journey.Rules.Boss.Health.ToString(System.Globalization.CultureInfo.InvariantCulture));
             var start = nodes.GetNode<Button>("Node0");
             var boss = nodes.GetNode<Button>("Node9");
             start.Position.X.ShouldBeLessThan(boss.Position.X);
