@@ -64,6 +64,7 @@ public partial class SettingsPanel : Control
         var tabs = UiLayout.Place(panel, new TabContainer { Name = "Tabs" }, new Rect2(35, 105, 1110, 650));
         var game = Page(tabs, "Game");
         _language = Choice(game, "Language", 10, "Українська", "English");
+        _language.Name = "Language";
         _enemyBars = Toggle(game, "Enemy health bars", 76);
         _playerHealth = Toggle(game, "Player health bar", 142);
         _playerMana = Toggle(game, "Player mana bar", 208);
@@ -105,6 +106,7 @@ public partial class SettingsPanel : Control
         _style.Name = "InterfaceStyle";
         _style.ItemSelected += _ => PreviewStyle();
         _itemCards = Choice(appearance, "Item card style", 76, "Field notes", "Armory", "Reliquary");
+        _itemCards.Name = "ItemCards";
         _styleDescription = UiLayout.Place(appearance, UiLayout.Text("", 20), new Rect2(20, 150, 1020, 72));
         _styleDescription.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _styleSample = UiLayout.Panel(appearance, "StylePreview", new Rect2(240, 260, 610, 230));

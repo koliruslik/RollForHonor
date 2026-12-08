@@ -145,7 +145,7 @@ public sealed class GodotLocalizationTest : TestClass
         try
         {
             settings.Open();
-            var language = settings.GetNode<OptionButton>("Design/Settings/Language");
+            var language = settings.GetNode<OptionButton>("Design/Settings/Tabs/Game/Language");
             language.Selected.ShouldBe(1);
             language.Select(0);
             settings.Close();
@@ -159,7 +159,7 @@ public sealed class GodotLocalizationTest : TestClass
             await Frames(2);
             start.Text.ShouldBe("Почати гру");
             menu.GetNode<Button>("Design/Start").ShouldBeSameAs(start);
-            settings.GetNode<OptionButton>("Design/Settings/WindowMode").GetItemText(0).ShouldBe("Віконний");
+            settings.GetNode<OptionButton>("Design/Settings/Tabs/Graphics/GraphicsSections/Display/WindowMode").GetItemText(0).ShouldBe("Віконний");
             new PreferencesStore(path).Load().Language.ShouldBe("uk");
             settings.Visible.ShouldBeTrue();
             language.Select(1);

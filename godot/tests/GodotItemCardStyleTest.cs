@@ -80,7 +80,7 @@ public sealed class GodotItemCardStyleTest(Node testScene) : TestClass(testScene
         {
             ItemCardAppearance.Apply(ItemCardStyle.Armory);
             settings.Open();
-            var choice = settings.GetNode<OptionButton>("Design/Settings/ItemCards");
+            var choice = settings.GetNode<OptionButton>("Design/Settings/Tabs/Interface/ItemCards");
             choice.Select((int)ItemCardStyle.FieldNotes);
             settings.Close();
             ItemCardAppearance.Current.ShouldBe(ItemCardStyle.Armory);
@@ -160,7 +160,7 @@ public sealed class GodotItemCardStyleTest(Node testScene) : TestClass(testScene
                 }
 
                 settings.Open();
-                var options = settings.GetNode<OptionButton>("Design/Settings/ItemCards");
+                var options = settings.GetNode<OptionButton>("Design/Settings/Tabs/Interface/ItemCards");
                 options.ItemCount.ShouldBe(3);
                 options.GetItemText(1).ShouldBe(locale == "uk" ? "Зброярня" : "Armory");
                 await Capture(locale + "-settings");
