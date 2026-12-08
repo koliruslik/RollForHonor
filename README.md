@@ -148,17 +148,9 @@ requests and pushes to `main`.
 
 Copyright © 2026 Ruslan. All rights reserved.
 
-Unless otherwise stated, the original source code and original project assets
-in this repository are proprietary.
+Original project code and assets are proprietary; this is not open-source
+software. See [LICENSE](LICENSE) for the usage terms.
 
-This repository is made publicly available for reviewing its architecture and
-implementation. It is not open-source software.
-
-Except for the limited rights granted by the GitHub Terms of Service and any
-rights provided by applicable law, no permission is granted to use, copy,
-modify, build, distribute, sublicense, sell, commercially exploit, or create
-derivative works from this project, in whole or in part, without prior written
-permission from the copyright holder.
-
-Third-party software, libraries, tools, and assets remain subject to their
-respective licenses and terms.
+Third-party materials retain their own licenses. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the CC0 notice for
+the Quaternius character models.

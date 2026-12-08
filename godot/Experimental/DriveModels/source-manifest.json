@@ -1,0 +1,23 @@
+{
+  "source_folder": "https://drive.google.com/drive/folders/1MIRQXLfTd21HMI5rwOb6Xy0rv0xv1m8b",
+  "branch": "experiment/drive-models-and-graphics",
+  "author": "Quaternius",
+  "provided_license": "CC0 1.0 Universal",
+  "models": [
+    {
+      "name": "Ranger.gltf",
+      "source": "https://drive.google.com/file/d/1e3eAO6oHYVyDNdhoNogNii5CtLQB7pLc/view",
+      "sha256": "2732741d5e21c20760d7f3dd9d71812d4b796f466be1a6cba212f45483dd56ed"
+    },
+    {
+      "name": "Warrior.gltf",
+      "source": "https://drive.google.com/file/d/1oALqyqy7yVQnLh-Vs19kKg3eZgJqIgoc/view",
+      "sha256": "2bab905ce12d279e1d099c2a8de0b1ef31c9f5e8d1959b41d24470b4f4181add"
+    },
+    {
+      "name": "Wizard.gltf",
+      "source": "https://drive.google.com/file/d/1OfEos4LtQLrMfJLpw2OdBNhbu36RtZUd/view",
+      "sha256": "320de17289857db6794e4eef55101ce3427e755319a4384fb6d9d9ca5206b41b"
+    }
+  ]
+}
