@@ -66,6 +66,16 @@ internal static class AttackVisuals
         Ribbon(parent, points, new("598dcc"), 0.24f, 0.32);
         Ribbon(parent, points, new("e6f8ff"), 0.055f, 0.22, 1);
         Impact(parent, to, new("a3dfff"));
+        Flash(parent, to, new("8dcfff"), 6, 0.35);
+    }
+
+    internal static void Flash(Node3D parent, Vector3 point, Color color, float radius, double lifetime)
+    {
+        var light = new OmniLight3D { Position = point, LightColor = color, LightEnergy = 2.5f, OmniRange = radius };
+        parent.AddChild(light);
+        var tween = light.CreateTween();
+        tween.TweenProperty(light, "light_energy", 0f, lifetime);
+        tween.TweenCallback(Callable.From(light.QueueFree));
     }
 
     internal static Vector3[] SlashPoints(Vector3 origin, Vector3 forward, float radius, float sectorDot)

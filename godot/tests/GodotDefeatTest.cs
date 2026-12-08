@@ -18,6 +18,20 @@ namespace RollForHonor.Godot.Tests;
 /// <summary>Checks defeat recovery controls, real inter-wave countdowns and pause-safe administrative map skips.</summary>
 public sealed class GodotDefeatTest : TestClass
 {
+    private UI.Settings.PresentationOptions _previousPresentation;
+
+    /// <summary>Enables explicitly requested sandbox access for this suite.</summary>
+    [SetupAll]
+    public void EnableSandboxTools()
+    {
+        _previousPresentation = UI.Settings.PresentationState.Current;
+        UI.Settings.PresentationState.Apply(_previousPresentation with { CheatMode = true });
+    }
+
+    /// <summary>Restores the prior sandbox permission after the suite.</summary>
+    [CleanupAll]
+    public void RestoreSandboxAccess() => UI.Settings.PresentationState.Apply(_previousPresentation);
+
     private GameBootstrap Runtime => TestScene.GetTree().Root.GetChildren().OfType<GameBootstrap>().Single();
 
     /// <summary>Creates native run-interface checks.</summary>

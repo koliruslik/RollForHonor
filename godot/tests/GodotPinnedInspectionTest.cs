@@ -215,7 +215,7 @@ public sealed class GodotPinnedInspectionTest : TestClass
                 await Frames(4);
                 stack.Count.ShouldBe(1);
                 pane.IsPinned.ShouldBeTrue();
-                body.GetParsedText().ShouldContain(locale == "en" ? "Skill base damage" : "Базова шкода навички");
+                body.GetParsedText().ShouldContain(locale == "en" ? "Skill base damage" : "Базова шкода уміння");
                 body.GetParsedText().ShouldContain("×1.75");
                 body.ScrollActive.ShouldBeTrue();
                 pane.Size.Y.ShouldBeLessThanOrEqualTo(stack.Size.Y - 32);

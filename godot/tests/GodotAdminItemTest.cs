@@ -12,6 +12,7 @@ using RollForHonor.Domain.Items.Models;
 using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.Content.Loot;
+using RollForHonor.Godot.Content.Items;
 using RollForHonor.Godot.UI.Admin;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Hud;
@@ -23,6 +24,20 @@ namespace RollForHonor.Godot.Tests;
 /// <summary>Verifies configurable creation, native inventory-to-editor drops and compact localized legendary cards.</summary>
 public sealed class GodotAdminItemTest : TestClass
 {
+    private UI.Settings.PresentationOptions _previousPresentation;
+
+    /// <summary>Enables explicitly requested sandbox access for this suite.</summary>
+    [SetupAll]
+    public void EnableSandboxTools()
+    {
+        _previousPresentation = UI.Settings.PresentationState.Current;
+        UI.Settings.PresentationState.Apply(_previousPresentation with { CheatMode = true });
+    }
+
+    /// <summary>Restores the prior sandbox permission after the suite.</summary>
+    [CleanupAll]
+    public void RestoreSandboxAccess() => UI.Settings.PresentationState.Apply(_previousPresentation);
+
     private GameBootstrap Runtime => TestScene.GetTree().Root.GetChildren()
         .OfType<GameBootstrap>()
         .Single();

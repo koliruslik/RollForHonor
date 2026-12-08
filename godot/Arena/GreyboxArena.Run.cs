@@ -79,7 +79,7 @@ public partial class GreyboxArena
 
         var factor = 1 + (level - 1) * _run.Rules.RewardPerLevel;
         var rarityBonus = map.EquipmentRarity is "Epic" or "Legendary" ? _run.Rules.EquipmentRarityBonus : 0;
-        return L.Format($"{L.Text(map.Name)}\n10 waves · {map.EnemiesPerWave} enemies per wave\nEnemy level {level} ({map.LevelOffset:+#;-#;0}) · {map.EquipmentRarity} equipment\n{L.Text(map.Effect)}\nGold ×{map.Gold * factor:0.##} · XP ×{map.Experience * factor:0.##} · Loot ×{map.Loot * factor:0.##}\nMatching rarity chance +{rarityBonus:0%}");
+        return L.Format($"{L.Text(map.Name)}\n10 waves · {map.EnemiesPerWave} enemies per wave\nEnemy level {level} ({map.LevelOffset:+#;-#;0}) · {map.EquipmentRarity} equipment\n{L.Text(map.Effect)}{(map.Darkness ? "\n" + L.Text("Darkness: visibility around you and luminous attacks") : "")}\nGold ×{map.Gold * factor:0.##} · XP ×{map.Experience * factor:0.##} · Loot ×{map.Loot * factor:0.##}\nMatching rarity chance +{rarityBonus:0%}");
     }
 
     /// <summary>Queues one offered destination for the next physics-safe map transition; player state is retained.</summary>
@@ -160,7 +160,10 @@ public partial class GreyboxArena
             child.QueueFree();
         }
 
-        container.AddChild(RunMapBuilder.Build(_run.Map.Theme));
+        GetNodeOrNull<RollForHonor.Godot.Gameplay.Presentation.WorldPresentation>("WorldPresentation")?.SetDarkness(_run.Map.Darkness);
+        var map = RunMapBuilder.Build(_run.Map.Theme);
+        container.AddChild(map);
+        GetNode<RollForHonor.Godot.Gameplay.Presentation.AtmosphereRig>("Atmosphere").SetGround(map.GetNode<MeshInstance3D>("Base/Mesh"), paved: true);
         _runLootCache = RunMapBuilder.BuildLootCache();
         container.AddChild(_runLootCache);
         _paths?.Dispose();

@@ -23,7 +23,7 @@ public static class InspectionText
         foreach (Match match in DamageWord.Matches(text))
         {
             WriteLinked(target, text[position..match.Index], id, color, affix);
-            Write(target, match.Value, HonorTheme.Parchment, affix);
+            Write(target, match.Value, target.GetThemeColor("default_color"), affix);
             position = match.Index + match.Length;
         }
 
@@ -43,7 +43,7 @@ public static class InspectionText
         foreach (Match match in DamageWord.Matches(text))
         {
             WriteRun(target, text[position..match.Index], color, italic);
-            WriteRun(target, match.Value, HonorTheme.Parchment, italic);
+            WriteRun(target, match.Value, target.GetThemeColor("default_color"), italic);
             position = match.Index + match.Length;
         }
 

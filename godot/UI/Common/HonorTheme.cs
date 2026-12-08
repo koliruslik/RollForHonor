@@ -1,4 +1,7 @@
 using Godot;
+using System;
+using System.Collections.Generic;
+using RollForHonor.Godot.UI.Settings;
 
 namespace RollForHonor.Godot.UI.Common;
 
@@ -6,7 +9,7 @@ namespace RollForHonor.Godot.UI.Common;
 public static class HonorTheme
 {
     /// <summary>The warm metal accent for important controls.</summary>
-    public static readonly Color Brass = new("af9977");
+    public static Color Brass => StyleAccent(PresentationState.Current.InterfaceStyle);
 
     /// <summary>The high-contrast parchment text color.</summary>
     public static readonly Color Parchment = new("d8d5cd");
@@ -18,14 +21,25 @@ public static class HonorTheme
     public static readonly Color Secondary = new("c4c5ba");
 
     /// <summary>The opaque stone-panel background.</summary>
-    public static readonly Color Ink = new("151b1e");
+    public static Color Ink => StyleInk(PresentationState.Current.InterfaceStyle);
 
     /// <summary>The quiet panel outline.</summary>
     public static readonly Color Border = new("55544c");
 
     /// <summary>Builds an independent Theme using system font fallbacks without distributing platform fonts.</summary>
     /// <returns>The shared styles and native-control typography for one UI root.</returns>
-    public static Theme Create()
+    public static Theme Create() => CreateStyled(PresentationState.Current.InterfaceStyle, true);
+
+    internal static Theme Create(int style) => CreateStyled(style, false);
+
+    private static readonly List<WeakReference<Theme>> LiveThemes = new();
+
+    static HonorTheme() => PresentationState.Changed += Refresh;
+
+    internal static Color StyleInk(int style) => new(style switch { 1 => "201916", 2 => "101924", _ => "15191d" });
+    internal static Color StyleAccent(int style) => new(style switch { 1 => "c29069", 2 => "9baec7", _ => "b5a58a" });
+
+    private static Theme CreateStyled(int style, bool live)
     {
         var theme = new Theme
         {
@@ -35,8 +49,56 @@ public static class HonorTheme
         ConfigureLabels(theme);
         ConfigureButtons(theme);
         ConfigureInputs(theme);
+        Style(theme, style);
+        if (live)
+        {
+            LiveThemes.Add(new(theme));
+        }
 
         return theme;
+    }
+
+    private static void Refresh()
+    {
+        LiveThemes.RemoveAll(reference => !reference.TryGetTarget(out var theme) || !GodotObject.IsInstanceValid(theme));
+        foreach (var reference in LiveThemes)
+        {
+            if (reference.TryGetTarget(out var theme))
+            {
+                Style(theme, PresentationState.Current.InterfaceStyle);
+            }
+        }
+    }
+
+    private static void Style(Theme theme, int style)
+    {
+        var ink = StyleInk(style);
+        var accent = StyleAccent(style);
+        theme.SetFont("font", "Heading", new SystemFont
+        {
+            FontNames = style == 2 ? ["Palatino Linotype", "Noto Serif", "Georgia"] : ["Georgia", "Noto Serif", "Liberation Serif"]
+        });
+        foreach (var type in new[] { "Button", "OptionButton", "GoldButton" })
+        {
+            foreach (var state in new[] { "normal", "hover", "pressed", "disabled" })
+            {
+                var active = state is "hover" or "pressed";
+                var background = ink.Lightened(active ? 0.13f : type == "GoldButton" ? 0.08f : 0.035f);
+                var box = Panel(background, active || type == "GoldButton" ? accent : accent.Darkened(0.6f), 12);
+                box.BorderWidthTop = type == "GoldButton" ? 2 : 1;
+                box.BorderWidthBottom = type == "GoldButton" ? 3 : 1;
+                box.SetCornerRadiusAll(style == 1 ? 4 : 0);
+                theme.SetStylebox(state, type, box);
+            }
+        }
+
+        theme.SetStylebox("panel", "PanelContainer", Panel(ink, accent.Darkened(0.5f)));
+        theme.SetStylebox("panel", "PopupMenu", Panel(ink, accent));
+        theme.SetStylebox("panel", "TooltipPanel", Panel(ink, accent));
+        theme.SetStylebox("panel", "TabContainer", Panel(ink, accent.Darkened(0.55f), 12));
+        theme.SetStylebox("tab_selected", "TabContainer", Panel(ink.Lightened(0.08f), accent, 14));
+        theme.SetStylebox("tab_unselected", "TabContainer", Panel(ink, accent.Darkened(0.6f), 14));
+        ConfigureCloseButtons(theme);
     }
 
     /// <summary>Creates a rectangular stone panel with a fine metal outline.</summary>

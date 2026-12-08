@@ -20,6 +20,10 @@ green/blue/purple/gold, independently of rarity borders. See [paid upgrades](ite
 
 ## Screens and navigation
 
+The title footer below Exit shows the latest valid save's location, map depth and
+wave. With no valid save it shows the default setting label. Continue also exposes
+the save summary in its tooltip.
+
 Normal Play opens the title screen through `Bootstrap.tscn`. Start Game loads
 `ArenaBootstrap.tscn`, creating a fresh combat session and a once-only choice of starting bow, sword or wand. Settings
 opens the same presentation-preference panel used in the pause menu. Reference
@@ -28,7 +32,7 @@ opens the shared game guide without creating a session. Exit closes the applicat
 The game uses a shared native Godot Theme: charcoal/slate panels, muted metal
 accents and serif headings with a non-pixel body font. The arena uses the same
 stone and metal palette. Rarity supplies the tint of each item's own frame and
-header; epic purple is not a global interface color. Two-pixel antialiased frames
+header; epic purple is not a global interface color. Antialiased frames
 remain visible at fractional viewport scales. Item icons use independent centered
 TextureRects instead of Button's combined text/icon placement.
 Window-close controls share a compact button style and a square 40-by-40 design
@@ -41,6 +45,8 @@ card's height follows its rendered properties and visible actions; comparison
 cards omit the action space. Alt details and wrapped text can increase its height.
 Cards are limited to the available screen height, with property scrolling on long
 pinned cards. The action and result keep their own spacing below the properties.
+Explanation cards also grow their headers for wrapped titles, moving the divider
+and scrollable body below the complete title in either language.
 The bottom
 combat bar stays centered in the viewport; side panels never move the HUD. The title/settings use a
 centered 1920×1080 design surface. Captures cover 1920×1080, 1280×720 and ultrawide.
@@ -169,11 +175,14 @@ gold on the ground and optional equipment; see [rewards](rewards.md).
 
 ## Action journal and admin tools
 
-Admin tools are available in the editor and Debug exports. Release exports
-require an explicit user argument: `"Roll For Honor.exe" -- --admin`.
-Without it, F3 and the panel's open action are disabled. This is a development
-convenience switch, not a security boundary; it does not remove admin code or
-sanitize saves previously changed through these tools.
+Enable **Settings → Sandbox → Cheat mode**, apply, then press F3 to open admin
+tools. This permission is off by default in both Debug and Release; turning it
+off immediately closes an open panel. `"Roll For Honor.exe" -- --admin` remains
+an explicit launch override. Admin mutations affect the run and its saves.
+
+The item creator/editor has a name/base-ID search, slot filter and ordering by
+localized name, slot, item level or generation. Unmatched creation searches
+disable Create rather than retaining an invisible base selection.
 
 F3 → Progression provides separate gold and exact-XP additions, an infinite-gold
 toggle and a +1-level button (disabled at level ten). Infinite gold preserves the
@@ -206,6 +215,10 @@ Changing/removing the main weapon returns incompatible dependent equipment to
 the bag and removes its bonuses in the same committed change. Both offhand
 categories have distinct icons and authored starter examples.
 
+Occupied slots, drag previews and item cards use original colored vector
+illustrations with steel, leather, cloth and jewelry details. Empty slots retain
+muted outline symbols. Rarity borders and enhancement glow remain independent.
+
 The bag has a fixed **12-column × 5-row** grid, without scrolling, hidden rows
 or automatic growth. Base footprints come from `inventorySize` in the starter
 JSON: bows/body armor/shields 2×3, helmets/boots 2×2, quivers 1×3 and jewelry 1×1.
@@ -223,24 +236,29 @@ feedback and preserves equipment, stats and ownership. World pickups use
 a version-checked ownership grant. `RegisterOwnedItem` remains an administrative
 storage grant for initial kits and fixtures.
 The grid rejects an overflowing refresh atomically; it never adds hidden rows.
-Select an owned item and choose Sell on its card to receive the displayed gold
-value. Equipped sale removes its bonuses and requires room for dependent items.
+Shift+right-click an owned item in the bag or paper doll to sell it for the
+gold value shown beside the Alt hint in its characteristics card. Item cards
+show no equipment, drop or sale buttons; right-click and drag remain the equipment
+and ground-drop controls. Ground labels and nearby loot rows omit sale prices.
+Equipped sale removes its bonuses and requires room for dependent items.
 Tap G picks up selected ground loot; holding G sells nearby items after a short
 threshold, without using bag space. Ctrl+G remains the separate gold toggle.
 Pause, drag or text-entry contexts cancel a pending hold. See [Sale values](rewards.md#selling-equipment).
 
-Select a bag item and choose Drop item on its card, or drag it out of inventory
-onto uncovered world space, to leave it on free ground near the player. Native drag routing
+Drag a bag item out of inventory onto uncovered world space to leave it on free
+ground near the player. Native drag routing
 keeps drops over inventory/UI controls inside those controls; failed bag moves
-do not fall through into world release. Equipped items can also be released directly from their card or dragged from the
-paper doll; ownership and equipped bonuses are removed together. Dependent
+do not fall through into world release. Equipped items can also be dragged from
+the paper doll; ownership and equipped bonuses are removed together. Dependent
 equipment, such as a quiver returned after its bow is dropped, must fit in the bag
 before the operation is accepted.
 Dropping and picking up preserve the exact item identity and captured rolls.
 
 Hover an item for a slightly translucent card placed beside the source. It
-chooses a free right/left/below/above position within the viewport, avoiding
-the cursor and hovered item/property whenever space permits. Alt inspection
+chooses a nearby fitting right/left/below/above position within the viewport, avoiding
+the cursor and hovered item/property whenever space permits. Panel-sized hover
+sources fall back to a small cursor exclusion area; initial placement happens
+before the first visible frame. Alt inspection
 retains its stationary interactive behavior. Hover cards hide during dragging. Left-click
 pins it for comparison. Cards use 400 design pixels of width and compact
 value-first property lines. Affix family names are not repeated as headings.
@@ -478,11 +496,21 @@ are not implemented in this pass.
 
 The supported settings are windowed/fullscreen mode, vertical synchronization
 and linear master volume, plus enemy overhead health and optional player
-overhead health/mana bars and the interface language. These bars contain no numbers; target HP numbers
+overhead health/mana bars, the interface language and item-card style. These bars contain no numbers; target HP numbers
 remain in the top target panel. Apply saves `user://presentation.cfg` before applying
 the new values. Back/close discards unapplied edits; Reset Defaults changes the
 form until Apply is pressed. Invalid stored fields fall back to supported defaults
 or clamp volume to [0,1]. Headless processes skip display-mode calls.
+
+**Item card style** selects Field notes, Armory or Reliquary. Armory is the default,
+including for older settings files without this option. Successful Apply restyles
+existing selected, comparison and hover item cards without replacing their item
+or changing equipped state. Closing a draft or failing to write preferences leaves
+the active appearance unchanged. Names sit above a larger item icon and a prominent
+damage range or primary base-property value; full values and clickable affix details
+remain in the scrollable body. Wrapped headers move later content down.
+Parchment uses dark text and semantic accents for contrast. Rarity remains the frame
+color; enhancement glow retains its independent +3/+5/+7/+10 thresholds in all styles.
 
 Presentation code lives in `godot/UI/Common`, `Menu`, `Settings`, `Hud`, `Reference`
 and `Inventory`. `InspectionStack` owns explanation branches; `InspectionPane` draws
@@ -585,3 +613,29 @@ The journal
 records applications, refreshes and actual periodic damage without replacing
 the retained attack d20. Item inspection and the affix reference use the same
 content-authored duration, dice sides and per-die flat adjustment.
+
+## Atmosphere, appearance and controls
+
+Settings opens on **Game** (language, overhead bars and experimental model choice),
+followed by **Graphics**, **Sound**, **Interface**, **Controls** and **Sandbox**.
+Graphics separates **Display**, **Post-processing** and **Effects**. Display
+provides fullscreen/windowed mode, VSync, 3D render scale, frame cap, antialiasing
+and dynamic shadows. Post-processing controls directed lighting, fog, optional
+Forward+ volumetric fog, exposure and bloom. Effects controls draw distance,
+weather coverage radius, map/clear/rain/ash/mist/snow weather, particle intensity
+and weather on the ground. Apply persists all pages together; Back discards edits.
+
+Three native UI styles can be compared in the Interface page before applying:
+Iron and ash (neutral charcoal and aged metal), Ember (warm copper with softened
+corners), and Moonlit (blue-black panels and silver). Body text remains readable;
+serif headings use system Georgia/Noto Serif/Palatino fallbacks. UI styles use
+procedural panels and system font fallbacks. Experimental character assets are
+[documented separately](../godot/Experimental/DriveModels/README.md).
+Item-card styling remains a separate choice.
+
+Controls supports keyboard and mouse rebinding for movement, attacks, skills,
+inventory, character, upgrades, targeting, pickup, selling and zoom. Escape cancels
+capture. Duplicate assignments are rejected; F2/F3/F5 and Escape retain their
+system roles. Reset defaults restores project bindings only when applied. Run
+saves do not own these preferences. Bindings apply on startup and hints read the
+same action map.

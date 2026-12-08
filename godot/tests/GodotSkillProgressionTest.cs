@@ -19,6 +19,20 @@ namespace RollForHonor.Godot.Tests;
 /// <param name="testScene">The native engine test host.</param>
 public sealed class GodotSkillProgressionTest(Node testScene) : TestClass(testScene)
 {
+    private UI.Settings.PresentationOptions _previousPresentation;
+
+    /// <summary>Enables explicitly requested sandbox access for this suite.</summary>
+    [SetupAll]
+    public void EnableSandboxTools()
+    {
+        _previousPresentation = UI.Settings.PresentationState.Current;
+        UI.Settings.PresentationState.Apply(_previousPresentation with { CheatMode = true });
+    }
+
+    /// <summary>Restores the prior sandbox permission after the suite.</summary>
+    [CleanupAll]
+    public void RestoreSandboxAccess() => UI.Settings.PresentationState.Apply(_previousPresentation);
+
     private GameBootstrap Runtime => TestScene.GetTree().Root.GetChildren().OfType<GameBootstrap>().Single();
 
     /// <summary>Administrative buttons change their own resource and ordinary level awards drive a localized banner.</summary>

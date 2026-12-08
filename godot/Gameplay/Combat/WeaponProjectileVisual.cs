@@ -25,10 +25,7 @@ public partial class WeaponProjectileVisual : Node3D
         Basis = Basis.LookingAt(direction, Mathf.Abs(direction.Dot(Vector3.Up)) > 0.99f ? Vector3.Right : Vector3.Up);
         if (IsMagic)
         {
-            var bolt = TransientAttackMesh.Create(new SphereMesh { Radius = 0.11f, Height = 0.22f },
-                AttackVisuals.Material(new("b8dfff")));
-            bolt.Scale = new(1, 1, 3.5f);
-            AddChild(bolt);
+            AddChild(CreateArcaneBolt());
         }
         else
         {
@@ -50,6 +47,18 @@ public partial class WeaponProjectileVisual : Node3D
                 AddChild(feather);
             }
         }
+    }
+
+    internal static Node3D CreateArcaneBolt()
+    {
+        var root = new Node3D();
+        root.AddChild(new OmniLight3D { LightColor = new("8dcfff"), LightEnergy = 1.8f, OmniRange = 5 });
+        var bolt = TransientAttackMesh.Create(new SphereMesh { Radius = 0.11f, Height = 0.22f },
+            AttackVisuals.Material(new("b8dfff")));
+        bolt.Scale = new(1, 1, 3.5f);
+        Gameplay.Presentation.EffectDrawDistance.Register(bolt);
+        root.AddChild(bolt);
+        return root;
     }
 
     /// <inheritdoc />

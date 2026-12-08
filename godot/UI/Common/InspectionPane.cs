@@ -28,6 +28,7 @@ public partial class InspectionPane : Control
     private InspectionTopic _topic;
     private Button _pin;
     private Control _dragHandle;
+    private ColorRect _divider;
     private bool _dragging;
     private Vector2 _grabOffset;
 
@@ -48,7 +49,7 @@ public partial class InspectionPane : Control
         _pin.TooltipText = L.Text("Pin");
         UiLayout.Place(_pin, UiLayout.Icon("pin"), new Rect2(10, 10, 20, 20));
         UiLayout.Place(_panel, UiLayout.CloseButton(() => Closed?.Invoke()), new Rect2(304, 12, 40, 40));
-        UiLayout.Divider(_panel, new Rect2(16, 68, 328, 1));
+        _divider = UiLayout.Place(_panel, new ColorRect { Color = HonorTheme.Border, MouseFilter = MouseFilterEnum.Ignore }, new Rect2(16, 68, 328, 1));
         _body = UiLayout.Place(_panel, new RichTextLabel { Name = "Body", MetaUnderlined = true, MouseFilter = MouseFilterEnum.Stop }, new Rect2(16, 84, 328, 140));
         _body.AddThemeFontSizeOverride("normal_font_size", 16);
         _body.AddThemeConstantOverride("line_separation", 3);
@@ -67,10 +68,18 @@ public partial class InspectionPane : Control
     /// <inheritdoc />
     public override void _Process(double delta)
     {
+        var titleHeight = Mathf.Max(48, _title.GetCombinedMinimumSize().Y);
+        _title.Size = new Vector2(224, titleHeight);
+        var headerHeight = _title.Position.Y + titleHeight + 8;
+        _divider.Position = new Vector2(16, headerHeight);
+        _dragHandle.Size = new Vector2(248, headerHeight);
+        var bodyTop = headerHeight + 16;
+        var contentInsets = bodyTop + 24;
         var available = GetParent<Control>().Size.Y - 32;
-        var height = Mathf.Clamp(_body.GetContentHeight() + 108, 180, Mathf.Max(180, available));
+        var height = Mathf.Clamp(_body.GetContentHeight() + contentInsets, 180, Mathf.Max(180, available));
         Size = _panel.Size = new Vector2(360, height);
-        _body.Size = new Vector2(328, height - 108);
+        _body.Position = new Vector2(16, bodyTop);
+        _body.Size = new Vector2(328, Mathf.Max(24, height - contentInsets));
         ClampPosition();
     }
 

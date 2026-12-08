@@ -39,6 +39,8 @@ d20 attacks, typed damage, defenses and effects.
 - Captured Luck bonuses for affix-tier d20 rolls and capped d100 quality/gold amounts; existing rolls remain immutable.
 - Main-hand/offhand equipment with owned items, atomic stat updates and capacity-checked, version-checked equip/unequip operations.
 - Styled title/settings/pause screens, target selection, clickable status icons, resource bars, combat history and dice traces.
+- Procedural arena architecture, directed lighting, weather and ground treatments, luminous attacks, status shaders and optional Quaternius character models with layered animation.
+- Grouped graphics settings, control rebinding, UI palettes and cheat-gated admin tools with searchable item lists. Continue resumes the latest valid save and shows its location in the title footer.
 - A separate title-menu [combat benchmark](docs/benchmark.md) with real weapon skills, shadowed lighting, guarded standard/stress profiles and local per-processor telemetry.
 - Floating damage shows separate numbers in distinct type colors, dim glancing hits, bold criticals and localized gray misses.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
@@ -90,7 +92,7 @@ or restarting creates a fresh session and resets its state.
 | U / upgrade icon | Open/close paid item upgrades |
 | Alt | Show affix ranges, quality and current tier while inspecting items |
 | Mouse wheel | Zoom |
-| F3 | Toggle live admin tools in Debug builds, or Release launched with `-- --admin` |
+| F3 | Toggle admin tools after enabling Settings → Sandbox → Cheat mode (or `-- --admin`) |
 | Tap G | Pick up the selected nearby item within 2.5 world units |
 | Hold G | Sell nearby ground items; gold drops remain pickups |
 | Ctrl+G | Toggle automatic gold pickup |
@@ -148,17 +150,9 @@ requests and pushes to `main`.
 
 Copyright © 2026 Ruslan. All rights reserved.
 
-Unless otherwise stated, the original source code and original project assets
-in this repository are proprietary.
+Original project code and assets are proprietary; this is not open-source
+software. See [LICENSE](LICENSE) for the usage terms.
 
-This repository is made publicly available for reviewing its architecture and
-implementation. It is not open-source software.
-
-Except for the limited rights granted by the GitHub Terms of Service and any
-rights provided by applicable law, no permission is granted to use, copy,
-modify, build, distribute, sublicense, sell, commercially exploit, or create
-derivative works from this project, in whole or in part, without prior written
-permission from the copyright holder.
-
-Third-party software, libraries, tools, and assets remain subject to their
-respective licenses and terms.
+Third-party materials retain their own licenses. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the CC0 notice for
+the Quaternius character models.

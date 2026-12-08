@@ -125,7 +125,7 @@ public sealed class GodotSalesAndResourcesTest : TestClass
     }
 
     /// <summary>The native inventory card displays the quoted price and selling removes the item/credits once.</summary>
-    /// <returns>Completes after dispatching real item-cell and sale-button signals.</returns>
+    /// <returns>Completes after dispatching real pointer motion and the inventory sale shortcut.</returns>
     [Test]
     public async Task InventoryCardSellsCanonicalItem()
     {
@@ -142,13 +142,15 @@ public sealed class GodotSalesAndResourcesTest : TestClass
                 .First(value => value.ItemId == item.Id);
             cell.EmitSignal(Button.SignalName.Pressed);
             var sell = hud.GetNode<Button>("Root/Design/InventoryOverlay/ItemDetails/Card/Sell");
-            sell.Visible.ShouldBeTrue();
-            sell.Text.ShouldContain("20");
+            sell.Visible.ShouldBeFalse();
+            hud.GetNode<Label>("Root/Design/InventoryOverlay/ItemDetails/Card/Price").Text.ShouldContain("20");
+            var point = cell.GetGlobalTransformWithCanvas() * (cell.Size / 2);
+            TestScene.GetViewport().PushInput(new InputEventMouseMotion { Position = point }, true);
             await Capture("inventory-sale-uk.png");
-            sell.EmitSignal(Button.SignalName.Pressed);
+            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
             Runtime.CombatState.ReadEquipment(arena.Player.CombatantId).OwnedItems.ContainsKey(item.Id).ShouldBeFalse();
             Gold(arena).ShouldBe(20);
-            sell.EmitSignal(Button.SignalName.Pressed);
+            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
             Gold(arena).ShouldBe(20);
             arena.SellGroundItem(item.Id).ShouldBe(0);
         }

@@ -29,6 +29,17 @@ save cannot receive an older capture. Preview failure leaves the saved game
 usable. Existing version-one saves without presentation metadata remain
 loadable and display a placeholder instead of an image.
 
+## Continue and title background
+
+The title's Continue button selects the newest valid slot by the snapshot's
+SavedAt timestamp across manual, automatic and quick saves. Missing, damaged or
+incompatible slots are skipped. With no valid save the button is disabled.
+The title shows the saved map and wave; its procedural background selects the
+courtyard, ashen crossing, rainy barricade or boss palette and silhouette from
+that same saved map, including the darkness modifier. No run is created to render
+this background. Continue rechecks available slots before loading through the
+normal validated scene-replacement path.
+
 ## Captured state
 
 The version-one snapshot retains:

@@ -10,6 +10,7 @@ internal sealed record RunMap
 {
     public string Name { get; init; } = "";
     public string Theme { get; init; } = "";
+    public bool Darkness { get; init; }
     public int EnemiesPerWave { get; init; }
     public int LevelOffset { get; init; }
     public decimal Health { get; init; } = 1;

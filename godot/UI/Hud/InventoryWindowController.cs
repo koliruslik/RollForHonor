@@ -193,14 +193,16 @@ internal sealed class InventoryWindowController
         _comparison.Hide();
     }
 
-    private void SellSelected()
+    private void SellSelected() => SellOwnedItem(_selected?.Id);
+
+    internal void SellOwnedItem(string id)
     {
-        if (_selected is null || !CanDiscardItem(_selected.Id))
+        if (id is null || !CanDiscardItem(id))
         {
             return;
         }
 
-        if (_arena.SellOwnedItem(_selected.Id) <= 0)
+        if (_arena.SellOwnedItem(id) <= 0)
         {
             _inventory.ShowStatus(L.Text("Could not sell. Make room for equipment returned to the bag."));
             return;

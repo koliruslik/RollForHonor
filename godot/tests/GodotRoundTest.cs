@@ -22,6 +22,20 @@ namespace RollForHonor.Godot.Tests;
 /// <summary>Exercises real round spawning, defeat accounting, pickup capacity and primary-attribute presentation.</summary>
 public sealed class GodotRoundTest : TestClass
 {
+    private UI.Settings.PresentationOptions _previousPresentation;
+
+    /// <summary>Enables explicitly requested sandbox access for this suite.</summary>
+    [SetupAll]
+    public void EnableSandboxTools()
+    {
+        _previousPresentation = UI.Settings.PresentationState.Current;
+        UI.Settings.PresentationState.Apply(_previousPresentation with { CheatMode = true });
+    }
+
+    /// <summary>Restores the prior sandbox permission after the suite.</summary>
+    [CleanupAll]
+    public void RestoreSandboxAccess() => UI.Settings.PresentationState.Apply(_previousPresentation);
+
     /// <summary>Creates checks in the native engine host.</summary>
     /// <param name="testScene">The active engine test scene.</param>
     public GodotRoundTest(Node testScene) : base(testScene)
@@ -424,8 +438,10 @@ public sealed class GodotRoundTest : TestClass
             var rarityPicker = admin.GetNode<OptionButton>("Panel/Tabs/Items/ItemBuilder/Rarity");
             rarityPicker.ItemCount.ShouldBe(5);
             var basePicker = admin.GetNode<OptionButton>("Panel/Tabs/Items/ItemBuilder/Item");
-            basePicker.Select(1);
-            basePicker.EmitSignal(OptionButton.SignalName.ItemSelected, 1);
+            var baseIndex = Enumerable.Range(0, basePicker.ItemCount)
+                .Single(index => basePicker.GetItemText(index) == L.Text("Quilted Jacket"));
+            basePicker.Select(baseIndex);
+            basePicker.EmitSignal(OptionButton.SignalName.ItemSelected, baseIndex);
 
             foreach (var rarity in Enum.GetValues<ItemRarity>())
             {
@@ -434,7 +450,7 @@ public sealed class GodotRoundTest : TestClass
                     .ToHashSet();
                 rarityPicker.Select((int)rarity);
                 rarityPicker.EmitSignal(OptionButton.SignalName.ItemSelected, (int)rarity);
-                basePicker.Selected.ShouldBe(1);
+                basePicker.Selected.ShouldBe(baseIndex);
                 admin.GetNode<Button>("Panel/Tabs/Items/ItemBuilder/Apply").EmitSignal(Button.SignalName.Pressed);
                 var created = state.ReadEquipment(arena.Player.CombatantId).OwnedItems.Values
                     .Concat(arena.Drops.Select(drop => drop.Item))
@@ -699,7 +715,7 @@ public sealed class GodotRoundTest : TestClass
             state.GetStats(owner).Get(new(StatType.MaxHealth)).ShouldBeGreaterThan(baseline);
             ((ItemCell)hud.FindChild("BodyArmor", true, false)).EmitSignal(Button.SignalName.Pressed);
             var discard = hud.GetNode<Button>("Root/Design/InventoryOverlay/ItemDetails/Card/Discard");
-            discard.Visible.ShouldBeTrue();
+            discard.Visible.ShouldBeFalse();
             discard.EmitSignal(Button.SignalName.Pressed);
             state.ReadEquipment(owner).Loadout.GetItem(EquipmentSlot.BodyArmor).ShouldBeNull();
             state.ReadEquipment(owner).OwnedItems.ContainsKey(armor.Id).ShouldBeFalse();

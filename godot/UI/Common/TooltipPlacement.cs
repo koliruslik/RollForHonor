@@ -19,7 +19,11 @@ public static class TooltipPlacement
             var transform = parent.GetGlobalTransformWithCanvas().AffineInverse() * hovered.GetGlobalTransformWithCanvas();
             var start = transform * Vector2.Zero;
             var end = transform * hovered.Size;
-            return new Rect2(start, end - start).Abs();
+            var bounds = new Rect2(start, end - start).Abs();
+            if (bounds.Size.X <= parent.Size.X / 3 && bounds.Size.Y <= parent.Size.Y / 3)
+            {
+                return bounds;
+            }
         }
 
         return new Rect2(cursor - Vector2.One * 6, Vector2.One * 12);
@@ -34,16 +38,18 @@ public static class TooltipPlacement
     public static Vector2 Place(Vector2 bounds, Vector2 size, Vector2 cursor, Rect2 source)
     {
         const float gap = 14;
+        source = source.Size.X > bounds.X / 3 || source.Size.Y > bounds.Y / 3
+            ? new Rect2(cursor - Vector2.One * 6, Vector2.One * 12) : source;
         var maximum = (bounds - size).Max(Vector2.Zero);
         var vertical = Mathf.Clamp(cursor.Y - 20, 0, maximum.Y);
         var horizontal = Mathf.Clamp(cursor.X - size.X / 2, 0, maximum.X);
-        Vector2[] candidates =
-        [
-            new(source.End.X + gap, vertical),
-            new(source.Position.X - size.X - gap, vertical),
-            new(horizontal, source.End.Y + gap),
-            new(horizontal, source.Position.Y - size.Y - gap)
-        ];
+        var right = new Vector2(source.End.X + gap, vertical);
+        var left = new Vector2(source.Position.X - size.X - gap, vertical);
+        var below = new Vector2(horizontal, source.End.Y + gap);
+        var above = new Vector2(horizontal, source.Position.Y - size.Y - gap);
+        Vector2[] candidates = cursor.X > bounds.X / 2
+            ? [left, right, cursor.Y > bounds.Y / 2 ? above : below, cursor.Y > bounds.Y / 2 ? below : above]
+            : [right, left, cursor.Y > bounds.Y / 2 ? above : below, cursor.Y > bounds.Y / 2 ? below : above];
         var viewport = new Rect2(Vector2.Zero, bounds);
 
         foreach (var candidate in candidates)

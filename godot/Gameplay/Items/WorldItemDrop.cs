@@ -42,7 +42,7 @@ public partial class WorldItemDrop : Node3D
             Modulate = color
         };
         AddChild(label);
-        L.OnChanged(label, () => label.Text = L.Format($"{L.Text(Item.Base.Name)} · {ItemSalePrice.Calculate(Item)} gold"));
+        L.OnChanged(label, () => label.Text = L.Text(Item.Base.Name));
     }
 
     /// <summary>Captures a previously rolled drop without granting ownership.</summary>

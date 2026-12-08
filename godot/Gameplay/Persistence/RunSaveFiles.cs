@@ -88,6 +88,33 @@ internal static class RunSaveFiles
         }
     }
 
+    internal static LatestRunSave FindLatest(string directory = "")
+    {
+        var saves = new List<LatestRunSave>();
+        foreach (var slot in Enum.GetValues<RunSaveSlot>())
+        {
+            if (!Exists(slot, directory))
+            {
+                continue;
+            }
+
+            try
+            {
+                var save = Read(slot, directory);
+                var node = save.Journey.Nodes[save.Journey.CurrentNodeId];
+                saves.Add(new(slot, save.SavedAt, node.Map.Name, node.Map.Theme, node.Map.Darkness, node.Depth, save.Wave, node.Depth > save.Journey.Rules.WaveMaps ? 1 : save.Journey.Rules.WavesPerMap));
+            }
+            catch (Exception error) when (IsSaveError(error))
+            {
+            }
+        }
+
+        return saves
+            .OrderByDescending(save => save.SavedAt)
+            .ThenByDescending(save => save.Slot)
+            .FirstOrDefault();
+    }
+
     internal static bool IsSaveError(Exception error) => error is IOException or UnauthorizedAccessException
         or JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or OverflowException or NotSupportedException;
 
@@ -217,3 +244,6 @@ internal static class RunSaveFiles
 }
 
 internal sealed record SaveSummary(DateTimeOffset SavedAt, int PlayerLevel, string MapName, int MapDepth, int EnemyLevel, byte[] PreviewPng);
+
+internal sealed record LatestRunSave(RunSaveSlot Slot, DateTimeOffset SavedAt, string MapName, string Theme,
+    bool Darkness, int Depth, int Wave, int WaveCount);

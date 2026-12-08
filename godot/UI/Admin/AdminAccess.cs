@@ -6,8 +6,8 @@ namespace RollForHonor.Godot.UI.Admin;
 
 internal static class AdminAccess
 {
-    internal static bool Allowed => IsAllowed(OS.IsDebugBuild(), OS.GetCmdlineUserArgs());
+    internal static bool Allowed => IsAllowed(UI.Settings.PresentationState.Current.CheatMode, OS.GetCmdlineUserArgs());
 
-    internal static bool IsAllowed(bool debugBuild, IEnumerable<string> userArguments) =>
-        debugBuild || userArguments.Contains("--admin", System.StringComparer.Ordinal);
+    internal static bool IsAllowed(bool cheatMode, IEnumerable<string> userArguments) =>
+        cheatMode || userArguments.Contains("--admin", System.StringComparer.Ordinal);
 }

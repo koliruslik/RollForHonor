@@ -159,7 +159,7 @@ public sealed class GodotActorFoundationTest : TestClass
 
             actor._PhysicsProcess(0.01);
 
-            motor.HorizontalSpeed.ShouldBeInRange(5.7f, 5.8f);
+            motor.HorizontalSpeed.ShouldBeInRange(5.0f, 5.1f);
             motor.Velocity.Y.ShouldBeLessThan(-3);
             motor.IsGrounded.ShouldBeFalse();
 
@@ -175,6 +175,47 @@ public sealed class GodotActorFoundationTest : TestClass
 
             motor.HorizontalSpeed.ShouldBe(0);
             motor.Velocity.Y.ShouldBeLessThan(fallingSpeed);
+        }
+        finally
+        {
+            actor.Free();
+        }
+    }
+
+    /// <summary>Walking reaches full speed within 100 ms, reverses within 150 ms and stops within 70 ms.</summary>
+    [Test]
+    public void MotorRespondsQuicklyToPressReversalAndRelease()
+    {
+        var actor = new FoundationActor();
+        var motor = new MovementMotor();
+        actor.AddChild(motor);
+        TestScene.AddChild(actor);
+        try
+        {
+            actor.Position = new Vector3(0, 50, 0);
+            actor.Enable();
+            motor.MovementIntent = Vector3.Right;
+            for (var frame = 0; frame < 6; frame++)
+            {
+                actor._PhysicsProcess(1.0 / 60);
+            }
+
+            motor.Velocity.X.ShouldBe(6, 0.001f);
+            motor.MovementIntent = Vector3.Left;
+            for (var frame = 0; frame < 9; frame++)
+            {
+                actor._PhysicsProcess(1.0 / 60);
+            }
+
+            motor.Velocity.X.ShouldBe(-6, 0.001f);
+            motor.MovementIntent = Vector3.Zero;
+            for (var frame = 0; frame < 4; frame++)
+            {
+                actor._PhysicsProcess(1.0 / 60);
+            }
+
+            motor.HorizontalSpeed.ShouldBe(0);
+            motor.Velocity.Y.ShouldBeLessThan(0);
         }
         finally
         {

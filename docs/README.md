@@ -8,6 +8,7 @@
 | [Saving and loading](saving.md) | Independent map-entry autosaves and exact-moment manual saves |
 | [Performance benchmark](benchmark.md) | Combat profiles, performance guards and local logical-processor telemetry |
 | [Windows release](windows-release.md) | Saved first-release export settings and packaging |
+| [Visual studies](visual-studies.md) | Isolated item-card, equipment-model and animated-character comparisons |
 | [Character stats](stats.md) | Base definitions, modifier stacking, runtime ownership and combat projection |
 | [Items and affixes](items.md) | Rarity rules, immutable items, weighted procedural generation and stat inputs |
 | [Equipment](equipment.md) | Slot rules, ownership, atomic equip/unequip and non-equipment stat inputs |

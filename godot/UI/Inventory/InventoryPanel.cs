@@ -183,6 +183,7 @@ public partial class InventoryPanel : Control
         [
             L.Text("Hover  Inspect item"),
             L.Text("RMB  Equip / remove"),
+            L.Format($"{GameInputBindings.Name("rfh_sell")}  Sell item"),
             L.Text("LMB  Compare"),
             L.Text("Drag  Move / equip / remove"),
             L.Format($"{GameInputBindings.Name("rfh_details")}  Ranges / inspect tooltip"),
