@@ -46,3 +46,10 @@ create fresh layer players while filtered clip resources are shared by model typ
 
 These are adaptations of the supplied forward-run clips. The source pack does
 not provide dedicated strafe/backpedal cycles or foot-placement IK.
+
+The staff primary starts Spell1 when charging begins, holds its raised pose and
+resumes toward the fire frame on release. A physics-owned release timeline drives
+the pose and actual projectile admission, independently of model visibility.
+Full/partial power is captured at release; the remaining windup survives saves.
+The wizard's upper body additionally aligns its visible forward direction with
+the actor's aim after applying the authored pose and movement compensation.

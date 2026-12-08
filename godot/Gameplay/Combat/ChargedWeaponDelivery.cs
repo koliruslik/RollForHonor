@@ -8,14 +8,21 @@ using RollForHonor.Godot.Experimental.DriveModels;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
-/// <summary>Shows a host-owned primary charge before admission, releasing full or partial damage once.</summary>
+/// <summary>Prepares a primary and completes its release animation before admitting one full- or partial-power shot.</summary>
 public partial class ChargedWeaponDelivery : Node3D
 {
     /// <summary>Gets normalized visual charge progress in game time.</summary>
     public double Progress => Math.Clamp(_elapsed / _duration, 0, 1);
 
-    /// <summary>Gets whether the captured full-power threshold has been reached.</summary>
-    public bool FullPower => Progress + 0.000001 >= _readyFraction;
+    /// <summary>Gets current charge readiness, or the full-power decision captured when release began.</summary>
+    public bool FullPower => _releasing ? _releaseFullPower : Progress + 0.000001 >= _readyFraction;
+
+    internal bool IsReleasing => _releasing;
+    internal double CastSpeed => 1 / (_duration * _readyFraction);
+    internal double ReleaseDuration => StaffCastTiming.ReleaseDuration / CastSpeed;
+    internal double CastTime => _releasing
+        ? _releaseStartFrame + (StaffCastTiming.FireFrame - _releaseStartFrame) * Math.Clamp(_releaseElapsed / ReleaseDuration, 0, 1)
+        : Math.Min(_elapsed * CastSpeed, StaffCastTiming.HoldFrame);
 
     private DynamicEntity _source = null!;
     private ICombatStateAdapter _state = null!;
@@ -27,6 +34,10 @@ public partial class ChargedWeaponDelivery : Node3D
     private double _elapsed;
     private bool _releaseRequested;
     private bool _completed;
+    private bool _releasing;
+    private bool _releaseFullPower;
+    private double _releaseElapsed;
+    private double _releaseStartFrame;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -55,10 +66,24 @@ public partial class ChargedWeaponDelivery : Node3D
         }
 
         UpdateOrigin();
-        _elapsed += delta;
+        if (!_releasing)
+        {
+            _elapsed += delta;
+            if (_releaseRequested || Progress >= 1)
+            {
+                _releaseFullPower = FullPower;
+                _releaseStartFrame = CastTime;
+                _releasing = true;
+            }
+        }
+        else
+        {
+            _releaseElapsed += delta;
+        }
+
         _orb.Scale = Vector3.One * (float)(0.4 + Progress * 1.6);
 
-        if (_releaseRequested || Progress >= 1)
+        if (_releasing && _releaseElapsed + 0.000001 >= ReleaseDuration)
         {
             _completed = true;
             _closed();

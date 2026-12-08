@@ -54,7 +54,7 @@ public sealed class GodotChargedProgressionTest(Node testScene) : TestClass(test
                 hud._Process(0);
                 await Capture($"charge-{sample.Speed}-{sample.Damage}");
                 skills.ReleasePrimary();
-                await Frames(2);
+                await Frames(18);
                 launcher.LastAttack.ShouldNotBeNull();
                 launcher.LastAttack.Attack.SkillBaseDamageMultiplier.ShouldBe(sample.Damage);
                 skills.IsCharging.ShouldBeFalse();
@@ -89,7 +89,7 @@ public sealed class GodotChargedProgressionTest(Node testScene) : TestClass(test
                     skills.ReleasePrimary();
                 }
 
-                await Frames(automatic ? 55 : 2);
+                await Frames(automatic ? 70 : 18);
                 var projectile = arena.GetChildren()
                     .OfType<AirborneProjectile>()
                     .Single();
@@ -137,7 +137,7 @@ public sealed class GodotChargedProgressionTest(Node testScene) : TestClass(test
                     TestScene.GetTree().Paused = false;
                 }
 
-                await Frames(3);
+                await Frames(18);
                 launcher.LastAttack.ShouldNotBeNull();
                 launcher.LastAttack.Attack.SkillBaseDamageMultiplier.ShouldBe(0.5m);
             }
@@ -168,7 +168,7 @@ public sealed class GodotChargedProgressionTest(Node testScene) : TestClass(test
             SetBase(arena, StatType.ProjectileSpeed, 4);
             await Frames(35);
             launcher.LastAttack.ShouldBeNull();
-            await Frames(42);
+            await Frames(55);
             launcher.LastAttack.Attack.SkillBaseDamageMultiplier.ShouldBe(2);
             var projectile = arena.GetChildren()
                 .OfType<AirborneProjectile>()

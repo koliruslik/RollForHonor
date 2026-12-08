@@ -67,7 +67,7 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
                 arena.GetChildren().OfType<AirborneProjectile>().Count().ShouldBe(branch == "dexterity" ? 1 : 0);
                 await Frames(3);
                 await Capture(arena, $"primary-{branch}");
-                await Frames(branch == "intelligence" ? 110 : 45);
+                await Frames(branch == "intelligence" ? 140 : 45);
                 contacts.ShouldBe(1);
                 Mana(arena).ShouldBe(0);
                 arena.Player.GetRequiredComponent<ProjectileAttack>().LastAttack.IsActive.ShouldBeFalse();

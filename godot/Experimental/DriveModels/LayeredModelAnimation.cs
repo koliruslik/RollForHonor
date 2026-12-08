@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using RollForHonor.Godot.Gameplay.Combat;
 
 namespace RollForHonor.Godot.Experimental.DriveModels;
 
@@ -15,10 +16,13 @@ internal sealed class LayeredModelAnimation
     private readonly IReadOnlyDictionary<string, (Animation Clip, int Track)> _bodyTracks;
     private bool _attacking;
     private bool _dead;
+    private bool _casting;
+    private double _castSpeed = 1;
     internal AnimationPlayer Lower { get; }
     internal AnimationPlayer Upper { get; }
     internal Skeleton3D Skeleton { get; }
     internal float ReferenceRunSpeed { get; }
+    internal Vector3 AimDirection { set => _aim.DesiredForward = _branch == "wand" ? value : Vector3.Zero; }
 
     internal LayeredModelAnimation(Node3D model, string branch)
     {
@@ -152,7 +156,7 @@ internal sealed class LayeredModelAnimation
         return 2;
     }
 
-    internal void Attack()
+    internal void Attack(bool releasedCharge = false)
     {
         if (_dead)
         {
@@ -161,8 +165,10 @@ internal sealed class LayeredModelAnimation
 
         _attacking = true;
         var clip = _branch switch { "sword" => "Sword_Attack", "wand" => "Spell1", _ => "Bow_Shoot" };
-        Upper.Play(clip, 0.05);
-        Upper.Seek(0, true);
+        Upper.Play(clip, releasedCharge && _casting ? 0 : 0.05);
+        Upper.SpeedScale = releasedCharge && _casting ? (float)_castSpeed : 1;
+        Upper.Seek(releasedCharge && _casting ? StaffCastTiming.FireFrame : 0, true);
+        _casting = false;
     }
 
     internal void SetEnabled(bool enabled)
@@ -172,13 +178,15 @@ internal sealed class LayeredModelAnimation
         _aim.Active = enabled && !_dead;
     }
 
-    internal void Step(double delta, float speed, float scale, bool backwards, float aimYaw, bool dead, bool charging)
+    internal void Step(double delta, float speed, float scale, bool backwards, float aimYaw, bool dead, bool charging,
+        double? castTime = null, double castSpeed = 1)
     {
         if (dead)
         {
             if (!_dead)
             {
                 _dead = true;
+                _casting = false;
                 SetEnabled(true);
                 Lower.Stop();
                 Upper.Stop();
@@ -206,8 +214,22 @@ internal sealed class LayeredModelAnimation
         }
 
         Lower.SpeedScale = moving ? Mathf.Clamp(speed / (ReferenceRunSpeed * Mathf.Max(scale, 0.01f)), 0.05f, 8) * (backwards ? -1 : 1) : 1;
-        if (!_attacking || !Upper.IsPlaying())
+        var preparing = _branch == "wand" && charging;
+        if (preparing)
         {
+            _casting = true;
+            _castSpeed = castSpeed;
+            _attacking = false;
+            if (Upper.AssignedAnimation != "Spell1")
+            {
+                Upper.Play("Spell1", 0);
+            }
+
+            Upper.Seek(castTime ?? StaffCastTiming.HoldFrame, true);
+        }
+        else if (!_attacking || !Upper.IsPlaying())
+        {
+            _casting = false;
             _attacking = false;
             var idle = charging && Upper.HasAnimation("Idle_Attacking") ? "Idle_Attacking" : "Idle_Weapon";
             if (!Upper.HasAnimation(idle))
@@ -218,13 +240,14 @@ internal sealed class LayeredModelAnimation
             if (Upper.CurrentAnimation != idle)
             {
                 Upper.GetAnimation(idle).LoopMode = Animation.LoopModeEnum.Linear;
+                Upper.SpeedScale = 1;
                 Upper.Play(idle, 0.12);
             }
         }
 
         _aim.Yaw = Mathf.Clamp(aimYaw, -Mathf.Pi * 0.6f, Mathf.Pi * 0.6f);
         Lower.Advance(delta);
-        Upper.Advance(delta);
+        Upper.Advance(preparing ? 0 : delta);
         if (_bodyTracks.TryGetValue(Upper.AssignedAnimation.ToString(), out var body))
         {
             var time = Upper.IsPlaying() ? Upper.CurrentAnimationPosition : body.Clip.Length;
