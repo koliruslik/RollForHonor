@@ -132,6 +132,7 @@ public partial class SettingsPanel : Control
     public void Open()
     {
         SetValues(new PreferencesStore(PreferencesPath).Load());
+        _language.Select(TranslationServer.GetLocale().StartsWith("uk", StringComparison.Ordinal) ? 0 : 1);
         _message.Text = "";
         Show();
     }
