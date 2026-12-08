@@ -117,7 +117,17 @@ public static class UiLayout
     public static Panel Panel(Control parent, string name, Rect2 rect)
     {
         var panel = new Panel { Name = name };
-        void RefreshPanel() => panel.AddThemeStyleboxOverride("panel", HonorTheme.Panel(HonorTheme.Ink, HonorTheme.Brass.Darkened(0.55f)));
+        StyleBoxFlat generatedStyle = null;
+        void RefreshPanel()
+        {
+            if (generatedStyle is not null && panel.GetThemeStylebox("panel") != generatedStyle)
+            {
+                return;
+            }
+
+            generatedStyle = HonorTheme.Panel(HonorTheme.Ink, HonorTheme.Brass.Darkened(0.55f));
+            panel.AddThemeStyleboxOverride("panel", generatedStyle);
+        }
         RefreshPanel();
         UI.Settings.PresentationState.Changed += RefreshPanel;
         panel.TreeExiting += () => UI.Settings.PresentationState.Changed -= RefreshPanel;
