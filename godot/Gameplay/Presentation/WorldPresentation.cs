@@ -37,8 +37,11 @@ public partial class WorldPresentation : Node
         _veil.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _arena.Player.AddChild(new OmniLight3D
         {
-            Name = "PlayerLantern", Position = Vector3.Up * 2,
-            LightColor = new Color("ffd9a1"), LightEnergy = 1.8f, OmniRange = 9,
+            Name = "PlayerLantern",
+            Position = Vector3.Up * 2,
+            LightColor = new Color("ffd9a1"),
+            LightEnergy = 1.8f,
+            OmniRange = 9,
             ShadowEnabled = false
         });
         _atmosphere = new AtmosphereRig { Name = "Atmosphere" };
@@ -141,7 +144,8 @@ public partial class WorldPresentation : Node
         {
             mark = new MeshInstance3D
             {
-                Name = "ExposedMark", Position = Vector3.Up * 0.9f,
+                Name = "ExposedMark",
+                Position = Vector3.Up * 0.9f,
                 Mesh = new CapsuleMesh { Radius = 0.52f, Height = 1.9f },
                 MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://Gameplay/Presentation/exposed-target.gdshader") },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
@@ -169,7 +173,8 @@ public partial class WorldPresentation : Node
         {
             aura = new MeshInstance3D
             {
-                Name = "StatusAura", Position = Vector3.Up * 0.9f,
+                Name = "StatusAura",
+                Position = Vector3.Up * 0.9f,
                 Mesh = new CapsuleMesh { Radius = 0.48f, Height = 1.8f },
                 MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://Gameplay/Presentation/status-aura.gdshader") },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
@@ -178,7 +183,10 @@ public partial class WorldPresentation : Node
             actor.AddChild(aura);
             aura.AddChild(new OmniLight3D
             {
-                Name = "FireLight", LightColor = new Color("ff7826"), OmniRange = 4, LightEnergy = 1.2f
+                Name = "FireLight",
+                LightColor = new Color("ff7826"),
+                OmniRange = 4,
+                LightEnergy = 1.2f
             });
         }
 

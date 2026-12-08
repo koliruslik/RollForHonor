@@ -38,10 +38,14 @@ public partial class EffectsPreview : Node3D
         PreferencesStore.Apply(new PreferencesStore().Load());
         _environment = new Environment
         {
-            BackgroundMode = Environment.BGMode.Color, BackgroundColor = new("101720"),
+            BackgroundMode = Environment.BGMode.Color,
+            BackgroundColor = new("101720"),
             AmbientLightSource = Environment.AmbientSource.Color,
-            AmbientLightColor = new("aebed2"), AmbientLightEnergy = 0.35f,
-            GlowEnabled = true, GlowIntensity = 0.65f, TonemapMode = Environment.ToneMapper.Filmic
+            AmbientLightColor = new("aebed2"),
+            AmbientLightEnergy = 0.35f,
+            GlowEnabled = true,
+            GlowIntensity = 0.65f,
+            TonemapMode = Environment.ToneMapper.Filmic
         };
         AddChild(new WorldEnvironment { Environment = _environment });
         _sun = new DirectionalLight3D { RotationDegrees = new(-55, -28, 0), LightEnergy = 1.1f, ShadowEnabled = true };
@@ -51,7 +55,8 @@ public partial class EffectsPreview : Node3D
         _camera.LookAt(Vector3.Zero);
         var ground = new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new(40, 0.3f, 30) }, Position = new(0, -0.2f, 0),
+            Mesh = new BoxMesh { Size = new(40, 0.3f, 30) },
+            Position = new(0, -0.2f, 0),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new("343c42"), Roughness = 0.8f }
         };
         AddChild(ground);
@@ -59,7 +64,8 @@ public partial class EffectsPreview : Node3D
         {
             AddChild(new MeshInstance3D
             {
-                Mesh = new BoxMesh { Size = new(0.6f, 2.4f, 0.6f) }, Position = new(index * 3, 1.2f, -5),
+                Mesh = new BoxMesh { Size = new(0.6f, 2.4f, 0.6f) },
+                Position = new(index * 3, 1.2f, -5),
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new("68717d") }
             });
         }
@@ -70,12 +76,17 @@ public partial class EffectsPreview : Node3D
         AddChild(_lantern);
         _lantern.AddChild(new MeshInstance3D
         {
-            Position = Vector3.Up * 0.9f, Mesh = new CapsuleMesh { Radius = 0.4f, Height = 1.8f },
+            Position = Vector3.Up * 0.9f,
+            Mesh = new CapsuleMesh { Radius = 0.4f, Height = 1.8f },
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new("d1b67d") }
         });
         _lantern.AddChild(new OmniLight3D
         {
-            Position = Vector3.Up * 2, LightColor = new("ffd9a1"), LightEnergy = 1.8f, OmniRange = 9, ShadowEnabled = false
+            Position = Vector3.Up * 2,
+            LightColor = new("ffd9a1"),
+            LightEnergy = 1.8f,
+            OmniRange = 9,
+            ShadowEnabled = false
         });
         _bolt = WeaponProjectileVisual.CreateArcaneBolt();
         AddChild(_bolt);
@@ -152,22 +163,26 @@ public partial class EffectsPreview : Node3D
             _samples.AddChild(actor);
             actor.AddChild(new MeshInstance3D
             {
-                Position = Vector3.Up * 0.9f, Mesh = new CapsuleMesh { Radius = 0.4f, Height = 1.8f },
+                Position = Vector3.Up * 0.9f,
+                Mesh = new CapsuleMesh { Radius = 0.4f, Height = 1.8f },
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new("738798") }
             });
             var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Gameplay/Presentation/status-aura.gdshader") };
             material.SetShaderParameter("status_weights", weights[index]);
             actor.AddChild(new MeshInstance3D
             {
-                Position = Vector3.Up * 0.9f, Mesh = new CapsuleMesh { Radius = 0.48f, Height = 1.8f },
-                MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Position = Vector3.Up * 0.9f,
+                Mesh = new CapsuleMesh { Radius = 0.48f, Height = 1.8f },
+                MaterialOverride = material,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 Visible = selected != 1
             });
             if (index == 5 && selected != 1)
             {
                 actor.AddChild(new MeshInstance3D
                 {
-                    Position = Vector3.Up * 0.9f, Mesh = new CapsuleMesh { Radius = 0.52f, Height = 1.9f },
+                    Position = Vector3.Up * 0.9f,
+                    Mesh = new CapsuleMesh { Radius = 0.52f, Height = 1.9f },
                     MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://Gameplay/Presentation/exposed-target.gdshader") },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
                 });
@@ -180,8 +195,11 @@ public partial class EffectsPreview : Node3D
 
             actor.AddChild(new Label3D
             {
-                Text = selected == 1 ? "Target" : labels[index], Position = Vector3.Up * 2.4f,
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, PixelSize = 0.006f
+                Text = selected == 1 ? "Target" : labels[index],
+                Position = Vector3.Up * 2.4f,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FontSize = 36,
+                PixelSize = 0.006f
             });
         }
 

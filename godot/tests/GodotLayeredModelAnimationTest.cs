@@ -133,7 +133,7 @@ public sealed class GodotLayeredModelAnimationTest : TestClass
                         var staff = model.FindChild("Wizard_Staff", true, false) as MeshInstance3D;
                         staff.ShouldNotBeNull();
                         var localCharge = staff.ToLocal(charge.GlobalPosition);
-                        localCharge.Z.ShouldBeLessThan(-1);
+                        localCharge.Z.ShouldBeGreaterThan(0.5f);
                         visual.RotateY(0.8f);
                         charge._Process(0);
                         presenter.TryGetChargeOrigin(out tip).ShouldBeTrue();

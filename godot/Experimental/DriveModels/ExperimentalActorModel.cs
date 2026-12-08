@@ -144,7 +144,7 @@ public partial class ExperimentalActorModel : Node3D
                     _chargeOrigin = new Marker3D
                     {
                         Name = "ChargeOrigin",
-                        Position = new(0, 0, bounds.Position.Z + bounds.Size.X * 0.5f)
+                        Position = new(0, 0, bounds.End.Z - bounds.Size.X * 0.5f)
                     };
                     staff.AddChild(_chargeOrigin);
                 }
