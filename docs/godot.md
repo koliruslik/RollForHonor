@@ -174,21 +174,28 @@ First-generation equipped base dice come from the item: bow 1d6 + 3, sword 1d8 +
 bonuses. Primaries and secondaries share those equipped weapon components.
 Base primary rates are bow 4/s, sword 3/s and wand 1/s (with its charge/grace).
 Wand full power begins at `primaryCharge / attackSpeed` (base one second).
-The visual gauge ends and automatically fires after that time plus `chargeGrace`
+The visual gauge ends and automatically requests release after that time plus `chargeGrace`
 (base 0.2 seconds), without a readiness indicator. Button release before full
 power selects the captured ×0.5 payload; later release selects ×2. The gauge
 and growing arcane charge visual use paused physics time.
-The charge orb follows the weapon tip: the experimental wizard uses a marker on
-the animated staff, while primitive equipment uses its wand-tip position.
+The charge orb follows the weapon tip: the wizard uses a marker on the animated
+staff, while primitive equipment uses its wand-tip position. The wizard starts
+Spell1 on press and holds at its raised-staff frame (0.28 s in the source clip).
+Release captures full/partial power and continues from the current pose to the
+fire frame (0.48 s), over 0.2 seconds divided by the captured attack speed.
+Actual admission and projectile lifetime begin at that fire frame; the animation
+then continues into recovery without restarting. This release delay also applies
+with primitive visuals, so graphics choices do not change attack timing. Saves
+retain release progress and captured power; older charge snapshots remain readable.
 
 `ChargedWeaponDelivery` is host-owned preparation, not an admitted attack.
 `AttackStartStatus.Charging` carries no instance, costs or committed cooldown.
-Actual admission occurs once at release, with the selected immutable payload;
+Actual admission occurs once at the fire marker after release, with the selected immutable payload;
 only then does its four-second flight lifetime begin. Primary cooldown is at
 least the scaled full-power time, preventing rapid weak-shot spam. Weapon,
 attack-speed timing and projectile speed are captured at charge start. The
 player refreshes pending world-space aim from the current cursor after movement
-each physics frame. Early and automatic release use the latest valid aim; the
+each physics frame. Early and automatic release use the latest valid aim at the fire marker; the
 projectile captures its fixed flight direction only when spawned. Repeated
 controller requests also refresh pending aim. Defeat or round cleanup cancels
 preparation without launching.

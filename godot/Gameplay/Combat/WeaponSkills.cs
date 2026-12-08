@@ -32,11 +32,14 @@ public partial class WeaponSkills : EntityComponent
     /// <summary>Gets secondary recovery in unpaused game seconds.</summary>
     public double SecondaryCooldown => Template.Cooldown;
 
-    /// <summary>Gets whether a host-owned primary charge is waiting for release.</summary>
+    /// <summary>Gets whether a primary is charging or completing its release animation before admission.</summary>
     public bool IsCharging => _charge is not null && GodotObject.IsInstanceValid(_charge) && !_charge.IsQueuedForDeletion();
 
     /// <summary>Gets normalized visual charge progress, or zero when idle.</summary>
     public double ChargeProgress => IsCharging ? _charge!.Progress : 0;
+
+    internal double? PrimaryCastTime => IsCharging ? _charge!.CastTime : null;
+    internal double PrimaryCastSpeed => IsCharging ? _charge!.CastSpeed : 1;
 
     internal decimal SecondaryDamageMultiplier { get; set; } = 1;
 
@@ -159,7 +162,7 @@ public partial class WeaponSkills : EntityComponent
         return true;
     }
 
-    /// <summary>Requests release at the next game-physics step using the latest aim; below the ready threshold the partial payload is used.</summary>
+    /// <summary>Requests the release animation at the next physics step; power is captured then and admission waits for its fire marker.</summary>
     public void ReleasePrimary()
     {
         if (IsCharging)

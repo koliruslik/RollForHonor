@@ -113,7 +113,7 @@ public partial class ExperimentalActorModel : Node3D
     {
         if (result.Attack is not null && _layers is not null && _model.Visible)
         {
-            _layers.Attack();
+            _layers.Attack(_branch == "wand" && result.Attack != _launcher.LatestAttack(WeaponSkills.SecondaryKey));
         }
     }
 
@@ -194,7 +194,9 @@ public partial class ExperimentalActorModel : Node3D
             Rotation = new(0, Mathf.LerpAngle(Rotation.Y, yaw, (float)(1 - Math.Exp(-32 * delta))), 0);
         }
 
+        var skills = _actor.GetRequiredComponent<WeaponSkills>();
+        _layers.AimDirection = -_visual.GlobalBasis.Z;
         _layers.Step(delta, speed, _actor.GlobalBasis.Scale.X, backwards, -Rotation.Y, dead,
-            _actor.GetRequiredComponent<WeaponSkills>().IsCharging);
+            skills.IsCharging, skills.PrimaryCastTime, skills.PrimaryCastSpeed);
     }
 }
