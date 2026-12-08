@@ -110,7 +110,7 @@ public partial class ItemCell : Button
     /// <param name="enhancement">Enhancement level controlling a glow separate from rarity.</param>
     public void SetAppearance(string icon, Color color, bool occupied, int enhancement = 0)
     {
-        _image.Texture = GD.Load<Texture2D>($"res://UI/Assets/{icon}.svg");
+        _image.Texture = ItemPresentation.LoadIcon(icon, occupied);
         _image.Modulate = occupied ? Colors.White : new Color(1, 1, 1, 0.18f);
         var frame = HonorTheme.Panel(new Color(occupied ? "222b30" : "101416"), color, 0);
         frame.ShadowColor = ItemPresentation.EnhancementGlow(enhancement);

@@ -1,8 +1,10 @@
 #nullable enable
 using System;
+using System.Linq;
 using Godot;
 using RollForHonor.Application.Combat.Ports;
 using RollForHonor.Godot.Gameplay.Actors;
+using RollForHonor.Godot.Experimental.DriveModels;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
@@ -32,7 +34,8 @@ public partial class ChargedWeaponDelivery : Node3D
         _orb = TransientAttackMesh.Create(new SphereMesh { Radius = 0.16f, Height = 0.32f },
             AttackVisuals.Material(new("a9dfff")));
         AddChild(_orb);
-        GlobalPosition = _source.AimPoint;
+        ProcessPriority = 100;
+        UpdateOrigin();
         _orb.Scale = Vector3.One * (float)(0.4 + Progress * 1.6);
     }
 
@@ -51,7 +54,7 @@ public partial class ChargedWeaponDelivery : Node3D
             return;
         }
 
-        GlobalPosition = _source.AimPoint;
+        UpdateOrigin();
         _elapsed += delta;
         _orb.Scale = Vector3.One * (float)(0.4 + Progress * 1.6);
 
@@ -61,6 +64,33 @@ public partial class ChargedWeaponDelivery : Node3D
             _closed();
             _release(FullPower);
             QueueFree();
+        }
+    }
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        if (!_completed && GodotObject.IsInstanceValid(_source) && !_source.IsQueuedForDeletion())
+        {
+            UpdateOrigin();
+        }
+    }
+
+    private void UpdateOrigin()
+    {
+        var visual = _source.GetNodeOrNull<Node3D>("Visual");
+        if (visual?.GetNodeOrNull<ExperimentalActorModel>("ExperimentalModel") is { } model
+            && model.TryGetChargeOrigin(out var origin))
+        {
+            GlobalPosition = origin;
+        }
+        else if (visual?.GetChildren().OfType<WeaponEquipmentVisual>().FirstOrDefault() is { Visible: true } weapon)
+        {
+            GlobalPosition = weapon.ToGlobal(new Vector3(0, 0, -0.72f));
+        }
+        else
+        {
+            GlobalPosition = _source.AimPoint + (_source.GlobalBasis * Vector3.Forward) * 0.8f;
         }
     }
 

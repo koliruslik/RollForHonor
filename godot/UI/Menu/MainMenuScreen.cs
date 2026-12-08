@@ -12,6 +12,9 @@ namespace RollForHonor.Godot.UI.Menu;
 /// <summary>Connects title navigation to game sessions, settings, the performance benchmark and application exit.</summary>
 public partial class MainMenuScreen : Control
 {
+    /// <summary>Gets or sets an isolated save directory before tree entry; empty uses the player's save folder.</summary>
+    public string SavesDirectory { get; set; } = "";
+
     private MainMenuView _menu;
     private SettingsPanel _settings;
     private ReferencePanel _reference;
@@ -31,9 +34,16 @@ public partial class MainMenuScreen : Control
         BuildReference();
         _loadWindow = new LoadGameWindow { Name = "LoadWindow" };
         _menu.GetNode<Control>("Design").AddChild(_loadWindow);
-        _menu.LoadRequested += () => _loadWindow.Open();
+        _menu.LoadRequested += () => _loadWindow.Open(SavesDirectory);
+        _menu.ContinueRequested += ContinueLatest;
+        _menu.SetLatestSave(RunSaveFiles.FindLatest(SavesDirectory));
+        _menu.FocusStart();
         _loadWindow.LoadRequested += LoadSavedRun;
-        _loadWindow.Closed += () => _menu.GetNode<Button>("Design/Load").GrabFocus();
+        _loadWindow.Closed += () =>
+        {
+            _menu.SetLatestSave(RunSaveFiles.FindLatest(SavesDirectory));
+            _menu.GetNode<Button>("Design/Load").GrabFocus();
+        };
         _menu.SettingsRequested += () =>
         {
             _inspector.Hide();
@@ -52,6 +62,11 @@ public partial class MainMenuScreen : Control
     /// <inheritdoc />
     public override void _Input(InputEvent @event)
     {
+        if (_settings?.IsCapturingBinding == true)
+        {
+            return;
+        }
+
         if (@event is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape })
         {
             return;
@@ -96,15 +111,26 @@ public partial class MainMenuScreen : Control
         };
     }
 
+    private void ContinueLatest()
+    {
+        var latest = RunSaveFiles.FindLatest(SavesDirectory);
+        _menu.SetLatestSave(latest);
+        if (latest is not null)
+        {
+            LoadSavedRun(latest.Slot);
+        }
+    }
+
     private void LoadSavedRun(RunSaveSlot slot)
     {
         try
         {
-            RunSaveFiles.Load(GetTree(), slot);
+            RunSaveFiles.Load(GetTree(), slot, SavesDirectory);
         }
         catch (Exception error) when (RunSaveFiles.IsSaveError(error))
         {
             GD.PushWarning("Game load failed: " + error.Message);
+            _loadWindow.Open(SavesDirectory);
             _loadWindow.ShowLoadError();
         }
     }

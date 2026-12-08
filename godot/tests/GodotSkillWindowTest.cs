@@ -140,7 +140,7 @@ public sealed class GodotSkillWindowTest(Node testScene) : TestClass(testScene)
             foreach (var locale in new[] { "en", "uk" })
             {
                 TranslationServer.SetLocale(locale);
-                window.GetNode<Label>("SkillPoints").Text.ShouldBe(locale == "en" ? "Skill points: 9" : "Очки навичок: 9");
+                window.GetNode<Label>("SkillPoints").Text.ShouldBe(locale == "en" ? "Skill points: 9" : "Очки умінь: 9");
                 await Capture($"skill-points-{locale}.png");
             }
 

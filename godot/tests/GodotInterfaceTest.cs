@@ -87,7 +87,7 @@ public sealed class GodotInterfaceTest : TestClass
         try
         {
             settings.Open();
-            var slider = settings.GetNode<HSlider>("Design/Settings/Volume");
+            var slider = settings.GetNode<HSlider>("Design/Settings/Tabs/Sound/Volume");
             var initial = slider.Value;
             slider.Value = initial > 20 ? 10 : 90;
 
@@ -107,7 +107,7 @@ public sealed class GodotInterfaceTest : TestClass
     [Test]
     public void PreferencesRoundTripAndValidateInvalidFieldTypes()
     {
-        var path = $"user://ui-test-{Guid.NewGuid():N}.cfg";
+        var path = $"res://.godot/ui-test-{Guid.NewGuid():N}.cfg";
         var store = new PreferencesStore(path);
 
         try
@@ -269,7 +269,8 @@ public sealed class GodotInterfaceTest : TestClass
             var details = (ItemDetailsPanel)hud.FindChild("ItemDetails", true, false);
             var action = details.GetNode<Button>("Card/Action");
             var status = details.GetNode<Label>("Card/Status");
-            status.Position.Y.ShouldBeGreaterThanOrEqualTo(action.GetRect().End.Y + 16);
+            action.Visible.ShouldBeFalse();
+            status.Position.Y.ShouldBeGreaterThanOrEqualTo(details.GetNode<RichTextLabel>("Card/Properties").GetRect().End.Y + 12);
             details.GetNode<Panel>("Card").Size.Y.ShouldBeGreaterThanOrEqualTo(status.GetRect().End.Y + 20);
             details.GetNode<Button>("Card/Header/Close").EmitSignal(BaseButton.SignalName.Pressed);
             hud._Process(0);
@@ -461,7 +462,7 @@ public sealed class GodotInterfaceTest : TestClass
 
             card.ShowComparison(complex, EquipmentSlot.Weapon);
             await WaitForCardLayout(card);
-            card.Size.Y.ShouldBeLessThan(ordinaryHeight);
+            card.Size.Y.ShouldBe(ordinaryHeight);
             card.GetNode<RichTextLabel>("Card/Properties").Size.Y.ShouldBeGreaterThanOrEqualTo(
                 card.GetNode<RichTextLabel>("Card/Properties").GetContentHeight());
         }
@@ -499,7 +500,8 @@ public sealed class GodotInterfaceTest : TestClass
             (card.Position.Y + card.Size.Y).ShouldBeLessThanOrEqualTo(host.Size.Y - 16);
             var action = card.GetNode<Button>("Card/Action");
             var status = card.GetNode<Label>("Card/Status");
-            status.Position.Y.ShouldBeGreaterThanOrEqualTo(action.GetRect().End.Y + 16);
+            action.Visible.ShouldBeFalse();
+            status.Position.Y.ShouldBeGreaterThanOrEqualTo(properties.GetRect().End.Y + 12);
             status.Size.Y.ShouldBeGreaterThanOrEqualTo(status.GetCombinedMinimumSize().Y);
             card.Size.Y.ShouldBeGreaterThanOrEqualTo(status.GetRect().End.Y + 20);
         }

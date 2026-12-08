@@ -67,7 +67,7 @@ public sealed class GodotBenchmarkTest : TestClass
         Should.Throw<ArgumentOutOfRangeException>(() => samples.AddFrame(double.PositiveInfinity));
     }
 
-    /// <summary>Release access requires the exact opt-in argument, while editor and debug builds retain tools.</summary>
+    /// <summary>Sandbox access requires cheat mode or the exact explicit launch argument.</summary>
     [Test]
     public void AdminToolsRequireExplicitReleaseOptIn()
     {
@@ -202,7 +202,7 @@ public sealed class GodotBenchmarkTest : TestClass
                     var requests = 0;
                     menu.BenchmarkRequested += () => requests++;
                     var button = menu.GetNode<Button>("Design/Benchmark");
-                    button.Text.ShouldBe(locale == "uk" ? "Бенчмарк" : "Benchmark");
+                    button.Text.ShouldBe(locale == "uk" ? "Тест швидкодії" : "Benchmark");
                     button.EmitSignal(BaseButton.SignalName.Pressed);
                     requests.ShouldBe(1);
                     menu.GetNode<Button>("Design/Exit").Position.Y.ShouldBeGreaterThan(button.Position.Y);

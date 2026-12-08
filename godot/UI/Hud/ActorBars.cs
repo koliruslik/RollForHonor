@@ -41,6 +41,12 @@ public partial class ActorBars : Control
                 continue;
             }
 
+            if (_arena.GetNodeOrNull<RollForHonor.Godot.Gameplay.Presentation.WorldPresentation>("WorldPresentation") is { } world
+                && !world.IsRevealed(body.GlobalPosition))
+            {
+                continue;
+            }
+
             var combat = (ICombatBody)body;
             var state = _runtime.CombatState.Read(_arena.Player.CombatantId, combat.CombatantId).Target;
             var point = GetGlobalTransformWithCanvas().AffineInverse() * _arena.CameraRig.Camera.UnprojectPosition(body.GlobalPosition + Vector3.Up * 2.3f);

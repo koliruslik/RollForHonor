@@ -101,6 +101,7 @@ public partial class GreyboxArena : Node3D
         GetNode<Button>("HUD/Info/Rows/Workbench").Pressed += OpenWorkbench;
         GetNode<Button>("HUD/Info/Rows/Restart").Pressed += Restart;
         ConfigurePresentation();
+        AddChild(new RollForHonor.Godot.Gameplay.Presentation.WorldPresentation { Name = "WorldPresentation" });
         if (RunEnabled)
         {
             InitializeRun();

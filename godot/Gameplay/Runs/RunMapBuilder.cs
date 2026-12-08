@@ -37,10 +37,10 @@ internal static class RunMapBuilder
         var root = new Node3D { Name = "RunMap" };
         var floor = theme switch
         {
-            "crossing" => new Color("302721"),
-            "barricades" => new Color("222d37"),
-            "boss" => new Color("30242e"),
-            _ => new Color("29312a")
+            "crossing" => new Color("484039"),
+            "barricades" => new Color("3a444e"),
+            "boss" => new Color("433b46"),
+            _ => new Color("454c49")
         };
         Box(root, new(-15, -0.5f, 24), new(80, 1, 80), floor);
         root.GetChild<StaticBody3D>(0).Name = "Base";
@@ -51,6 +51,7 @@ internal static class RunMapBuilder
 
         if (theme == "boss")
         {
+            ArenaDressing.Attach(root, theme);
             return root;
         }
 
@@ -65,6 +66,7 @@ internal static class RunMapBuilder
             Box(root, position, new(theme == "barricades" ? 6 : 3, 2.4f, 2), floor.Lightened(0.22f));
         }
 
+        ArenaDressing.Attach(root, theme);
         return root;
     }
 

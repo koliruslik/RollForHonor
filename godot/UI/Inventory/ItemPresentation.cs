@@ -163,6 +163,16 @@ public static class ItemPresentation
         return slot is { } category ? Icon(category) : "bag";
     }
 
+    /// <summary>Loads a material-colored item illustration while retaining simple empty-slot symbols.</summary>
+    /// <param name="key">The item category asset key.</param>
+    /// <param name="occupied">Whether to prefer a detailed item illustration.</param>
+    /// <returns>The category texture, or its existing symbol fallback.</returns>
+    public static Texture2D LoadIcon(string key, bool occupied = true)
+    {
+        var path = $"res://UI/Assets/Items/{key}.svg";
+        return GD.Load<Texture2D>(occupied && ResourceLoader.Exists(path) ? path : $"res://UI/Assets/{key}.svg");
+    }
+
     /// <summary>Gets a readable slot name.</summary>
     /// <param name="slot">The slot to display.</param>
     /// <returns>A short interface label.</returns>
@@ -288,6 +298,8 @@ public static class ItemPresentation
             StatType.MaxMana => L.Text("maximum mana"),
             StatType.AttackSpeed => L.Text("attack speed"),
             StatType.ProjectileSpeed => L.Text("projectile speed"),
+            StatType.HealthRecovery => L.Text("Health recovery"),
+            StatType.ManaRecovery => L.Text("Mana recovery"),
             StatType.LifeLeech => L.Text("Life leech"),
             StatType.ManaLeech => L.Text("Mana leech"),
             StatType.ExperienceGain => L.Text("experience gain"),

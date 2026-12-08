@@ -63,7 +63,7 @@ public partial class MovementMotor : EntityComponent
         var desired = intent * Speed;
         var velocity = Host.Velocity;
         var horizontal = new Vector3(velocity.X, 0, velocity.Z);
-        var acceleration = intent.IsZeroApprox() ? 24 : 18;
+        var acceleration = intent.IsZeroApprox() ? 96 : horizontal.Dot(desired) < 0 ? 120 : 72;
         horizontal = horizontal.MoveToward(desired, acceleration * (float)delta);
         velocity.X = horizontal.X;
         velocity.Z = horizontal.Z;

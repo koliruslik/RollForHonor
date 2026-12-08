@@ -77,6 +77,7 @@ public partial class ArenaHud : CanvasLayer
         _admin = UiLayout.Place(_design, new AdminPanel { Name = "Admin" }, new Rect2(590, 160, AdminPanel.PanelWidth, 740));
         _admin.Closed += () => _admin.Hide();
         _admin.VisibilityChanged += RefreshAdminPause;
+        PresentationState.Changed += OnPresentationChanged;
         _upgrades = UiLayout.Place(_design, new ItemUpgradeWindow { Name = "ItemUpgrades" }, new Rect2(560, 120, 780, 820));
         _upgrades.Applied += message =>
         {
@@ -121,6 +122,11 @@ public partial class ArenaHud : CanvasLayer
     /// <inheritdoc />
     public override void _Input(InputEvent @event)
     {
+        if (_settings?.IsCapturingBinding == true)
+        {
+            return;
+        }
+
         if (_runtime is null || _arena.NeedsStarterWeapon)
         {
             return;
@@ -144,6 +150,26 @@ public partial class ArenaHud : CanvasLayer
             _arena.SaveRun(Gameplay.Persistence.RunSaveSlot.Quick);
             GetViewport().SetInputAsHandled();
             return;
+        }
+
+        if (@event.IsActionPressed("rfh_sell", false, true) && _inventory.Visible
+            && !GetTree().Paused && !_settings.Visible && !_reference.Visible && !_admin.Visible
+            && !_upgrades.Visible && !_skillsWindow.Visible && !GetViewport().GuiIsDragging())
+        {
+            var hovered = GetViewport().GuiGetHoveredControl();
+            while (hovered is not null && hovered is not ItemCell)
+            {
+                hovered = hovered.GetParent() as Control;
+            }
+
+            if (hovered is ItemCell cell && _inventory.IsAncestorOf(cell))
+            {
+                _items.SellOwnedItem(cell.ItemId);
+                _hoveredItem = null;
+                _itemTip.Hide();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
         }
 
         if (HandleLootKey(@event))
@@ -247,6 +273,7 @@ public partial class ArenaHud : CanvasLayer
     /// <inheritdoc />
     public override void _ExitTree()
     {
+        PresentationState.Changed -= OnPresentationChanged;
         if (_rounds is not null)
         {
             _rounds.RouteVisibilityChanged -= RefreshAdminPause;
@@ -381,6 +408,14 @@ public partial class ArenaHud : CanvasLayer
         var alive = _combat.Refresh();
         _rounds.Refresh(alive);
         _defeat.Refresh(alive);
+    }
+
+    private void OnPresentationChanged()
+    {
+        if (!AdminAccess.Allowed)
+        {
+            _admin.Hide();
+        }
     }
 
     private void RefreshAdminPause() => _navigation.Refresh();

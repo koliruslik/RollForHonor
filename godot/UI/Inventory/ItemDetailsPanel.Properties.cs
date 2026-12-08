@@ -17,6 +17,8 @@ public partial class ItemDetailsPanel
         _properties.Clear();
         _sources.Clear();
         _inspections.Clear();
+        L.SetText(_primaryCaption, L.Text("BASE PROPERTIES"));
+        _primaryValue.Text = "—";
         _properties.AddText(L.Format($"Item level (ilvl): {_item.ItemLevel}") + "\n\n");
         Heading(L.Text("Requirements"));
         _properties.AddText(ItemPresentation.Requirements(_item.Base.Requirements) + "\n\n");
@@ -38,7 +40,7 @@ public partial class ItemDetailsPanel
 
     private void Heading(string title)
     {
-        _properties.PushColor(HonorTheme.Muted);
+        _properties.PushColor(CardMuted());
         _properties.AddText(title + "\n");
         _properties.Pop();
     }
@@ -68,6 +70,11 @@ public partial class ItemDetailsPanel
             .Select(modifier => new StatModifier(modifier.Key, modifier.Operation, modifier.Amount, "item-tooltip"));
         var value = new StatCalculator().Calculate(new StatProfile(new StatBlock(), flat)).Get(key);
         var added = Math.Max(0, checked((int)decimal.Floor(value)));
+        if (_primaryValue.Text == "—")
+        {
+            L.SetText(_primaryCaption, L.Text(damage.Type.ToString()));
+            _primaryValue.Text = ItemPresentation.WeaponDamageRange(damage, added, includeType: false);
+        }
         var formula = ItemPresentation.WeaponDamageFormula(damage, added);
         var display = ItemPresentation.WeaponDamageRange(damage, added) + (_detailed ? "\n" + formula : "");
         var contributors = _item.Affixes
@@ -88,7 +95,7 @@ public partial class ItemDetailsPanel
         _sources[id] = string.Join("\n\n", contributors
             .Select(affix => ItemPresentation.AffixName(affix.DefinitionId) + "\n" + FormatAffix(affix)));
         _inspections[id] = PropertyTopic(text, key, contributors, detail);
-        InspectionText.Link(_properties, text, id, CombatGlossary.StatColor(key), contributors.Count > 0);
+        InspectionText.Link(_properties, text, id, CardStatColor(CombatGlossary.StatColor(key)), contributors.Count > 0);
         _properties.AddText("\n");
     }
 
@@ -148,6 +155,12 @@ public partial class ItemDetailsPanel
             var amount = group.Key.Operation == StatOperation.More
                 ? group.Aggregate(1m, (value, modifier) => value * (1 + modifier.Amount)) - 1
                 : group.Sum(modifier => modifier.Amount);
+            if (_item.Base.Weapon is null && _primaryValue.Text == "—")
+            {
+                L.SetText(_primaryCaption, CombatGlossary.Stat(group.Key.Key).Title);
+                _primaryValue.Text = ItemPresentation.CompactModifier(new ItemModifier(group.Key.Key, group.Key.Operation, amount), "").Trim();
+            }
+
             WriteProperty(ItemPresentation.CompactModifier(new ItemModifier(group.Key.Key, group.Key.Operation, amount)), affixes, group.Key.Key);
         }
     }
@@ -161,7 +174,7 @@ public partial class ItemDetailsPanel
             var id = $"affix-{_inspections.Count}";
             var modifier = affix.Modifiers[index];
             _inspections[id] = topic;
-            InspectionText.Link(_properties, FormatAffixModifier(affix, modifier, index), id, CombatGlossary.StatColor(modifier.Key), true);
+            InspectionText.Link(_properties, FormatAffixModifier(affix, modifier, index), id, CardStatColor(CombatGlossary.StatColor(modifier.Key)), true);
             _properties.AddText("\n");
         }
     }

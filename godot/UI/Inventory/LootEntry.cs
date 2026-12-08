@@ -25,11 +25,10 @@ public partial class LootEntry : Button
         AddThemeStyleboxOverride("pressed", HonorTheme.Panel(new Color(HonorTheme.Ink, 0.45f), HonorTheme.Brass, 2));
         var color = ItemPresentation.RarityColor(Item.Rarity);
         var icon = UiLayout.Place(this, UiLayout.Icon(IconKey), new Rect2(6, 5, 24, 24));
-        icon.Modulate = color;
+        icon.Texture = ItemPresentation.LoadIcon(IconKey);
         var label = UiLayout.Place(this, UiLayout.Text(ItemPresentation.Name(Item), 14, color), new Rect2(38, 1, 242, 32));
         label.ClipText = true;
-        TooltipText = SaleHint();
-        L.OnChanged(this, () => TooltipText = SaleHint());
+        TooltipText = "";
     }
 
     /// <inheritdoc />
@@ -40,6 +39,5 @@ public partial class LootEntry : Button
 
         return new global::Godot.Collections.Dictionary { ["rfh-item-id"] = Item.Id, ["rfh-grab-cell"] = Vector2I.Zero };
     }
-    private string SaleHint() => L.Format($"{ItemPresentation.Name(Item)}\nSell value: {RollForHonor.Domain.Items.Services.ItemSalePrice.Calculate(Item)} gold");
 
 }

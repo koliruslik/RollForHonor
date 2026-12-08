@@ -1,10 +1,13 @@
 using System;
 using System.Linq;
+using System.Text.Json;
+using RollForHonor.Godot.Gameplay.Input;
 using Godot;
+using RollForHonor.Godot.UI.Inventory;
 
 namespace RollForHonor.Godot.UI.Settings;
 
-/// <summary>Persists supported presentation preferences in user storage, separate from future run saves.</summary>
+/// <summary>Persists supported presentation preferences in user storage, separately from run saves.</summary>
 public sealed class PreferencesStore
 {
     private static bool _languageInitialized;
@@ -30,14 +33,21 @@ public sealed class PreferencesStore
 
         var volume = (float)Read(config, "volume", 0.8).AsDouble();
         var language = Read(config, "language", "uk").AsString();
+        var cardValue = Read(config, "itemCards", "Armory").AsString();
+        var cards = Enum.TryParse<ItemCardStyle>(cardValue, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed : PlayerPreferences.Default.ItemCards;
 
         return new PlayerPreferences(Read(config, "fullscreen", false).AsBool(), Read(config, "vsync", true).AsBool(),
             float.IsFinite(volume) ? Mathf.Clamp(volume, 0, 1) : PlayerPreferences.Default.MasterVolume,
             Read(config, "enemyHealthBars", true).AsBool(), Read(config, "playerHealthBar", false).AsBool(), Read(config, "playerManaBar", false).AsBool(),
-            language is "uk" or "en" ? language : PlayerPreferences.Default.Language);
+            language is "uk" or "en" ? language : PlayerPreferences.Default.Language, cards)
+        {
+            Presentation = ReadPresentation(Read(config, "atmosphere", "").AsString()),
+            Bindings = Read(config, "bindings", "").AsString()
+        };
     }
 
-    /// <summary>Saves preferences without changing the display, audio or current language.</summary>
+    /// <summary>Saves preferences without changing display, audio, language or item-card appearance.</summary>
     /// <param name="preferences">The validated requested values.</param>
     /// <returns>Godot's configuration save result.</returns>
     public Error Save(PlayerPreferences preferences)
@@ -51,11 +61,14 @@ public sealed class PreferencesStore
         config.SetValue("presentation", "playerHealthBar", preferences.PlayerHealthBar);
         config.SetValue("presentation", "playerManaBar", preferences.PlayerManaBar);
         config.SetValue("presentation", "language", preferences.Language);
+        config.SetValue("presentation", "itemCards", preferences.ItemCards.ToString());
 
+        config.SetValue("presentation", "atmosphere", JsonSerializer.Serialize(preferences.Presentation.Validated()));
+        config.SetValue("presentation", "bindings", preferences.Bindings);
         return config.Save(_path);
     }
 
-    /// <summary>Saves preferences before applying display, audio and language; an unsuccessful save leaves the runtime unchanged.</summary>
+    /// <summary>Saves preferences before applying display, audio, language and cards; an unsuccessful save leaves the runtime unchanged.</summary>
     /// <param name="preferences">The validated requested values.</param>
     /// <returns>Godot's save result; Ok means both persistence and runtime application completed.</returns>
     public Error SaveAndApply(PlayerPreferences preferences)
@@ -71,7 +84,7 @@ public sealed class PreferencesStore
         return result;
     }
 
-    /// <summary>Loads the saved locale once per process, preserving an explicit command-line language or test fixture locale.</summary>
+    /// <summary>Initializes saved card appearance and locale once per process, preserving an explicit command-line or test locale.</summary>
     public static void InitializeLanguage()
     {
         if (_languageInitialized)
@@ -80,6 +93,10 @@ public sealed class PreferencesStore
         }
 
         _languageInitialized = true;
+        var preferences = new PreferencesStore().Load();
+        ItemCardAppearance.Apply(preferences.ItemCards);
+        ControlBindings.Apply(preferences.Bindings);
+        PresentationState.Apply(preferences.Presentation);
         var arguments = OS.GetCmdlineArgs();
 
         if (arguments.Any(value => value is "--language" or "-l" or "--run-tests"
@@ -88,13 +105,16 @@ public sealed class PreferencesStore
             return;
         }
 
-        TranslationServer.SetLocale(new PreferencesStore().Load().Language);
+        TranslationServer.SetLocale(preferences.Language);
     }
 
-    /// <summary>Applies display and audio settings without changing the locale; headless processes only apply audio.</summary>
+    /// <summary>Applies display, audio and item-card appearance without changing the locale; headless processes omit display changes.</summary>
     /// <param name="preferences">The validated settings.</param>
     public static void Apply(PlayerPreferences preferences)
     {
+        ItemCardAppearance.Apply(preferences.ItemCards);
+        ControlBindings.Apply(preferences.Bindings);
+        PresentationState.Apply(preferences.Presentation);
         if (DisplayServer.GetName() != "headless")
         {
             DisplayServer.WindowSetMode(preferences.Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
@@ -103,6 +123,18 @@ public sealed class PreferencesStore
 
         AudioServer.SetBusVolumeDb(0, preferences.MasterVolume == 0 ? -80 : Mathf.LinearToDb(preferences.MasterVolume));
         AudioServer.SetBusMute(0, preferences.MasterVolume == 0);
+    }
+
+    private static PresentationOptions ReadPresentation(string json)
+    {
+        try
+        {
+            return (string.IsNullOrEmpty(json) ? new PresentationOptions() : JsonSerializer.Deserialize<PresentationOptions>(json) ?? new()).Validated();
+        }
+        catch (JsonException)
+        {
+            return new();
+        }
     }
 
     private static Variant Read(ConfigFile config, string key, Variant fallback)

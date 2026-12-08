@@ -7,6 +7,48 @@ msgstr ""
 msgid "Settings"
 msgstr "Налаштування"
 
+msgid "Arena"
+msgstr "Арена"
+
+msgid "Item card style"
+msgstr "Варіант карток предметів"
+
+msgid "Field notes"
+msgstr "Похідні записи"
+
+msgid "Armory"
+msgstr "Зброярня"
+
+msgid "Reliquary"
+msgstr "Релікварій"
+
+msgid "Target"
+msgstr "Ціль"
+
+msgid "None"
+msgstr "Немає"
+
+msgid "Level"
+msgstr "Рівень"
+
+msgid "EHP"
+msgstr "EHP"
+
+msgid "ilvl"
+msgstr "ilvl"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "Attack speed {0:0.##}/s"
+msgstr "Швидкість атаки {0:0.##}/с"
+
+msgid "Attack speed  {0:0.##}/s"
+msgstr "Швидкість атаки  {0:0.##}/с"
+
+msgid "{0}–{1} · {2} · {3:0.##} s / {4:0.##} s"
+msgstr "{0}–{1} · {2} · {3:0.##} с / {4:0.##} с"
+
 msgid "Start game"
 msgstr "Почати гру"
 
@@ -218,7 +260,7 @@ msgid "Critical hit"
 msgstr "Критичне влучання"
 
 msgid "Glancing hit"
-msgstr "Ковзне влучання"
+msgstr "Дотичне влучання"
 
 msgid "Evaded"
 msgstr "Ухилення"
@@ -452,7 +494,7 @@ msgid "All damage"
 msgstr "Уся шкода"
 
 msgid "Increases outgoing damage of every type. Increased bonuses add together; More bonuses multiply separately."
-msgstr "Збільшує вихідну шкоду всіх типів. Бонуси Increased додаються між собою; бонуси More множаться окремо."
+msgstr "Збільшує вихідну шкоду всіх типів. Бонуси збільшення додаються між собою; незалежні множники застосовуються послідовно."
 
 msgid "Physical damage"
 msgstr "Фізична шкода"
@@ -716,7 +758,7 @@ msgid "Attack rolls and d20"
 msgstr "Кидки атаки та d20"
 
 msgid "Attack quality compares the d20 total, including bonuses, against target evasion. A margin of -10 or less is evaded; below 0 is a glancing hit; 0 to 9 is a hit; 10 or more is a critical hit. The attack definition can upgrade or downgrade the result for natural rolls. Recent rolls retain the actual dice and bonus."
-msgstr "Якість атаки визначається порівнянням суми d20 з бонусами та ухилення цілі. Різниця −10 або менше означає ухилення; нижче 0 — ковзне влучання; від 0 до 9 — влучання; 10 і більше — критичне влучання. Визначення атаки може підвищити чи знизити результат за натуральним кидком. Останні кидки зберігають фактичні кубики й бонус."
+msgstr "Якість атаки визначається порівнянням суми d20 з бонусами та ухилення цілі. Різниця −10 або менше означає ухилення; нижче 0 — дотичне влучання; від 0 до 9 — влучання; 10 і більше — критичне влучання. Визначення атаки може підвищити чи знизити результат за природним кидком. Останні кидки зберігають фактичні кубики й бонус."
 
 msgid "Damage resolution"
 msgstr "Розрахунок шкоди"
@@ -773,10 +815,10 @@ msgid "One d100 quality roll is shared by all values of a rolled affix. 1 maps t
 msgstr "Один кидок якості d100 спільний для всіх значень афікса. 1 відповідає мінімуму вибраного рангу; 100 — максимуму. Проміжні значення округлюються із заданою точністю. Розширені деталі показують: значення [мінімум/максимум] якість% ранг. Огляд предмета ніколи не перекидає його значення."
 
 msgid "Flat, Increased and More"
-msgstr "Flat, Increased і More"
+msgstr "Додавання, збільшення та множення"
 
 msgid "Flat modifiers add amounts before percentage scaling. Increased modifiers add within their pool; More modifiers multiply separately. Global and typed damage increases share one additive pool. Percentage resistance points differ from a relative increase to resistance. Typed flat damage is added to attacks, not repeatedly to periodic ticks."
-msgstr "Flat додає фіксовану величину перед відсотковим масштабуванням. Increased додається в межах спільного набору; More множиться окремо. Загальне збільшення шкоди та збільшення за типами входять в один адитивний набір. Відсоткові пункти опору відрізняються від його відносного збільшення. Фіксована шкода за типами додається до атак, а не повторно до періодичних спрацьовувань."
+msgstr "Фіксовані бонуси додають величину перед відсотковим масштабуванням. Збільшення додається в межах спільного набору; незалежні множники застосовуються послідовно. Загальне збільшення шкоди та збільшення за типами входять в один адитивний набір. Відсоткові пункти опору відрізняються від його відносного збільшення. Фіксована шкода за типами додається до атак, а не повторно до періодичних спрацьовувань."
 
 msgid "Item rarity and affix limits"
 msgstr "Рідкість і межі афіксів"
@@ -938,7 +980,7 @@ msgid "Calculation proposal only: these changes were not newly applied."
 msgstr "Лише пропозиція розрахунку: ці зміни не застосовано повторно."
 
 msgid "Attack: {0} [{1}] + {2} = {3}; evasion {4}; margin {5} (before natural shift)"
-msgstr "Атака: {0} [{1}] + {2} = {3}; ухилення {4}; різниця {5} (до натурального зсуву)"
+msgstr "Атака: {0} [{1}] + {2} = {3}; ухилення {4}; різниця {5} (до природного зсуву)"
 
 msgid "Target input: HP {0}/{1}; armor {2}; "
 msgstr "Вхідні дані цілі: ОЗ {0}/{1}; броня {2}; "
@@ -1124,7 +1166,7 @@ msgid "CriticalHit"
 msgstr "Критичне влучання"
 
 msgid "GlancingHit"
-msgstr "Ковзне влучання"
+msgstr "Дотичне влучання"
 
 msgid "Started"
 msgstr "Розпочато"
@@ -1544,22 +1586,22 @@ msgid "dice bludgeoning"
 msgstr "Додаткові кубики дробильної шкоди"
 
 msgid "Added Slashing Damage"
-msgstr "Додаткова рубана шкода"
+msgstr "Додаткова рубальна шкода"
 
 msgid "added slashing"
-msgstr "Додаткова рубана шкода"
+msgstr "Додаткова рубальна шкода"
 
 msgid "Increased Slashing Damage"
-msgstr "Збільшення рубаної шкоди"
+msgstr "Збільшення рубальної шкоди"
 
 msgid "increased slashing"
-msgstr "Збільшення рубаної шкоди"
+msgstr "Збільшення рубальної шкоди"
 
 msgid "Extra Slashing Damage Dice"
-msgstr "Додаткові кубики рубаної шкоди"
+msgstr "Додаткові кубики рубальної шкоди"
 
 msgid "dice slashing"
-msgstr "Додаткові кубики рубаної шкоди"
+msgstr "Додаткові кубики рубальної шкоди"
 
 msgid "Added Fire Damage"
 msgstr "Додаткова вогняна шкода"
@@ -1598,22 +1640,22 @@ msgid "dice cold"
 msgstr "Додаткові кубики холодової шкоди"
 
 msgid "Added Lightning Damage"
-msgstr "Додаткова електрична шкода"
+msgstr "Додаткова блискавична шкода"
 
 msgid "added lightning"
-msgstr "Додаткова електрична шкода"
+msgstr "Додаткова блискавична шкода"
 
 msgid "Increased Lightning Damage"
-msgstr "Збільшення електричної шкоди"
+msgstr "Збільшення блискавичної шкоди"
 
 msgid "increased lightning"
-msgstr "Збільшення електричної шкоди"
+msgstr "Збільшення блискавичної шкоди"
 
 msgid "Extra Lightning Damage Dice"
-msgstr "Додаткові кубики електричної шкоди"
+msgstr "Додаткові кубики блискавичної шкоди"
 
 msgid "dice lightning"
-msgstr "Додаткові кубики електричної шкоди"
+msgstr "Додаткові кубики блискавичної шкоди"
 
 msgid "Added Poison Damage"
 msgstr "Додаткова отруйна шкода"
@@ -1706,10 +1748,10 @@ msgid "resist bludgeoning"
 msgstr "Опір дробильній шкоді"
 
 msgid "Slashing Resistance"
-msgstr "Опір рубаній шкоді"
+msgstr "Опір рубальній шкоді"
 
 msgid "resist slashing"
-msgstr "Опір рубаній шкоді"
+msgstr "Опір рубальній шкоді"
 
 msgid "Fire Resistance"
 msgstr "Опір вогняній шкоді"
@@ -1724,10 +1766,10 @@ msgid "resist cold"
 msgstr "Опір холодовій шкоді"
 
 msgid "Lightning Resistance"
-msgstr "Опір електричній шкоді"
+msgstr "Опір блискавичній шкоді"
 
 msgid "resist lightning"
-msgstr "Опір електричній шкоді"
+msgstr "Опір блискавичній шкоді"
 
 msgid "Poison Resistance"
 msgstr "Опір отруйній шкоді"
@@ -1784,10 +1826,10 @@ msgid "critical multiplier"
 msgstr "Множник критичної шкоди"
 
 msgid "Gold and equipment roll independently. Gold is collected from the ground. Each equipment group grants at most one item; rarity, slot and base are separate choices. Each rarity affix slot has an independent 55% occupancy chance. Families are weighted without replacement.\n\nLuck affects affix tiers, quality and gold quantity. Occurrence and rarity keep the fixed probabilities shown here. T1 is strongest; T7 is weakest. High-level bases are available in admin tools, but Sentinel drops only item level 1. Training targets grant no loot."
-msgstr "Золото й екіпіровка розігруються незалежно. Золото потрібно підбирати із землі. Група екіпіровки дає щонайбільше один предмет; рідкість, слот і база обираються окремо. Кожне місце під афікс заповнюється незалежно із шансом 55%. Сімейства обираються за вагами без повторень.\n\nУдача впливає на ранг, якість афіксів і кількість золота. Шанси випадіння та рідкості фіксовані й наведені в таблиці. T1 — найсильніший, T7 — найслабший. Бази високого рівня доступні в адмінінструментах; Вартовий дає лише предмети 1 рівня. Тренувальні цілі не дають здобичі."
+msgstr "Золото й спорядження розігруються незалежно. Золото потрібно підбирати із землі. Група спорядження дає щонайбільше один предмет; рідкість, слот і база обираються окремо. Кожне місце під афікс заповнюється незалежно із шансом 55%. Сімейства обираються за вагами без повторень.\n\nУдача впливає на ранг, якість афіксів і кількість золота. Шанси випадіння та рідкості фіксовані й наведені в таблиці. T1 — найсильніший, T7 — найслабший. Бази високого рівня доступні в адмінінструментах; Вартовий дає лише предмети 1 рівня. Тренувальні цілі не дають здобичі."
 
 msgid "Item level: {0}\nGold: 100%, {1}–{2}\nQuantity: min + floor((max − min) × (min(100, d100 + Luck) − 1) / 99)\n\nEquipment per kill:\n{3}\n\nSlot conditional on equipment:\n{4}\n\nBases within the selected slot have equal weights. Sandbox Sentinel uses this same profile."
-msgstr "Рівень предмета: {0}\nЗолото: 100%, {1}–{2}\nКількість: min + floor((max − min) × (min(100, d100 + Удача) − 1) / 99)\n\nЕкіпіровка за вбивство:\n{3}\n\nСлот за умови випадіння екіпіровки:\n{4}\n\nБази всередині обраного слота мають однакові ваги. Вартовий з адмінінструментів використовує цей самий профіль."
+msgstr "Рівень предмета: {0}\nЗолото: 100%, {1}–{2}\nКількість: min + floor((max − min) × (min(100, d100 + Удача) − 1) / 99)\n\nСпорядження за вбивство:\n{3}\n\nСлот за умови випадіння спорядження:\n{4}\n\nБази всередині обраного слота мають однакові ваги. Вартовий з адмінінструментів використовує цей самий профіль."
 
 msgid "{0}\nSlot: {1}\nMinimum item level: {2}\nWeight within eligible slot pool: {3}\n\n{4}{5}"
 msgstr "{0}\nСлот: {1}\nМінімальний рівень предмета: {2}\nВага серед доступних баз слота: {3}\n\n{4}{5}"
@@ -1796,10 +1838,10 @@ msgid "{0}\n{1}\nSlots: {2}\nFamily weight: {3}\nCategory: {4}\n\n{5}\n\nT1 is s
 msgstr "{0}\n{1}\nСлоти: {2}\nВага сімейства: {3}\nКатегорія: {4}\n\n{5}\n\nT1 — найсильніший. Ваги сімейств не залежать від кидків рангу та якості."
 
 msgid "Multiplies the equipped weapon attack cadence. Increased bonuses add together; mana cost per attack stays the same."
-msgstr "Множить частоту атак спорядженої зброї. Бонуси Increased додаються; витрата мани за одну атаку не змінюється."
+msgstr "Множить частоту атак спорядженої зброї. Бонуси збільшення додаються; витрата мани за одну атаку не змінюється."
 
 msgid "Monsters"
-msgstr "Моби"
+msgstr "Вороги"
 
 msgid "Rules"
 msgstr "Правила"
@@ -1850,13 +1892,13 @@ msgid "{0} entries"
 msgstr "Записів: {0}"
 
 msgid "Choose a section. Search within it. Select a monster or a table row for details."
-msgstr "Оберіть розділ. Шукайте усередині нього. Натисніть на моба або рядок таблиці, щоб переглянути подробиці."
+msgstr "Оберіть розділ. Шукайте усередині нього. Натисніть на ворога або рядок таблиці, щоб переглянути подробиці."
 
 msgid "Try another search in this section."
-msgstr "Зміни запит або фільтр у цьому розділі."
+msgstr "Змініть запит або фільтр у цьому розділі."
 
 msgid "No matching rows. Clear the search or choose another filter."
-msgstr "Немає відповідних рядків. Очисть пошук або зміни фільтр."
+msgstr "Немає відповідних рядків. Очистьте пошук або змініть фільтр."
 
 msgid "Drop"
 msgstr "Здобич"
@@ -1898,7 +1940,7 @@ msgid "Not yet"
 msgstr "Поки ні"
 
 msgid "No equipment"
-msgstr "Без екіпіровки"
+msgstr "Без спорядження"
 
 msgid "Item level {0}"
 msgstr "Рівень предмета {0}"
@@ -1913,13 +1955,13 @@ msgid "{0} attacks/s · {1} mana/attack"
 msgstr "{0} атак/с · {1} мани за атаку"
 
 msgid "A stationary practice target. It does not attack and drops no gold or equipment."
-msgstr "Нерухома ціль для перевірки атак. Не атакує та не залишає золота чи екіпіровки."
+msgstr "Нерухома ціль для перевірки атак. Не атакує та не залишає золота чи спорядження."
 
 msgid "The base name stays the same at every rarity. Item level and base properties are listed separately. Select a row to inspect its properties."
 msgstr "Назва бази однакова для всіх рідкостей. Рівень предмета та його властивості вказані окремо. Натисніть назву, щоб переглянути властивості."
 
 msgid "Filter by equipment slot or search by name. Each tier cell shows its value and the minimum item level. T7 is weakest; T1 is strongest. Gray rows do not drop yet."
-msgstr "Фільтруй за слотом екіпіровки або шукай за назвою. У кожній клітинці — значення бонусу та потрібний рівень предмета. T7 — найслабший, T1 — найсильніший. Сірі афікси поки не випадають."
+msgstr "Фільтруйте за слотом спорядження або шукайте за назвою. У кожній клітинці — значення бонусу та потрібний рівень предмета. T7 — найслабший, T1 — найсильніший. Сірі афікси поки не випадають."
 
 msgid "Health {0:0} · Armor {1:0} · Evasion {2:0} · Speed {3:0.##}\nItem level {4}"
 msgstr "Здоров’я {0:0} · Броня {1:0} · Ухилення {2:0} · Швидкість {3:0.##}\nРівень предметів {4}"
@@ -1928,7 +1970,7 @@ msgid "Arrow: {0} · Attack roll +{1} · Every {2:0.##} s"
 msgstr "Стріла: {0} · Бонус атаки +{1} · Раз на {2:0.##} с"
 
 msgid "Approaches until in range, then fires arrows. Gold always drops; equipment has a {0:0.##}% chance. Drop chances below are per kill. Sandbox Sentinel uses the same loot."
-msgstr "Наближається на відстань пострілу, потім стріляє. Золото випадає завжди, екіпіровка — з шансом {0:0.##}%. Нижче вказано шанс за одне вбивство. Вартовий з адмінменю має таку саму здобич."
+msgstr "Наближається на відстань пострілу, потім стріляє. Золото випадає завжди, спорядження — з шансом {0:0.##}%. Нижче вказано шанс за одне вбивство. Вартовий з адмінменю має таку саму здобич."
 
 msgid "Item level {0}\n\n{1}"
 msgstr "Рівень предмета {0}\n\n{1}"
@@ -1937,10 +1979,10 @@ msgid "Up to {0} affixes.\n\nThe item can have fewer affixes. Adding or removing
 msgstr "До {0} афіксів.\n\nНа предметі їх може бути менше. Додавання або видалення афікса не змінює рідкість предмета."
 
 msgid "The bag has 12 columns and 5 rows. A 2×3 item needs six free cells in a rectangle. Drag items to rearrange them. Equipping an item frees its bag cells; removing equipment needs enough free space. There is no automatic bag expansion or item rotation."
-msgstr "Сумка має 12 стовпців і 5 рядків. Для предмета 2×3 потрібні шість вільних клітинок прямокутником. Перетягуй предмети, щоб змінити їхнє розміщення. Спорядження звільняє клітинки сумки; для зняття екіпіровки потрібне вільне місце. Розширення сумки та повороту предметів поки немає."
+msgstr "Сумка має 12 стовпців і 5 рядків. Для предмета 2×3 потрібні шість вільних клітинок прямокутником. Перетягуйте предмети, щоб змінити їхнє розміщення. Спорядження звільняє клітинки сумки; для зняття спорядження потрібне вільне місце. Розширення сумки та повороту предметів поки немає."
 
 msgid "Base properties are always on that base. Affixes add rolled bonuses on top, such as +8 health or +10% fire resistance. Base properties do not use affix slots. Hold Alt on an item to see each affix range, quality and tier. The Affixes tab lists every family."
-msgstr "Властивості бази є на кожному такому предметі. Афікси додають випадкові бонуси, наприклад +8 здоров’я або +10% опору вогню. Властивості бази не займають місць під афікси. Затисни Alt на предметі, щоб побачити діапазон, якість і ранг кожного афікса. У вкладці «Афікси» є повна таблиця."
+msgstr "Властивості бази є на кожному такому предметі. Афікси додають випадкові бонуси, наприклад +8 здоров’я або +10% опору вогню. Властивості бази не займають місць під афікси. Утримуйте Alt на предметі, щоб побачити діапазон, якість і ранг кожного афікса. У вкладці «Афікси» є повна таблиця."
 
 msgid "T7 is the weakest tier and T1 is the strongest. A stronger tier has a higher item-level requirement. Level-1 drops use the weakest available tier. Luck improves the tier roll but cannot bypass the item-level requirement. The Affixes table shows every value range and level requirement."
 msgstr "T7 — найслабший ранг, T1 — найсильніший. Для сильнішого рангу потрібен вищий рівень предмета. На предметах 1 рівня доступний найслабший ранг. Удача покращує кидок рангу, але не скасовує вимогу до рівня. У таблиці афіксів наведені всі діапазони та вимоги."
@@ -1949,7 +1991,7 @@ msgid "After choosing an affix tier, roll d100 and add Luck, up to 100. A result
 msgstr "Після вибору рангу кидається d100 і додається Удача, щонайбільше до 100. Результат 1 дає мінімальне значення, 100 — максимальне. Наприклад, афікс здоров’я з діапазоном 6–10 і якістю 100 дає +10 здоров’я. Перегляд і підбір предмета не змінюють його бонусів."
 
 msgid "Flat adds a number: +5 health turns 100 health into 105. Increased bonuses add together: +10% and +20% make +30%. More bonuses multiply separately. +10 percentage points of fire resistance means 20% becomes 30%; it is not a 10% relative increase."
-msgstr "Flat додає число: +5 здоров’я перетворює 100 на 105. Бонуси Increased додаються: +10% і +20% разом дають +30%. Бонуси More множаться окремо. +10 відсоткових пунктів опору вогню перетворює 20% на 30%; це не відносне збільшення на 10%."
+msgstr "Фіксований бонус додає число: +5 здоров’я перетворює 100 на 105. Бонуси збільшення додаються: +10% і +20% разом дають +30%. Незалежні множники застосовуються послідовно. +10 відсоткових пунктів опору вогню перетворює 20% на 30%; це не відносне збільшення на 10%."
 
 msgid "Common items have no affixes. Uncommon can have up to 2, Rare 4, Epic 6 and Legendary 8. Each slot has a separate 55% chance to be filled when the item drops. A Legendary item can therefore have fewer than 8 affixes and still be Legendary."
 msgstr "Звичайні предмети не мають афіксів. Незвичайні можуть мати до 2, рідкісні — до 4, епічні — до 6, легендарні — до 8. Кожне місце під афікс має окремий шанс 55% заповнитися при випадінні предмета. Тому легендарний предмет може мати менше ніж 8 афіксів."
@@ -1958,7 +2000,7 @@ msgid "Strength, Dexterity, Constitution, Intelligence and Luck appear on the ch
 msgstr "У вікні персонажа є Сила, Спритність, Статура, Інтелект і Удача. Удача вже покращує кидки рангу й якості афіксів та кількість золота. Інші чотири характеристики поки не дають похідних бойових бонусів. Досвід, підвищення рівня та розподіл очок заплановані."
 
 msgid "All equipment"
-msgstr "Уся екіпіровка"
+msgstr "Усе спорядження"
 
 msgid "Armor, offhand, jewelry"
 msgstr "Броня, друга рука, прикраси"
@@ -1988,7 +2030,7 @@ msgid "/s"
 msgstr "/с"
 
 msgid "Approaches until in range, then fires arrows. Gold always drops; equipment has a {0:0.##}% chance. Table chances are per kill."
-msgstr "Наближається на відстань пострілу й стріляє. Золото випадає завжди, екіпіровка — з шансом {0:0.##}%. У таблиці — шанси за одне вбивство."
+msgstr "Наближається на відстань пострілу й стріляє. Золото випадає завжди, спорядження — з шансом {0:0.##}%. У таблиці — шанси за одне вбивство."
 
 msgid "Choose your starting weapon"
 msgstr "Оберіть стартову зброю"
@@ -2036,7 +2078,7 @@ msgid "Required level {0} · {1} {2}\nAffix level {3}"
 msgstr "Потрібний рівень {0} · {1} {2}\nРівень для афіксів {3}"
 
 msgid "Only natural 1 misses. On 2–19, attacks glance for half damage when d20 + accuracy is below 6 + evasion rating / 10. Natural 20 gives full quality. A separate d20 + critical bonus of 20 or more multiplies damage, normally by 2."
-msgstr "Лише натуральна 1 означає промах. На 2–19 удар дотичний і завдає половину шкоди, якщо d20 + точність менше за 6 + рейтинг ухилення / 10. Натуральна 20 дає повну якість удару. Окремий d20 із бонусом криту від 20 множить шкоду, зазвичай на 2."
+msgstr "Лише природна 1 означає промах. На 2–19 удар дотичний і завдає половину шкоди, якщо d20 + точність менше за 6 + рейтинг ухилення / 10. Природна 20 дає повну якість удару. Окремий d20 із бонусом критичного кидка від 20 множить шкоду, зазвичай на 2."
 
 msgid "Reinforced Wooden Bow"
 msgstr "Укріплений дерев’яний лук"
@@ -2726,16 +2768,16 @@ msgid "Steel Cap"
 msgstr "Сталева каска"
 
 msgid "Reinforced Steel Cap"
-msgstr "Укріплений сталева каска"
+msgstr "Укріплена сталева каска"
 
 msgid "Improved Steel Cap"
-msgstr "Удосконалений сталева каска"
+msgstr "Удосконалена сталева каска"
 
 msgid "Masterwork Steel Cap"
-msgstr "Майстерний сталева каска"
+msgstr "Майстерна сталева каска"
 
 msgid "Perfected Steel Cap"
-msgstr "Довершений сталева каска"
+msgstr "Довершена сталева каска"
 
 msgid "Guard Helmet"
 msgstr "Вартовий шолом"
@@ -3473,16 +3515,16 @@ msgid "Silver Seal"
 msgstr "Срібна печатка"
 
 msgid "Reinforced Silver Seal"
-msgstr "Укріплений срібна печатка"
+msgstr "Укріплена срібна печатка"
 
 msgid "Improved Silver Seal"
-msgstr "Удосконалений срібна печатка"
+msgstr "Удосконалена срібна печатка"
 
 msgid "Masterwork Silver Seal"
-msgstr "Майстерний срібна печатка"
+msgstr "Майстерна срібна печатка"
 
 msgid "Perfected Silver Seal"
-msgstr "Довершений срібна печатка"
+msgstr "Довершена срібна печатка"
 
 msgid "Wooden Focus"
 msgstr "Дерев’яний фокус"
@@ -3584,7 +3626,7 @@ msgid "Multiplies damage after primary hit quality on a successful independent c
 msgstr "Множить шкоду після визначення якості влучання, якщо окремий критичний кидок успішний. Базовий множник — 2. Броня та опори діють після нього."
 
 msgid "An evasion rating increases glancing hits: on natural 2–19 compare d20 + accuracy with 6 + rating / 10. Glancing hits deal half damage. Only natural 1 fully misses; natural 20 has full quality."
-msgstr "Рейтинг ухилення збільшує кількість ковзних ударів: за природних 2–19 порівнюється d20 + точність із 6 + рейтинг / 10. Ковзний удар завдає половину шкоди. Повний промах — лише природна 1; природна 20 дає повноцінне влучання."
+msgstr "Рейтинг ухилення збільшує кількість дотичних ударів: за природних 2–19 порівнюється d20 + точність із 6 + рейтинг / 10. Дотичний удар завдає половину шкоди. Повний промах — лише природна 1; природна 20 дає повноцінне влучання."
 
 msgid "Reduces physical hit damage only. The reduction is armor / (armor + 30 × physical hit damage). Larger hits receive less proportional protection.\n\nTyped resistances apply afterward. Armor does not reduce fire, cold or lightning damage."
 msgstr "Зменшує лише фізичну шкоду влучання. Частка зменшення: броня / (броня + 30 × фізична шкода). Від потужніших ударів броня захищає пропорційно слабше.\n\nПісля броні діють опори відповідним типам. Броня не зменшує вогонь, холод чи блискавку."
@@ -3599,7 +3641,7 @@ msgid "Critical d20 {0} + {1} · damage ×{2:0.##}"
 msgstr "Критичний d20 {0} + {1} · шкода ×{2:0.##}"
 
 msgid "Equipment requirements not met."
-msgstr "Не виконані вимоги до спорядження."
+msgstr "Не виконано вимоги до спорядження."
 
 msgid "Item lvl"
 msgstr "ilvl"
@@ -3662,7 +3704,7 @@ msgid "Luck and equipment drops"
 msgstr "Удача й випадіння спорядження"
 
 msgid "Gold always drops. Luck improves the chance of equipment and shifts the rarity table toward better items. For Sentinel, Luck 100 raises equipment chance from 45% to 69.75%, Rare from 4% to 7.76%, and Legendary from 0.1% to 0.1999%. The monster table shows your captured Luck. Slot and base weights and item-level gates stay unchanged. Opening the reference or picking up loot never rerolls a reward."
-msgstr "Золото випадає завжди. Удача підвищує шанс спорядження та зміщує розподіл рідкості на користь кращих предметів. Для Вартового удача 100 підвищує шанс предмета з 45% до 69.75%, рідкісного — з 4% до 7.76%, легендарного — з 0.1% до 0.1999%. Таблиця моба враховує Вашу зафіксовану удачу. Ваги слотів і баз та обмеження ilvl не змінюються. Перегляд довідника й підбір здобичі не перекидають результат."
+msgstr "Золото випадає завжди. Удача підвищує шанс спорядження та зміщує розподіл рідкості на користь кращих предметів. Для Вартового удача 100 підвищує шанс предмета з 45% до 69.75%, рідкісного — з 4% до 7.76%, легендарного — з 0.1% до 0.1999%. Таблиця ворога враховує вашу зафіксовану удачу. Ваги слотів і баз та обмеження ilvl не змінюються. Перегляд довідника й підбір здобичі не перекидають результат."
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. XP rewards and attribute-point awards are not configured yet."
 msgstr "Сила, спритність та інтелект потрібні для спорядження відповідних предметів, але самі не підвищують бойові показники. Удача покращує шанс випадіння, рідкість, ранги та якість афіксів і кількість золота. Максимальний рівень — 10. Досвід і очки характеристик за рівень ще не налаштовані."
@@ -3671,7 +3713,7 @@ msgid "Automatic and manual pickup"
 msgstr "Автоматичний і ручний підбір"
 
 msgid "In playable rounds, gold and items within 2.5 world units are picked up automatically. Gold needs no bag space. Items that do not fit stay on the ground; smaller items can still be picked up. Items you deliberately drop stay on the ground until you collect them manually with G, a click or dragging. Automatic pickup stops while paused, dragging or defeated. It never changes a captured item or gold amount."
-msgstr "У бойових раундах золото й предмети в радіусі 2.5 одиниці підбираються автоматично. Золото не займає місця в сумці. Предмети, які не вміщуються, залишаються на землі; менші предмети все одно можна підібрати. Речі, які Ви навмисно викинули, залишаються на землі до ручного підбору клавішею G, натисканням або перетягуванням. Автопідбір зупиняється під час паузи, перетягування та після загибелі. Він не змінює збережених властивостей предмета чи суми золота."
+msgstr "У бойових раундах золото й предмети в радіусі 2.5 одиниці підбираються автоматично. Золото не займає місця в сумці. Предмети, які не вміщуються, залишаються на землі; менші предмети все одно можна підібрати. Речі, які ви навмисно викинули, залишаються на землі до ручного підбору клавішею G, натисканням або перетягуванням. Автопідбір зупиняється під час паузи, перетягування та після загибелі. Він не змінює збережених властивостей предмета чи суми золота."
 
 msgid "Automatic gold pickup enabled."
 msgstr "Автопідбір золота увімкнено."
@@ -3704,7 +3746,7 @@ msgid "Effective health (EHP)"
 msgstr "Ефективне здоров’я (EHP)"
 
 msgid "Full-health estimate against a 10-point hit of each listed damage type, with accuracy +4. Each d20 face uses the actual hit quality, armor and typed resistance before averaging. Normalized so an unprotected character's EHP equals maximum health. Criticals, recovery, periodic damage and attack frequency are excluded. Armor protection varies with hit size; this is a reference comparison, not guaranteed survival."
-msgstr "Оцінка для повного здоров’я проти удару на 10 одиниць кожного вказаного типу з точністю +4. Для кожної грані d20 враховуються якість влучання, броня та опір, після чого обчислюється середня втрата здоров’я. Без захисту EHP дорівнює максимуму здоров’я. Крити, відновлення, періодична шкода та частота атак не враховуються. Захист броні залежить від сили удару: ця оцінка допомагає порівнювати спорядження, але не гарантує виживання."
+msgstr "Оцінка для повного здоров’я проти удару на 10 одиниць кожного вказаного типу з точністю +4. Для кожної грані d20 враховуються якість влучання, броня та опір, після чого обчислюється середня втрата здоров’я. Без захисту EHP дорівнює максимуму здоров’я. Критичні влучання, відновлення, періодична шкода та частота атак не враховуються. Захист броні залежить від сили удару: ця оцінка допомагає порівнювати спорядження, але не гарантує виживання."
 
 msgid "By damage type"
 msgstr "За типом шкоди"
@@ -3725,19 +3767,19 @@ msgid "One hit: 5 damage of each type, 10 total. Each component keeps its own re
 msgstr "Один удар: по 5 шкоди двох типів, разом 10. Для кожного типу враховуються його опір та округлення; броня зменшує сумарну фізичну частину. Значення розраховується для змішаного удару, а не як середнє двох окремих EHP."
 
 msgid "The character sheet shows the arithmetic average of the six individual damage types, with equal weight. Combined categories are separate 50/50 hits and do not count again in this average. All estimates use full health, 10 total incoming damage and a d20 bonus of +4. Criticals, recovery, periodic damage and attack frequency are excluded. Armor protection changes with hit size. An immune category is shown as infinity; an average containing infinity is also infinite."
-msgstr "У характеристиках показано середнє арифметичне EHP шести окремих типів шкоди з однаковою вагою. Комбіновані категорії — це окремі удари 50/50; вони не враховуються в середньому повторно. Усі оцінки розраховано для повного здоров’я, удару на 10 сумарної шкоди та бонусу d20 +4. Крити, відновлення, періодична шкода й частота атак не враховуються. Захист броні залежить від сили удару. За повної невразливості показано ∞; середнє, що містить ∞, теж дорівнює ∞."
+msgstr "У характеристиках показано середнє арифметичне EHP шести окремих типів шкоди з однаковою вагою. Комбіновані категорії — це окремі удари 50/50; вони не враховуються в середньому повторно. Усі оцінки розраховано для повного здоров’я, удару на 10 сумарної шкоди та бонусу d20 +4. Критичні влучання, відновлення, періодична шкода й частота атак не враховуються. Захист броні залежить від сили удару. За повної невразливості показано ∞; середнє, що містить ∞, теж дорівнює ∞."
 
 msgid "Accuracy improves the primary d20 roll, not damage. The character contribution is rounded down to an integer bonus and added to the attack's own bonus. Natural 1 still misses; natural 20 still has full hit quality."
-msgstr "Точність покращує основний кидок d20, але не шкоду. Внесок персонажа округлюється вниз до цілого бонусу й додається до власного бонусу атаки. Натуральна 1 залишається промахом, натуральна 20 — повним влучанням."
+msgstr "Точність покращує основний кидок d20, але не шкоду. Внесок персонажа округлюється вниз до цілого бонусу й додається до власного бонусу атаки. Природна 1 залишається промахом, природна 20 — повним влучанням."
 
 msgid "Evasion raises the glancing threshold: 6 + evasion / 10. On natural 2–19, a lower d20 + attack bonus deals half damage; otherwise it deals full damage. Evasion 100 gives threshold 16: against a +4 roll, natural 2–11 glance and 12–20 hit fully. Only natural 1 fully misses. Fractional evasion counts."
-msgstr "Ухилення підвищує поріг дотичного влучання: 6 + ухилення / 10. На натуральних 2–19 менший результат d20 + бонус атаки завдає половину шкоди, інакше — повну. Ухилення 100 дає поріг 16: проти бонусу +4 натуральні 2–11 дають дотичне влучання, а 12–20 — повне. Лише натуральна 1 є повним промахом. Дробове ухилення враховується."
+msgstr "Ухилення підвищує поріг дотичного влучання: 6 + ухилення / 10. На природних 2–19 менший результат d20 + бонус атаки завдає половину шкоди, інакше — повну. Ухилення 100 дає поріг 16: проти бонусу +4 природні 2–11 дають дотичне влучання, а 12–20 — повне. Лише природна 1 є повним промахом. Дробове ухилення враховується."
 
 msgid "Natural 1: miss, zero damage. Natural 20: full quality. On 2–19, d20 + attack bonus below 6 + evasion / 10 gives a glancing hit at 50% damage; otherwise 100%. Each component rounds up after quality. A separate critical roll can then increase damage before armor and resistances."
-msgstr "Натуральна 1 — промах без шкоди. Натуральна 20 — повне влучання. На 2–19 результат d20 + бонус атаки нижче за 6 + ухилення / 10 дає дотичне влучання з 50% шкоди, інакше — 100%. Після цього кожен компонент округлюється вгору. Окремий критичний кидок може збільшити шкоду до застосування броні та опорів."
+msgstr "Природна 1 — промах без шкоди. Природна 20 — повне влучання. На 2–19 результат d20 + бонус атаки нижче за 6 + ухилення / 10 дає дотичне влучання з 50% шкоди, інакше — 100%. Після цього кожен компонент округлюється вгору. Окремий критичний кидок може збільшити шкоду до застосування броні та опорів."
 
 msgid "Additional damage on a successful independent critical roll. +100% means double damage; +150% means 2.5 times damage. The displayed bonus is (critical multiplier - 1) × 100%. It applies after primary hit quality and before armor and resistances; it does not increase critical chance."
-msgstr "Додаткова шкода за успішного окремого критичного кидка. +100% означає подвійну шкоду, +150% — у 2.5 раза більшу. Показаний бонус = (критичний множник − 1) × 100%. Він застосовується після визначення якості влучання, до броні й опорів, та не збільшує шанс криту."
+msgstr "Додаткова шкода за успішного окремого критичного кидка. +100% означає подвійну шкоду, +150% — у 2.5 раза більшу. Показаний бонус = (критичний множник − 1) × 100%. Він застосовується після визначення якості влучання, до броні й опорів, та не збільшує імовірність критичного влучання."
 
 msgid "Chance to Poison on Hit"
 msgstr "Шанс отруїти при влучанні"
@@ -3770,7 +3812,7 @@ msgid "Poison applied to {0}"
 msgstr "Накладено отруєння на {0}"
 
 msgid "Successful hits roll the equipped weapon’s poison chance. Each application adds an independent stack: five pure-damage ticks, one per second, beginning after one second. Stacks have no count cap. Armor, resistances, criticals and outgoing damage bonuses do not change poison ticks. Higher affix tiers increase chance and eventually damage per stack."
-msgstr "Успішні влучання перевіряють шанс отруїти зі спорядженої зброї. Кожне накладання додає незалежний стак: п’ять спрацювань чистої шкоди, раз на секунду, перший — через секунду. Кількість стаків необмежена. Броня, опори, критичні удари й бонуси вихідної шкоди не змінюють спрацювання отруєння. Вищі ранги афікса підвищують шанс, а згодом і шкоду стака."
+msgstr "Успішні влучання перевіряють шанс отруїти зі спорядженої зброї. Кожне успішне накладання діє незалежно: п’ять спрацювань чистої шкоди з інтервалом в одну секунду; перше — через секунду. Кількість накладань необмежена. Броня, опори, критичні удари й бонуси вихідної шкоди не змінюють спрацювання отруєння. Вищі ранги афікса підвищують шанс, а згодом і шкоду накладання."
 
 msgid "{0} · {1}\nItem level {2}"
 msgstr "{0} · {1}\nРівень предмета {2}"
@@ -3818,13 +3860,13 @@ msgid "Reapplication refreshes only remaining time. Captured damage, slowing and
 msgstr "Повторне накладання оновлює лише залишок часу. Збережені шкода, уповільнення та ритм спрацювань не змінюються."
 
 msgid "Each application adds an independent stack with its own timer; stacks have no count cap."
-msgstr "Кожне накладання додає незалежний стак із власним таймером; кількість стаків необмежена."
+msgstr "Кожне накладання діє незалежно й має власний таймер; кількість накладань необмежена."
 
 msgid "Captured global and fire damage bonuses increase ticks; fire resistance reduces them. Armor and criticals do not affect ticks."
-msgstr "Збережені бонуси загальної та вогняної шкоди посилюють спрацювання; опір вогню зменшує їхню шкоду. Броня й крити не впливають на спрацювання."
+msgstr "Збережені бонуси загальної та вогняної шкоди посилюють спрацювання; опір вогню зменшує їхню шкоду. Броня й критичні влучання не впливають на спрацювання."
 
 msgid "Armor, resistances, criticals and ordinary hit-damage bonuses do not affect ticks. Dedicated status modifiers can improve damage, duration and frequency."
-msgstr "Броня, опори, крити та звичайні бонуси шкоди влучань не впливають на спрацювання. Окремі модифікатори стану можуть посилювати шкоду, тривалість і частоту."
+msgstr "Броня, опори, критичні влучання та звичайні бонуси шкоди влучань не впливають на спрацювання. Окремі модифікатори стану можуть посилювати шкоду, тривалість і частоту."
 
 msgid "Base movement slow: {0:0.##}%."
 msgstr "Базове уповільнення пересування: {0:0.##}%."
@@ -3851,7 +3893,7 @@ msgid "{0} ×{1} — Details"
 msgstr "{0} ×{1} — Докладніше"
 
 msgid "Active stacks: {0}"
-msgstr "Активних стаків: {0}"
+msgstr "Активних накладань: {0}"
 
 msgid "{0} × {1}"
 msgstr "{0} × {1}"
@@ -3890,7 +3932,7 @@ msgid "Item saved. Equipped stats updated."
 msgstr "Предмет збережено. Характеристики оновлено."
 
 msgid "Choose compatible, distinct affixes within the rarity limit and item level."
-msgstr "Оберіть сумісні афікси без повторів у межах ліміту рідкості та рівня предмета."
+msgstr "Оберіть сумісні афікси без повторів з урахуванням місткості рідкості та рівня предмета."
 
 msgid "Admin: edited {0}."
 msgstr "Адмін: змінено {0}."
@@ -3989,7 +4031,7 @@ msgid "Upgrade prices are not configured for this generation."
 msgstr "Ціни поліпшення для цього покоління не налаштовані."
 
 msgid "No compatible affix pool for this item and level."
-msgstr "Немає сумісного пулу афіксів для цього предмета й рівня."
+msgstr "Немає сумісного набору афіксів для цього предмета й рівня."
 
 msgid "Select an owned item below +10."
 msgstr "Виберіть власний предмет із посиленням нижче +10."
@@ -4085,10 +4127,10 @@ msgid "Choose one Common weapon. No class is locked. LMB: free basic attack. RMB
 msgstr "Оберіть одну звичайну зброю. Клас не фіксується. ЛКМ: основна атака без витрат мани. ПКМ: відскок із пострілом, ривок з ударом або ланцюгова блискавка — залежно від зброї."
 
 msgid "SKILLS"
-msgstr "НАВИЧКИ"
+msgstr "УМІННЯ"
 
 msgid "Skills"
-msgstr "Навички"
+msgstr "Уміння"
 
 msgid "Bow"
 msgstr "Лук"
@@ -4097,7 +4139,7 @@ msgid "Sword"
 msgstr "Меч"
 
 msgid "Wand"
-msgstr "Жезл"
+msgstr "Паличка"
 
 msgid "Arrow shot"
 msgstr "Постріл із лука"
@@ -4121,7 +4163,7 @@ msgid "Damage taken penalty"
 msgstr "Штраф до отримуваної шкоди"
 
 msgid "Skill upgrades are not available yet."
-msgstr "Прокачка навичок стане доступною пізніше."
+msgstr "Розвиток умінь стане доступним пізніше."
 
 msgid "Upgrade — coming later"
 msgstr "Покращити — згодом"
@@ -4199,7 +4241,7 @@ msgid "Total damage: {0}"
 msgstr "Загальна шкода: {0}"
 
 msgid "Skill base damage"
-msgstr "Базова шкода навички"
+msgstr "Базова шкода уміння"
 
 msgid "Critical damage"
 msgstr "Критична шкода"
@@ -4220,7 +4262,7 @@ msgid "Added flat damage: {0:+0;-0;0}"
 msgstr "Додаткова фіксована шкода: {0:+0;-0;0}"
 
 msgid "Actual recorded rolls and calculation order. ceil rounds upward. Skill scaling affects weapon-base damage; separate affix additions follow it."
-msgstr "Фактичні кидки й порядок розрахунку. ceil округлює вгору. Навичка посилює базову шкоду зброї; окремі бонуси афіксів додаються після цього."
+msgstr "Фактичні кидки й порядок розрахунку. ceil округлює вгору. Уміння посилює базову шкоду зброї; окремі бонуси афіксів додаються після цього."
 
 msgid "Attribute points: {0}"
 msgstr "Очки характеристик: {0}"
@@ -4241,19 +4283,19 @@ msgid "This item is not available yet."
 msgstr "Цей предмет поки недоступний."
 
 msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. XP and skill-point awards are not configured yet."
-msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Нагороди досвідом і очки навичок ще не налаштовані."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Нагороди досвідом і очки умінь ще не налаштовані."
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. XP and skill-point awards are not configured yet."
-msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик. Нагороди досвідом і очки навичок ще не налаштовані."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик. Нагороди досвідом і очки умінь ще не налаштовані."
 
 msgid "Skill points: {0}"
-msgstr "Очки навичок: {0}"
+msgstr "Очки умінь: {0}"
 
 msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. XP awards and skill upgrades are not configured yet."
-msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Кожен рівень після першого також дає 1 окреме очко навичок. Нагороди досвідом і поліпшення навичок ще не налаштовані."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Кожен рівень після першого також дає 1 окреме очко умінь. Нагороди досвідом і поліпшення умінь ще не налаштовані."
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. Each level after the first also awards 1 separate skill point. XP awards and skill upgrades are not configured yet."
-msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Нагороди досвідом і поліпшення навичок ще не налаштовані."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс випадіння спорядження, рідкість, ранги афіксів, якість і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко умінь. Нагороди досвідом і поліпшення умінь ще не налаштовані."
 
 msgid "Experience"
 msgstr "Досвід"
@@ -4316,10 +4358,10 @@ msgid "Hold to charge a powerful bolt. Early release deals half weapon-base dama
 msgstr "Утримуйте кнопку, щоб зарядити потужний снаряд. Достроковий постріл завдає половини базової шкоди зброї, підготовлений — подвійної. Швидкість атаки скорочує заряджання."
 
 msgid "The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."
-msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Перемоги над ворогами одразу дають досвід і підвищують рівень. Поліпшення навичок ще не налаштовані."
+msgstr "Поточна межа рівня — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко умінь. Зміна рівня автоматично не збільшує здоров’я, ману чи бойові параметри та не лікує. Перемоги над ворогами одразу дають досвід і підвищують рівень. Поліпшення умінь ще не налаштовані."
 
 msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."
-msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує випадіння спорядження, рідкість, ранги афіксів, якість і золото. Максимальний рівень — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко навичок. Перемоги одразу дають досвід і підвищують рівень. Поліпшення навичок ще не налаштовані."
+msgstr "Сила, Спритність та Інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує випадіння спорядження, рідкість, ранги афіксів, якість і золото. Максимальний рівень — 10. Кожен рівень після першого дає 2 очки характеристик та 1 окреме очко умінь. Перемоги одразу дають досвід і підвищують рівень. Поліпшення умінь ще не налаштовані."
 
 
 msgid "LEVEL UP!"
@@ -4331,7 +4373,7 @@ msgstr "Рівень {0}"
 
 
 msgid "Available points: {0} attribute · {1} skill"
-msgstr "Доступні очки: характеристики — {0} · навички — {1}"
+msgstr "Доступні очки: характеристики — {0} · уміння — {1}"
 
 
 msgid "Progression"
@@ -4395,7 +4437,7 @@ msgstr "Золото: ∞"
 
 
 msgid "Upgrade secondary attacks with skill points."
-msgstr "Поліпшуйте додаткові атаки за очки навичок."
+msgstr "Поліпшуйте додаткові атаки за очки умінь."
 
 
 msgid "UPGRADES"
@@ -4411,7 +4453,7 @@ msgstr "Наступний ранг: {0}"
 
 
 msgid "Upgrade · 1 skill point"
-msgstr "Поліпшити · 1 очко навичок"
+msgstr "Поліпшити · 1 очко умінь"
 
 
 msgid "Maximum rank"
@@ -4419,7 +4461,7 @@ msgstr "Максимальний ранг"
 
 
 msgid "Not enough skill points."
-msgstr "Недостатньо очок навичок."
+msgstr "Недостатньо очок умінь."
 
 
 msgid "Character state changed. Try the upgrade again."
@@ -4427,15 +4469,15 @@ msgstr "Стан персонажа змінився. Спробуйте пол�
 
 
 msgid "Upgraded {0} to rank {1}."
-msgstr "Навичку «{0}» поліпшено до рангу {1}."
+msgstr "Уміння «{0}» поліпшено до рангу {1}."
 
 
 msgid "Exposed: +{0:0.##}% damage taken"
-msgstr "Вразливість: +{0}% отримуваної шкоди"
+msgstr "Вразливість: +{0:0.##}% отримуваної шкоди"
 
 
 msgid "Lunge distance: {0:0.##} m"
-msgstr "Дальність ривка: {0} м"
+msgstr "Дальність ривка: {0:0.##} м"
 
 
 msgid "Lightning jumps: {0}"
@@ -4457,13 +4499,13 @@ msgid "Each rank adds one lightning jump, 0.5 m initial range and 0.25 m jump ra
 msgstr "Кожен ранг додає один перехід блискавки, 0.5 м початкової дальності та 0.25 м дальності переходу."
 
 msgid "Green parameters improve with rank. Return one rank to recover one skill point."
-msgstr "Зелені параметри зростають із рангом. Поверніть один ранг, щоб отримати назад одне очко навичок."
+msgstr "Зелені параметри зростають із рангом. Поверніть один ранг, щоб отримати назад одне очко умінь."
 
 msgid "Return 1 rank · +1 skill point"
-msgstr "Повернути 1 ранг · +1 очко навичок"
+msgstr "Повернути 1 ранг · +1 очко умінь"
 
 msgid "Returned 1 rank of {0}. Refunded 1 skill point."
-msgstr "Повернуто 1 ранг навички «{0}» та 1 очко навичок."
+msgstr "Повернуто 1 ранг уміння «{0}» та 1 очко умінь."
 
 msgid "Lightning jumps: {0} · Initial range: {1:0.##} m · Jump range: {2:0.##} m"
 msgstr "Переходи блискавки: {0} · Початкова дальність: {1:0.##} м · Дальність переходу: {2:0.##} м"
@@ -4814,7 +4856,7 @@ msgid "Each affix has its own tier and roll range. T1 is strongest and T7 weakes
 msgstr "Кожен афікс має власний ранг і діапазон значень. T1 — найсильніший, T7 — найслабший. Доступні ранги залежать від рівня предмета; рідкість визначає місткість, але не гарантує ранг."
 
 msgid "Live drops use first-generation bases. Item level is 10 × generation + 10 × rarity index + enhancement. Enemy level improves rewards without unlocking later base generations."
-msgstr "У поточній здобичі використовуються бази першого покоління. Рівень предмета: 10 × покоління + 10 × індекс рідкості + заточка. Рівень ворога покращує нагороди, але не відкриває наступні покоління баз."
+msgstr "У поточній здобичі використовуються бази першого покоління. Рівень предмета: 10 × покоління + 10 × індекс рідкості + посилення. Рівень ворога покращує нагороди, але не відкриває наступні покоління баз."
 
 msgid "The map shows absolute drop probabilities after enemy level, map factors and current Luck. Epic or Legendary worn equipment can boost the matching rarity; an item is still generated separately. Probabilities remain normalized."
 msgstr "Карта показує абсолютні шанси здобичі з урахуванням рівня ворогів, параметрів карти та поточної Удачі. Епічне або легендарне спорядження ворога може підвищити шанс відповідної рідкості; предмет усе одно генерується окремо. Сума шансів залишається 100%."
@@ -4859,7 +4901,7 @@ msgid "Quick save"
 msgstr "Швидке збереження"
 
 msgid "Benchmark"
-msgstr "Бенчмарк"
+msgstr "Тест швидкодії"
 
 msgid "Stop"
 msgstr "Зупинити"
@@ -4871,7 +4913,7 @@ msgid "Performance benchmark"
 msgstr "Тест продуктивності"
 
 msgid "Combat benchmark · real weapon skills · about 45 seconds"
-msgstr "Бойовий тест · справжні навички зброї · близько 45 секунд"
+msgstr "Бойові уміння зброї · тест швидкодії · близько 45 секунд"
 
 msgid "Standard · 6 / 18 / 36 combatants"
 msgstr "Звичайний · 6 / 18 / 36 учасників бою"
@@ -4886,7 +4928,7 @@ msgid "Frame time · 0–100 ms · lines: 60 / 30 FPS"
 msgstr "Час кадру · 0–100 мс · лінії: 60 / 30 FPS"
 
 msgid "Game enemies with swords, bows and wands; primary and secondary skills, real shadows.\nEach stage: 5s warm-up + 10s measurement. Stops after 3s below 10 FPS or a 1s frame.\nVSync is temporarily off; FPS is capped at 240. Settings are restored after the test.\nKeep the game in the foreground. Reports stay on this PC."
-msgstr "Ігрові вороги з мечами, луками й посохами; основні та вторинні навички, справжні тіні.\nНа етап: 5 с прогріву + 10 с вимірювання. Зупинка: 3 с нижче 10 FPS або кадр від 1 с.\nVSync тимчасово вимкнено; ліміт 240 FPS. Після тесту налаштування відновлюються.\nНе згортайте гру. Звіти залишаються на цьому ПК."
+msgstr "Ігрові вороги з мечами, луками й паличками; основні та вторинні уміння, справжні тіні.\nНа етап: 5 с прогріву + 10 с вимірювання. Зупинка: 3 с нижче 10 FPS або кадр від 1 с.\nVSync тимчасово вимкнено; ліміт 240 FPS. Після тесту налаштування відновлюються.\nНе згортайте гру. Звіти залишаються на цьому ПК."
 
 msgid "Run benchmark"
 msgstr "Запустити тест"
@@ -4895,7 +4937,7 @@ msgid "Open report folder"
 msgstr "Відкрити теку звіту"
 
 msgid "A rendered window is required. Headless results are not a GPU benchmark."
-msgstr "Потрібне вікно з відображенням графіки. Режим headless не перевіряє GPU."
+msgstr "Потрібне вікно з відображенням графіки. Режим без графіки не перевіряє GPU."
 
 msgid "Benchmark complete"
 msgstr "Тест завершено"
@@ -4922,7 +4964,7 @@ msgid "{0:0.00} ms"
 msgstr "{0:0.00} мс"
 
 msgid "FPS {0:0} · Frame {1:0.00} ms\nCPU (game) {2:0.0}% · RAM {3:0} MiB\nGPU render {4} · Draw calls {5:0}"
-msgstr "FPS {0:0} · Кадр {1:0.00} мс\nCPU (гра) {2:0.0}% · RAM {3:0} МіБ\nРендер GPU {4} · Виклики малювання {5:0}"
+msgstr "FPS {0:0} · Кадр {1:0.00} мс\nCPU (гра) {2:0.0}% · RAM {3:0} МіБ\nОбробка GPU {4} · Виклики малювання {5:0}"
 
 msgid "Partial"
 msgstr "Частково"
@@ -4976,10 +5018,28 @@ msgid "Could not load this save. The file is missing, damaged or incompatible."
 msgstr "Не вдалося завантажити збереження. Файл відсутній, пошкоджений або несумісний."
 
 msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. HP recovery rounds upward and stops at maximum health. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
-msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Відновлення HP округлюється вгору до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."
+msgstr "Відновлює відсоток фактично втраченого ворогом здоров’я після захисту, без надлишкової шкоди. Відновлення здоров’я округлюється вгору до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодична шкода, шкода собі та загиблі нападники не дають відновлення."
 
 msgid "Restores a percentage of enemy HP actually lost to each hit after defenses, excluding overkill. Fractional mana is retained and recovery stops at maximum mana. Equipped bonuses add together, up to 100%. Misses, periodic damage, self-damage and defeated attackers give no recovery."
-msgstr "Відновлює відсоток фактично втраченого ворогом HP після захисту, без надлишкового урону. Дробова мана зберігається до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодичний урон, урон собі та загиблі нападники не дають відновлення."
+msgstr "Відновлює відсоток фактично втраченого ворогом здоров’я після захисту, без надлишкової шкоди. Дробова мана зберігається до максимуму. Бонуси спорядження додаються до 100%. Промахи, періодична шкода, шкода собі та загиблі нападники не дають відновлення."
+
+msgid "Middle-click a living target to select it. Middle-click it again or the ground to clear selection. Left and right clicks use weapon attacks outside interface windows. The top bar shows the selected target and its health. Overhead bars can be changed in Settings."
+msgstr "Натисніть середню кнопку миші на живій цілі, щоб вибрати її. Повторне натискання на цілі або землі скидає вибір. Ліва й права кнопки поза вікнами інтерфейсу виконують атаки зброєю. Верхня панель показує вибрану ціль і її здоров’я. Смуги над персонажами можна змінити в налаштуваннях."
+
+msgid "Each weapon provides a free primary attack and a secondary skill with a mana cost and cooldown. Bows shoot arrows and retreating shots; swords swing and lunge; wands charge bolts and cast chain lightning. Secondary skills can be upgraded to rank five with skill points earned through levels. The two remaining action slots are locked."
+msgstr "Кожна зброя має безкоштовну основну атаку й додаткове вміння з витратами мани та часом відновлення. Луки випускають стріли та виконують відскок із пострілом; мечі завдають змахів і ударів із ривком; палички заряджають снаряди й створюють ланцюгову блискавку. Додаткові вміння можна поліпшувати до п’ятого рангу за очки, отримані з підвищенням рівня. Дві інші комірки дій заблоковано."
+
+msgid "Starting a new game or restarting creates a fresh character and run. Map entrances autosave; Save game in the pause menu and F5 keep separate manual and quick-save slots. Load restores the captured battle, equipment, inventory positions and route. Combat history and pinned cards are not restored. Presentation settings are stored separately."
+msgstr "Нова гра або перезапуск створює нового персонажа й забіг. На вході до карти гра зберігається автоматично; кнопка «Зберегти гру» в меню паузи та клавіша F5 створюють окремі ручне й швидке збереження. Завантаження відновлює записаний стан бою, спорядження, розміщення предметів та маршрут. Історія бою й закріплені картки не відновлюються. Налаштування інтерфейсу зберігаються окремо."
+
+msgid "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points and 1 skill point. Monster defeats award experience immediately. Secondary skills can be upgraded to rank five and refunded one rank at a time."
+msgstr "Сила, спритність та інтелект є вимогами спорядження й не дають прямих бойових бонусів. Удача покращує шанс отримати спорядження, його рідкість, ранги та якість афіксів і кількість золота. Максимальний рівень персонажа — 10. Кожен рівень після першого дає 2 очки характеристик та 1 очко умінь. За переможених ворогів одразу нараховується досвід. Додаткові вміння можна поліпшити до п’ятого рангу або повернути по одному рангу разом із витраченим очком."
+
+msgid "{0}  Sell item"
+msgstr "{0}  Продати предмет"
+
+msgid "{0} gold"
+msgstr "{0} зол."
 
 msgid "Closes in with a sword and uses a lunging secondary attack."
 msgstr "Зближується з мечем і використовує додаткову атаку з ривком."
@@ -5019,3 +5079,210 @@ msgstr "Кидків спорядження: {0}"
 
 msgid "Probabilities below are per equipment roll."
 msgstr "Нижче вказано шанси за один кидок спорядження."
+
+msgid "Darkness: visibility around you and luminous attacks"
+msgstr "Темрява: видимість навколо вас і світних атак"
+
+msgid "Display and sound"
+msgstr "Зображення та звук"
+
+msgid "Atmosphere"
+msgstr "Атмосфера"
+
+msgid "Controls"
+msgstr "Керування"
+
+msgid "Sandbox"
+msgstr "Пісочниця"
+
+msgid "Atmospheric lighting"
+msgstr "Атмосферне освітлення"
+
+msgid "Fog density"
+msgstr "Щільність туману"
+
+msgid "Volumetric fog (Forward+)"
+msgstr "Об’ємний туман (Forward+)"
+
+msgid "Weather"
+msgstr "Погода"
+
+msgid "Map atmosphere"
+msgstr "За тематикою карти"
+
+msgid "Clear"
+msgstr "Ясно"
+
+msgid "Rain"
+msgstr "Дощ"
+
+msgid "Ash"
+msgstr "Попіл"
+
+msgid "Mist"
+msgstr "Імла"
+
+msgid "Weather intensity"
+msgstr "Інтенсивність погоди"
+
+msgid "Exposure"
+msgstr "Експозиція"
+
+msgid "Bloom"
+msgstr "Світіння"
+
+msgid "Dynamic shadows"
+msgstr "Динамічні тіні"
+
+msgid "Interface style"
+msgstr "Оформлення інтерфейсу"
+
+msgid "Iron and ash"
+msgstr "Залізо та попіл"
+
+msgid "Ember"
+msgstr "Жар"
+
+msgid "Moonlit"
+msgstr "Місячне світло"
+
+msgid "The old frontier"
+msgstr "Старе пограниччя"
+
+msgid "Steel, silence and a fading light."
+msgstr "Сталь, тиша й згасаюче світло."
+
+msgid "Iron and ash: neutral charcoal, aged metal, restrained serif headings."
+msgstr "Залізо та попіл: нейтральне вугілля, старий метал і стримані заголовки із засічками."
+
+msgid "Ember: warmer stone, copper edges and softly cut corners."
+msgstr "Жар: теплий камінь, мідні краї та м’яко зрізані кути."
+
+msgid "Moonlit: blue-black panels, silver accents and sharp borders."
+msgstr "Місячне світло: синьо-чорні панелі, срібні акценти й чіткі рамки."
+
+msgid "Cheat mode"
+msgstr "Режим читів"
+
+msgid "Enables local admin tools (F3): items, stats, enemies and progression. Changes made there affect the current run and its saves."
+msgstr "Відкриває інструменти адміністратора (F3): предмети, характеристики, ворогів і прогрес. Зміни впливають на поточне проходження та його збереження."
+
+msgid "Press a key or mouse button. Escape cancels. Conflicts are rejected."
+msgstr "Натисніть клавішу або кнопку миші. Escape скасовує. Конфлікти не допускаються."
+
+msgid "This key is reserved for system commands."
+msgstr "Цю клавішу зарезервовано для системних команд."
+
+msgid "Already assigned: {0}"
+msgstr "Уже призначено: {0}"
+
+msgid "Move forward"
+msgstr "Рух уперед"
+
+msgid "Move backward"
+msgstr "Рух назад"
+
+msgid "Move left"
+msgstr "Рух ліворуч"
+
+msgid "Move right"
+msgstr "Рух праворуч"
+
+msgid "Skill 3"
+msgstr "Уміння 3"
+
+msgid "Skill 4"
+msgstr "Уміння 4"
+
+msgid "Pick up items"
+msgstr "Підібрати предмети"
+
+msgid "Automatic gold pickup"
+msgstr "Автопідбір золота"
+
+msgid "Select target"
+msgstr "Вибрати ціль"
+
+msgid "Sell item"
+msgstr "Продати предмет"
+
+msgid "Item details"
+msgstr "Відомості про предмет"
+
+msgid "Zoom in"
+msgstr "Наблизити"
+
+msgid "Zoom out"
+msgstr "Віддалити"
+
+msgid "Search name or base ID"
+msgstr "Пошук за назвою або ID бази"
+
+msgid "All slots"
+msgstr "Усі слоти"
+
+msgid "Name A-Z"
+msgstr "За назвою"
+
+msgid "Slot, then name"
+msgstr "За слотом і назвою"
+
+msgid "No matching items"
+msgstr "Предметів не знайдено"
+
+msgid "Beyond the last light."
+msgstr "За межею останнього світла."
+
+msgid "Game"
+msgstr "Гра"
+
+msgid "Graphics"
+msgstr "Графіка"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Display"
+msgstr "Зображення"
+
+msgid "Post-processing"
+msgstr "Постобробка"
+
+msgid "Effects"
+msgstr "Ефекти"
+
+msgid "Experimental character models"
+msgstr "Експериментальні моделі персонажів"
+
+msgid "3D render scale"
+msgstr "Масштаб 3D-рендерингу"
+
+msgid "Frame limit (0 = unlimited)"
+msgstr "Ліміт FPS (0 — без обмежень)"
+
+msgid "Anti-aliasing"
+msgstr "Згладжування"
+
+msgid "Off"
+msgstr "Вимкнено"
+
+msgid "Effects draw distance"
+msgstr "Дальність промальовування ефектів"
+
+msgid "Weather coverage radius"
+msgstr "Радіус погодних ефектів"
+
+msgid "Weather on the ground"
+msgstr "Погодні ефекти на землі"
+
+msgid "Snow"
+msgstr "Сніг"
+
+msgid "No saved runs yet."
+msgstr "Збережених проходжень ще немає."
+
+msgid "{0}\nMap {1}/6 · Wave {2}/{3}"
+msgstr "{0}\nКарта {1}/6 · Хвиля {2}/{3}"
+
+msgid "Continue"
+msgstr "Продовжити"

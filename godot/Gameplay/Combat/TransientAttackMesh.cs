@@ -40,6 +40,7 @@ internal partial class TransientAttackMesh : MeshInstance3D
 
     internal void Fade(double lifetime)
     {
+        Gameplay.Presentation.EffectDrawDistance.Register(this);
         _fade = CreateTween();
         _fade.TweenProperty(_ownedMaterial, "albedo_color:a", 0f, lifetime);
         _fade.TweenCallback(Callable.From(QueueFree));

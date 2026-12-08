@@ -95,7 +95,10 @@ separate locomotion-state enum. Zero intent brakes; `StopHorizontalMotion`
 immediately clears horizontal velocity and intent while preserving vertical
 velocity. The controller uses that explicit stop when defeated, so gravity
 continues and held movement cannot restart motion until recovery.
-Application remains authoritative for launch refusal, resources and cooldowns.
+Walking uses 72 world units/s² acceleration, 120 when reversing and 96 for
+braking. These internal constants keep the default speed of 6 responsive without
+adding player settings. Application remains authoritative for launch refusal,
+resources and cooldowns.
 
 `CommandProcessor.CommandLifetime` is a read-only placeholder, currently null.
 Age-based queue expiry is not implemented; its duration, clock and retry policy
@@ -175,6 +178,8 @@ The visual gauge ends and automatically fires after that time plus `chargeGrace`
 (base 0.2 seconds), without a readiness indicator. Button release before full
 power selects the captured ×0.5 payload; later release selects ×2. The gauge
 and growing arcane charge visual use paused physics time.
+The charge orb follows the weapon tip: the experimental wizard uses a marker on
+the animated staff, while primitive equipment uses its wand-tip position.
 
 `ChargedWeaponDelivery` is host-owned preparation, not an admitted attack.
 `AttackStartStatus.Charging` carries no instance, costs or committed cooldown.
@@ -330,14 +335,15 @@ captured pending queue when placement is blocked and retries without rerolling.
 
 ## Sandbox tools
 
-F3 opens the live admin panel in Debug builds, or Release launched with
-`-- --admin`, and pauses the shared game clock until the panel closes. In run mode,
+F3 opens the live admin panel after enabling Settings → Sandbox → Cheat mode,
+or when launched with `-- --admin`, and pauses the shared game clock until the panel closes. In run mode,
 World → Skip current map completes the map without skipped-enemy rewards and
 enables Finish map to open the route graph. The enemy spawner offers Raider, Sentinel, Invoker and Warden roles, levels
 1–50, released first-generation role weapons/helmets and worn-item rarity.
 The boss retains its own equipment-free profile. Requests capture their
 settings while the tools are paused and spawn after closing the panel.
-The item catalog retains twelve authored entries. Generated admin items receive unique identities;
+The item catalog offers released first-generation bases with search, slot filters
+and sorting. Generated admin items receive unique identities;
 full bags leave them on the ground. Stat edits replace non-equipment base inputs
 through the canonical adapter and preserve equipped contributions. Sandbox
 enemy spawning is queued for the next physics step, uses validated placement
@@ -446,3 +452,104 @@ each tick and its captured inputs while keeping the last attack's d20 display.
 attack diagnostic report. No weapon-property pipeline stage is introduced.
 
 For automated checks, see [Verification](README.md#verification).
+
+## Procedural combat lighting
+
+`WorldPresentation` adds a warm player lantern, HDR glow and texture-free animated
+status shells. Poison uses green motes, ignite uses rising orange streaks with a
+local fire light, and bleed uses red trails. Combined statuses remain visible;
+auras follow authoritative state and disappear on removal or defeat. These are
+presentation effects and do not change status balance.
+
+Arcane bolts carry blue local lights; lightning contacts briefly illuminate the
+impact area. Ordinary arrows and sword swings retain their existing presentation.
+
+Run maps accept `darkness: true` in `Content/Runs/run-rules.json` (Royal ruins uses
+it). The modifier travels with the map in route saves and appears in destination
+previews. Darkness reduces ambient/sun light and uses a soft screen mask below
+the HUD, revealing areas around the player and active lights. Overhead bars are
+hidden outside light range. This is radius-based visibility, without wall-aware
+fog of war. Up to 32 local light sources contribute to the mask; the player lantern avoids self-shadowing, while directed scene lights cast shadows. Bloom requires a renderer supporting
+environment glow; local lighting and the mask work independently of bloom.
+
+## Standalone effect previews
+
+Open any scene below in Godot and press **F6** (Run Current Scene):
+
+- `res://Diagnostics/EffectsPreview/StatusEffectsPreview.tscn`: clean, poison,
+  ignite, bleed, combined and exposed-target samples side by side.
+- `res://Diagnostics/EffectsPreview/AttackLightingPreview.tscn`: repeating
+  lightning impacts and a moving arcane bolt with a fading trail.
+- `res://Diagnostics/EffectsPreview/AtmospherePreview.tscn`: directed lighting,
+  weather and mist with access to the same atmosphere/interface settings.
+- `res://Diagnostics/EffectsPreview/ArenaPreview.tscn`: the four production
+  arena environments, with theme buttons, WASD panning, wheel zoom, R to reset
+  the view and access to graphics/weather settings.
+- `res://Diagnostics/EffectsPreview/DarknessPreview.tscn`: move the lantern
+  to inspect visibility around stationary fire and moving attack lights.
+
+These scenes run independently of the main menu, combat session and run saves.
+They reuse the production status/darkness shaders, lightning presentation and
+arcane bolt geometry/light factory. The bolt follows a preview path rather than
+performing combat collision or damage. Status samples are fixed visual inputs.
+
+Use **1/2/3/4** or the buttons to switch previews, **WASD/arrows** to move the
+lantern, **mouse wheel** to zoom, and **Space** to replay lightning. Controls
+also toggle darkness, bloom and repeating attacks. Bloom needs Forward+ or
+another renderer with environment glow support.
+
+Direct launch example:
+
+```powershell
+godot --path godot res://Diagnostics/EffectsPreview/DarknessPreview.tscn
+```
+
+`AtmosphereRig` owns map lighting and cosmetic weather without changing AI,
+combat or spawn rules. Courtyard/boss maps use mist, crossings ash, barricades
+rain unless overridden. Forward+ adds a procedural FogVolume with drifting
+height-decaying density. Other renderers keep ordinary fog; rain/ash use untextured
+primitive particles around the player. Weather has no gameplay damage or slowing.
+The exposed-target shader follows the bow secondary's DamageTaken effect identity
+and disappears on effect removal or defeat. Player lantern shadows are disabled
+to prevent the actor from casting a black circular shadow into its own light.
+
+## Experimental models, effect range and weather surfaces
+
+The [branch-local Drive model experiment](../godot/Experimental/DriveModels/README.md)
+uses three supplied Quaternius glTF characters. `ModelGallery.tscn` previews their
+clips independently; gameplay selects their appearance through the existing weapon
+branch without changing physics or combat calculations.
+
+`EffectsDistance` (20–150 world units) controls visual-effect geometry visibility,
+local-light fading, fog volume extent and volumetric fog length. `WeatherDistance`
+(10–75) separately sets weather emission coverage and its matching visibility AABB;
+particle counts scale with coverage up to a fixed budget of 4000. This avoids a
+fixed emission box or stale culling bounds when extending the weather range.
+These are presentation limits; gameplay targeting and attack reach are unchanged.
+
+The run floor and standalone weather preview share a procedural ground material:
+rain adds wet patches with ripple normals and low roughness; snow changes coverage
+and albedo; ash adds a dull deposit. Clear weather removes those treatments. The
+Ground weather toggle disables them independently. These are cosmetic current-
+weather treatments, without persistent accumulation, collision changes or SSR.
+
+## Arena environment geometry
+
+`RunMapBuilder` composes the run's existing floor, boundary walls and cover with
+`ArenaDressing`. The decoration uses original procedural geometry and flat
+materials: capped stone walls, broken columns, a gate and distant towers, masonry
+seams, iron details, rubble beyond the boundary and wall-mounted braziers. Repeated
+pieces are combined into five material batches per map. No texture files or new
+third-party assets are required.
+
+Courtyard floors have restrained circular inlays, crossings a broad segmented
+causeway, barricades iron spikes over their existing cover, and the boss arena a
+larger ritual circle. The floor shader adds staggered paving joints and subtle
+per-stone color variation before applying the existing weather treatment. The
+standalone atmosphere sample retains its plain floor.
+
+The decoration adds no collision bodies. The original map dimensions, cover
+positions, navigation, spawns and combat telegraphs remain authoritative. Solid
+props sit beyond the boundary, above wall height or against existing cover;
+floor inlays are cosmetic. Brazier lights use the existing effect-distance fade
+and participate in darkness visibility alongside the player and luminous attacks.

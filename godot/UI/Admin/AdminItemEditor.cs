@@ -28,6 +28,9 @@ public partial class AdminItemEditor : Control
     private GameBootstrap _runtime;
     private GreyboxArena _arena;
     private OptionButton _items;
+    private LineEdit _search;
+    private OptionButton _slotFilter;
+    private OptionButton _sort;
     private OptionButton _rarity;
     private SpinBox _level;
     private Label _caption;
@@ -42,9 +45,25 @@ public partial class AdminItemEditor : Control
     /// <inheritdoc />
     public override void _Ready()
     {
-        _items = UiLayout.Place(this, new OptionButton { Name = "Item", FitToLongestItem = false }, new Rect2(0, 0, 660, 36));
+        _search = UiLayout.Place(this, new LineEdit { Name = "Search", PlaceholderText = L.Text("Search name or base ID") }, new Rect2(0, 0, 240, 38));
+        _slotFilter = UiLayout.Place(this, new OptionButton { Name = "SlotFilter", FitToLongestItem = false }, new Rect2(250, 0, 190, 38));
+        foreach (var slot in new[] { "All slots", "Weapon", "Body armor", "Helmet", "Boots", "Offhand", "Amulet", "Ring" })
+        {
+            _slotFilter.AddItem(L.Text(slot));
+        }
+
+        _sort = UiLayout.Place(this, new OptionButton { Name = "Sort", FitToLongestItem = false }, new Rect2(450, 0, 210, 38));
+        foreach (var order in new[] { "Name A-Z", "Slot, then name", "Item level", "Generation" })
+        {
+            _sort.AddItem(L.Text(order));
+        }
+
+        _search.TextChanged += _ => RefreshItems();
+        _slotFilter.ItemSelected += _ => RefreshItems();
+        _sort.ItemSelected += _ => RefreshItems();
+        _items = UiLayout.Place(this, new OptionButton { Name = "Item", FitToLongestItem = false }, new Rect2(0, 50, 660, 36));
         _items.ItemSelected += _ => SelectItem();
-        _caption = UiLayout.Place(this, UiLayout.Text(L.Text(EditExisting ? "Drop an inventory item here to edit it." : "Choose a base, rarity and affixes."), 14), new Rect2(0, 42, 560, 34));
+        _caption = UiLayout.Place(this, UiLayout.Text(L.Text(EditExisting ? "Drop an inventory item here to edit it." : "Choose a base, rarity and affixes."), 14), new Rect2(0, 92, 560, 34));
         _drop = new ItemCell
         {
             Name = "DropTarget",
@@ -52,28 +71,28 @@ public partial class AdminItemEditor : Control
                 && _runtime.CombatState.ReadEquipment(_arena.Player.CombatantId).OwnedItems.ContainsKey(id),
             Receive = id => LoadOwnedItem(id)
         };
-        UiLayout.Place(this, _drop, new Rect2(584, 42, 76, 68));
+        UiLayout.Place(this, _drop, new Rect2(584, 92, 76, 68));
         _drop.Visible = EditExisting;
-        UiLayout.Place(this, UiLayout.Text(L.Text("Rarity"), 14), new Rect2(0, 82, 78, 30));
-        _rarity = UiLayout.Place(this, new OptionButton { Name = "Rarity", FitToLongestItem = false }, new Rect2(80, 80, 220, 36));
+        UiLayout.Place(this, UiLayout.Text(L.Text("Rarity"), 14), new Rect2(0, 132, 78, 30));
+        _rarity = UiLayout.Place(this, new OptionButton { Name = "Rarity", FitToLongestItem = false }, new Rect2(80, 130, 220, 36));
 
         foreach (var rarity in Enum.GetValues<ItemRarity>())
         {
             _rarity.AddItem(L.Text(rarity.ToString()), (int)rarity);
         }
 
-        UiLayout.Place(this, UiLayout.Text(L.Text("Rank gate"), 12), new Rect2(310, 82, 110, 30));
-        _level = UiLayout.Place(this, new SpinBox { Name = "ItemLevel", MinValue = 1, MaxValue = 100, Step = 1, Value = 1 }, new Rect2(420, 80, 120, 36));
+        UiLayout.Place(this, UiLayout.Text(L.Text(EditExisting ? "Rank gate" : "Item level"), 12), new Rect2(310, 132, 110, 30));
+        _level = UiLayout.Place(this, new SpinBox { Name = "ItemLevel", MinValue = 1, MaxValue = 100, Step = 1, Value = 1 }, new Rect2(420, 130, 120, 36));
         _rarity.ItemSelected += _ => RebuildRows();
         _level.ValueChanged += _ => RebuildRows();
-        UiLayout.Place(this, UiLayout.Text(L.Text("Affix"), 14, HonorTheme.Muted), new Rect2(0, 126, 360, 26));
-        UiLayout.Place(this, UiLayout.Text(L.Text("Tier"), 14, HonorTheme.Muted), new Rect2(390, 126, 110, 26));
-        UiLayout.Place(this, UiLayout.Text(L.Text("Quality %"), 14, HonorTheme.Muted), new Rect2(530, 126, 125, 26));
-        var scroll = UiLayout.Place(this, new ScrollContainer { Name = "AffixScroll", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(0, 156, 660, 328));
+        UiLayout.Place(this, UiLayout.Text(L.Text("Affix"), 14, HonorTheme.Muted), new Rect2(0, 176, 360, 26));
+        UiLayout.Place(this, UiLayout.Text(L.Text("Tier"), 14, HonorTheme.Muted), new Rect2(390, 176, 110, 26));
+        UiLayout.Place(this, UiLayout.Text(L.Text("Quality %"), 14, HonorTheme.Muted), new Rect2(530, 176, 125, 26));
+        var scroll = UiLayout.Place(this, new ScrollContainer { Name = "AffixScroll", HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, new Rect2(0, 206, 660, 328));
         _rows = new VBoxContainer { Name = "AffixRows", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(_rows);
-        _apply = UiLayout.Place(this, UiLayout.Button(L.Text(EditExisting ? "Save item" : "Create item"), Apply, true), new Rect2(0, 498, 660, 42));
+        _apply = UiLayout.Place(this, UiLayout.Button(L.Text(EditExisting ? "Save item" : "Create item"), Apply, true), new Rect2(0, 548, 660, 42));
         _apply.Name = "Apply";
         _apply.Disabled = true;
     }
@@ -97,14 +116,34 @@ public partial class AdminItemEditor : Control
             _rarity.SetItemText((int)rarity, L.Text(rarity.ToString()));
         }
 
+        RefreshItems();
+    }
+
+    private void RefreshItems()
+    {
+        if (_runtime is null)
+        {
+            return;
+        }
+
+        var previous = _items.Selected >= 0 && _items.Selected < _itemIds.Length ? _itemIds[_items.Selected] : null;
+        _items.Clear();
+        var needle = _search.Text.Trim();
+        var slots = new[] { "", "weapon", "body", "helmet", "boots", "offhand", "amulet", "ring" };
+        var slot = slots[_slotFilter.Selected];
         if (EditExisting)
         {
-            var owned = _runtime.CombatState.ReadEquipment(_arena.Player.CombatantId).OwnedItems.Values.ToArray();
+            var owned = _runtime.CombatState.ReadEquipment(_arena.Player.CombatantId).OwnedItems.Values
+                .Where(item => (string.IsNullOrEmpty(slot) || GameLootCatalog.Bases.Any(entry => entry.GetProperty("id").GetString() == item.Base.Id && entry.GetProperty("slot").GetString() == slot))
+                    && (ItemPresentation.Name(item).Contains(needle, StringComparison.CurrentCultureIgnoreCase) || item.Base.Id.Contains(needle, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(item => _sort.Selected == 2 ? item.ItemLevel : _sort.Selected == 3 ? item.Base.Generation : 0)
+                .ThenBy(item => _sort.Selected == 1 ? ItemPresentation.Slot(item, _runtime.CombatState.ReadEquipment(_arena.Player.CombatantId).Rules).ToString() : "")
+                .ThenBy(ItemPresentation.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToArray();
             _itemIds = owned
                 .Select(item => item.Id)
                 .ToArray();
             _items.AddItem(L.Text("Select an owned item…"));
-
             foreach (var item in owned)
             {
                 _items.AddItem(ItemPresentation.Name(item));
@@ -113,18 +152,37 @@ public partial class AdminItemEditor : Control
         else
         {
             var bases = GameLootCatalog.Bases
-                .Where(entry => entry.GetProperty("catalog_visible").GetBoolean() && entry.GetProperty("released").GetBoolean())
+                .Where(entry => entry.GetProperty("catalog_visible").GetBoolean() && entry.GetProperty("released").GetBoolean()
+                    && (string.IsNullOrEmpty(slot) || entry.GetProperty("slot").GetString() == slot)
+                    && (L.Text(entry.GetProperty("name").GetString()).Contains(needle, StringComparison.CurrentCultureIgnoreCase)
+                        || entry.GetProperty("id").GetString().Contains(needle, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(entry => _sort.Selected == 2 ? entry.GetProperty("item_level").GetInt32()
+                    : _sort.Selected == 3 && entry.TryGetProperty("generation", out var generation) ? generation.GetInt32() : 0)
+                .ThenBy(entry => _sort.Selected == 1 ? entry.GetProperty("slot").GetString() : "")
+                .ThenBy(entry => L.Text(entry.GetProperty("name").GetString()), StringComparer.CurrentCultureIgnoreCase)
                 .ToArray();
             _itemIds = bases
                 .Select(entry => entry.GetProperty("id").GetString())
                 .ToArray();
-
             foreach (var entry in bases)
             {
                 _items.AddItem(L.Text(entry.GetProperty("name").GetString()));
+                _items.SetItemTooltip(_items.ItemCount - 1, L.Format($"{L.Text(entry.GetProperty("slot").GetString())} · Level {entry.GetProperty("item_level").GetInt32()} · {entry.GetProperty("id").GetString()}"));
             }
 
-            SelectItem();
+            if (_itemIds.Length > 0)
+            {
+                var initial = GameLootCatalog.Bases.First(entry => entry.GetProperty("catalog_visible").GetBoolean() && entry.GetProperty("released").GetBoolean()).GetProperty("id").GetString();
+                var index = Array.IndexOf(_itemIds, previous ?? initial);
+                _items.Select(index >= 0 ? index : 0);
+                SelectItem();
+            }
+            else
+            {
+                _source = null;
+                _apply.Disabled = true;
+                L.SetText(_caption, L.Text("No matching items"));
+            }
         }
     }
 
