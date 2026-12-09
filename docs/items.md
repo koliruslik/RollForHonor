@@ -468,7 +468,12 @@ in combat; the interval is a presentation of the possible integer endpoints.
 
 Family rerolls and affix additions use the enabled, slot-compatible live pool, the item's
 current item-level gates and resolved Luck. Tier thresholds match the live
-loot rank selection; administrative T0 cannot be crafted. Locked affixes retain
+loot rank selection; administrative T0 cannot be crafted. Bow and sword bases
+exclude added-flat-damage tiers whose minimum divided by base attacks per second
+is below one before rounding. Both range endpoints are divided and rounded upward
+for display. This filter applies to new drops, family rerolls and affix additions;
+wand and nonweapon pools retain their tiers. Captured rolls, value-only rerolls
+and locked affixes remain valid. Locked affixes retain
 identity, family, tier, quality and values; their families are excluded from the
 remaining pool. No compatible pool, no unlocked affixes and full capacity reject
 before payment. Locks are free selection controls for family reroll only. Value-only

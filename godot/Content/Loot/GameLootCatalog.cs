@@ -34,9 +34,6 @@ public static class GameLootCatalog
     private static readonly ItemFactory Factory = new(ItemRuleContent.LoadRarityRules(), ItemStatRules.Default);
     private static readonly IReadOnlyDictionary<string, ItemDefinition> BaseDefinitions = Bases.ToDictionary(
         entry => entry.GetProperty("id").GetString(), ReadBase);
-    private static readonly IReadOnlyDictionary<string, AffixDefinition> AffixDefinitions = Affixes
-        .Where(entry => entry.GetProperty("enabled").GetBoolean())
-        .ToDictionary(entry => entry.GetProperty("id").GetString(), ReadFamily);
 
     /// <summary>Generates a reproducible compatibility kit for fixtures; playable runs choose one weapon instead.</summary>
     /// <param name="owner">The owner used to namespace instance IDs.</param>
@@ -199,7 +196,7 @@ public static class GameLootCatalog
         var candidates = Affixes
             .Where(family => family.GetProperty("enabled").GetBoolean())
             .Where(family => family.GetProperty("slots").EnumerateArray().Any(value => value.GetString() == slot || slot == "ring" && value.GetString() == "ring1"))
-            .Where(family => family.GetProperty("tiers").EnumerateObject().Any(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= level))
+            .Where(family => EligibleTiers(family, basis, level).Any())
             .ToList();
 
         if (candidates.Count < count)
@@ -213,16 +210,15 @@ public static class GameLootCatalog
         {
             var family = Weighted(candidates, dice);
             candidates.Remove(family);
-            var definition = AffixDefinitions[family.GetProperty("id").GetString()];
+            var definition = ReadFamily(family, basis);
             var tierRoll = dice.Roll(new(1, 20));
-            var eligible = family.GetProperty("tiers").EnumerateObject()
-                .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= level)
+            var eligible = EligibleTiers(family, basis, level)
                 .Select(tier => int.Parse(tier.Name, CultureInfo.InvariantCulture))
                 .Order()
                 .ToArray();
             var total = tierRoll.Total + (eligible[^1] - 1) / 2 + new GenerationLuck(luck).AffixTierBonus;
             var rank = total <= 8 ? 1 : total <= 13 ? 2 : total <= 16 ? 3 : total == 17 ? 4 : total == 18 ? 5 : total == 19 ? 6 : 7;
-            rank = Math.Clamp(rank, eligible[0], eligible[^1]);
+            rank = eligible.LastOrDefault(value => value <= rank, eligible[0]);
             var tierId = $"T{8 - rank}";
             affixes.Add(new AffixRoller().Roll($"{instanceId}:{index}", definition, tierId, dice, luck, tierRoll, (eligible[^1] - 1) / 2));
         }
@@ -294,9 +290,20 @@ public static class GameLootCatalog
             entry.TryGetProperty("generation", out var generation) ? generation.GetInt32() : 1);
     }
 
-    internal static AffixDefinition ReadFamily(JsonElement family) => new(family.GetProperty("id").GetString(),
+    internal static IEnumerable<JsonProperty> EligibleTiers(JsonElement family, ItemDefinition basis, int level = int.MaxValue)
+    {
+        var minimum = family.GetProperty("effect").GetString() == "added" && basis.Weapon is not null
+            && (basis.Tags.Contains("bow") || basis.Tags.Contains("sword")) ? basis.Weapon.AttacksPerSecond : 0;
+        return family.GetProperty("tiers").EnumerateObject()
+            .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= level)
+            .Where(tier => minimum == 0 || tier.Value.GetProperty("minimum").GetDecimal() >= minimum);
+    }
+
+    internal static AffixDefinition ReadFamily(JsonElement family) => ReadFamily(family, null);
+
+    private static AffixDefinition ReadFamily(JsonElement family, ItemDefinition basis) => new(family.GetProperty("id").GetString(),
         family.GetProperty("id").GetString(), family.GetProperty("weight").GetInt32(),
-        family.GetProperty("tiers").EnumerateObject()
+        (basis is null ? family.GetProperty("tiers").EnumerateObject() : EligibleTiers(family, basis))
             .Select(tier => new AffixTier(tier.Value.GetProperty("tier_id").GetString(), 0, ReadRanges(family, tier.Value), tier.Value.GetProperty("min_ilvl").GetInt32())));
 
     internal static IEnumerable<AffixModifierRange> ReadRanges(JsonElement family, JsonElement tier)

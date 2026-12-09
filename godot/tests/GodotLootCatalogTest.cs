@@ -9,6 +9,8 @@ using RollForHonor.Domain.Dice.Models;
 using RollForHonor.Domain.Dice.Services;
 using RollForHonor.Domain.Items.Models;
 using RollForHonor.Godot.Content.Loot;
+using RollForHonor.Godot.Content.Items;
+using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.UI.Hud;
 using RollForHonor.Godot.UI.Reference;
@@ -22,6 +24,64 @@ namespace RollForHonor.Godot.Tests;
 /// <param name="testScene">The active engine test host.</param>
 public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
 {
+    /// <summary>Live drops and paid affix pools reject sub-one unrounded minima while preserving maximum rolls and unfiltered slots.</summary>
+    [Test]
+    public void FastWeaponFlatTiersRequireAtLeastOneBeforeRounding()
+    {
+        var source = new ItemUpgradeContent();
+        var seen = 0;
+        foreach (var branch in new[] { "dexterity", "strength", "intelligence" })
+        {
+            foreach (var slot in new[] { "weapon", "ring", "offhand" })
+            {
+                foreach (var rarity in Enum.GetValues<ItemRarity>())
+                {
+                    var item = GameLootCatalog.CreateItem($"{branch}-{slot}-travel", "tier-pool", rarity,
+                        new RandomDiceRoller(new Random(401)), occupancyPercent: 0);
+                    var threshold = slot == "weapon" && branch != "intelligence" ? item.Base.Weapon.AttacksPerSecond : 0;
+                    var pool = source.GetAffixes(item);
+                    foreach (var family in GameLootCatalog.Affixes.Where(family => family.GetProperty("effect").GetString() == "added"))
+                    {
+                        var expected = family.GetProperty("tiers").EnumerateObject()
+                            .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= item.ItemLevel
+                                && tier.Value.GetProperty("minimum").GetDecimal() >= threshold)
+                            .Select(tier => tier.Value)
+                            .ToArray();
+                        var definition = pool.SingleOrDefault(value => value.Id == family.GetProperty("id").GetString());
+                        if (expected.Length == 0)
+                        {
+                            definition.ShouldBeNull();
+                            continue;
+                        }
+
+                        definition.ShouldNotBeNull();
+                        definition.Tiers.Select(tier => tier.Id).ShouldBe(expected.Select(tier => tier.GetProperty("tier_id").GetString()), ignoreOrder: true);
+                        foreach (var tier in definition.Tiers)
+                        {
+                            var original = expected.Single(value => value.GetProperty("tier_id").GetString() == tier.Id);
+                            tier.Modifiers.All(range => range.Minimum == original.GetProperty("minimum").GetDecimal()
+                                && range.Maximum == original.GetProperty("maximum").GetDecimal()).ShouldBeTrue();
+                        }
+                    }
+                }
+            }
+
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var item = GameLootCatalog.CreateItem(branch + "-weapon-travel", "drop", ItemRarity.Legendary,
+                    new RandomDiceRoller(new Random(seed)), occupancyPercent: 100);
+                foreach (var affix in item.Affixes.Where(affix => affix.Modifiers.Any(value => value.Key.Type == StatType.AddedDamage)))
+                {
+                    seen++;
+                    var minimum = branch == "intelligence" ? 1 : item.Base.Weapon.AttacksPerSecond;
+                    affix.Ranges.All(range => range.Minimum >= minimum && range.Maximum >= range.Minimum).ShouldBeTrue();
+                    affix.Modifiers.All(value => value.Amount >= minimum).ShouldBeTrue();
+                }
+            }
+        }
+        seen.ShouldBeGreaterThan(0);
+    }
+
     /// <summary>Every accepted base supports the full rarity capacity using real enabled and level-gated families.</summary>
     [Test]
     public void EveryBaseGeneratesWithoutInertAffixesOrCapacityFailures()
