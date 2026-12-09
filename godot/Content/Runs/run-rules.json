@@ -29,5 +29,5 @@
     { "name": "Royal ruins", "darkness": true, "theme": "barricades", "enemiesPerWave": 5, "levelOffset": 3, "health": 1.1, "damage": 1.15, "gold": 1.5, "experience": 1.4, "loot": 1.4, "equipmentRarity": "Legendary", "effect": "Royal guard: +10% enemy health, +15% damage" },
     { "name": "Quiet gardens", "theme": "crossing", "enemiesPerWave": 5, "levelOffset": -1, "health": 0.9, "damage": 0.9, "gold": 0.9, "experience": 0.9, "loot": 0.9, "equipmentRarity": "Uncommon", "effect": "Weakened host: -10% enemy health and damage" }
   ],
-  "boss": { "name": "Warden of the Gate", "health": 9000, "damage": 3.25, "experience": 750, "gold": 500, "loot": 3.0, "equipmentRolls": 4, "windup": 0.95, "recovery": 0.4 }
+  "boss": { "name": "Warden of the Gate", "health": 3000, "damage": 3.25, "experience": 750, "gold": 500, "loot": 3.0, "equipmentRolls": 4, "windup": 0.95, "recovery": 0.4 }
 }

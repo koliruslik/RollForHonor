@@ -117,6 +117,53 @@ public sealed class GodotEnemyToolsTest : TestClass
         }
     }
 
+    /// <summary>The boss walks toward the player, holds position during windup and preserves that lock through a snapshot.</summary>
+    /// <returns>Completes after native pursuit and attack preparation.</returns>
+    [Test]
+    public async Task BossPursuesAndStopsForTelegraphedAttacks()
+    {
+        var arena = GD.Load<PackedScene>("res://Arena/RunArena.tscn").Instantiate<GreyboxArena>();
+        Runtime.AddChild(arena);
+        arena.SelectStarterWeapon("dexterity-weapon-travel");
+        arena.Player.Controls.HardwareInput = false;
+        try
+        {
+            arena.QueueAdminEnemy("boss", 1).ShouldBeTrue();
+            await Until(() => arena.AdminEnemies.Count == 1);
+            var boss = arena.AdminEnemies[0];
+            var controller = boss.GetRequiredComponent<BossController>();
+            boss.Position = new(-15, 0.05f, 32);
+            arena.Player.Position = boss.Position + new Vector3(0, 0, -12);
+            controller.RestoreState(controller.CaptureState());
+            var initialDistance = boss.GlobalPosition.DistanceTo(arena.Player.GlobalPosition);
+            await Frames(15);
+            boss.GlobalPosition.DistanceTo(arena.Player.GlobalPosition).ShouldBeLessThan(initialDistance - 0.2f);
+            await Capture("boss-walking.png");
+            await Until(() => arena.GetChildren().OfType<BossAreaDelivery>().Any());
+            var motor = boss.GetRequiredComponent<RollForHonor.Godot.Gameplay.Movement.MovementMotor>();
+            motor.IsBursting.ShouldBeFalse();
+            var snapshot = controller.CaptureState();
+            controller.RestoreState(snapshot);
+            var windupPosition = boss.GlobalPosition;
+            await Frames(5);
+            new Vector2(boss.GlobalPosition.X - windupPosition.X, boss.GlobalPosition.Z - windupPosition.Z).Length().ShouldBeLessThan(0.01f);
+            RunRules.Load().Boss.Health.ShouldBe(3000);
+            await Capture("boss-autonomous-windup.png");
+            var contacts = 0;
+            boss.GetRequiredComponent<ProjectileAttack>().ContactCompleted += (_, _, _) => contacts++;
+            await Until(() => motor.IsBursting);
+            await Until(() => contacts > 0);
+            contacts.ShouldBe(1);
+            await Capture("boss-charge-contact.png");
+            await Frames(15);
+            contacts.ShouldBe(1);
+        }
+        finally
+        {
+            arena.Free();
+        }
+    }
+
     /// <summary>Rectangles fill outward and circles fill radially until a single contact at the captured impact time.</summary>
     /// <returns>Completes after checking both real delivery shapes and their visual windups.</returns>
     [Test]
@@ -177,6 +224,14 @@ public sealed class GodotEnemyToolsTest : TestClass
                 area._PhysicsProcess(0.31);
                 if (kind != 2)
                 {
+                    contacts.ShouldBe(before + 1);
+                }
+                else
+                {
+                    var start = source.GlobalPosition;
+                    await Frames(10);
+                    source.GlobalPosition.DistanceTo(start).ShouldBeGreaterThan(1);
+                    area._PhysicsProcess(0.17);
                     contacts.ShouldBe(before + 1);
                 }
 

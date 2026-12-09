@@ -121,9 +121,12 @@ and linear reward baseline use an effective level capped at 50; adaptive factors
 continue beyond it. Numeric safety bounds cap encounter HP at one billion and
 source damage multiplier at one million, with bounded map/reward coefficients.
 There is no configured final stage. Character level retains its existing cap.
-The current new-run boss profile has 9000 HP, a 3.25 damage factor, +8 attack
+The current new-run boss profile has 3000 HP, a 3.25 damage factor, +8 attack
 modifier, 3d10+6 base bludgeoning damage, 0.95-second windup and 0.4-second recovery.
 Previously captured save rules and already flying attacks retain their data.
+The boss pursues the player through arena waypoints between attacks, stopping
+within 3.5 units and during windup/recovery. Its controller owns locomotion;
+the ordinary enemy controller does not cancel boss walking or charge bursts.
 
 All run enemies, including the boss and F3-spawned sandbox enemies inside a run, have a shared outgoing damage multiplier
 of **0.5**, configured as `enemyDamageMultiplier`. It composes with level and

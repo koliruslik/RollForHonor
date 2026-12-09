@@ -8,10 +8,11 @@ using RollForHonor.Domain.Dice.Models;
 using RollForHonor.Godot.Gameplay.Actors;
 using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Runs;
+using RollForHonor.Godot.Gameplay.Movement;
 
 namespace RollForHonor.Godot.Gameplay.AI;
 
-/// <summary>Chooses telegraphed boss attacks independently of ordinary weapon equipment.</summary>
+/// <summary>Pursues arena waypoints and chooses telegraphed boss attacks independently of ordinary weapon equipment.</summary>
 public partial class BossController : EntityComponent
 {
     /// <inheritdoc />
@@ -22,19 +23,46 @@ public partial class BossController : EntityComponent
     private RunBoss _rules;
     private double _remaining;
     private int _sequence;
+    private double _movementLockRemaining;
+    private Func<Vector3, Vector3, Vector3> _nextPoint;
+    private Vector3 _waypoint;
+    private double _pathRemaining;
 
     /// <inheritdoc />
     public override void PhysicsStep(double delta)
     {
-        if (_target is null || !GodotObject.IsInstanceValid(_target)
+        var motor = Host.GetRequiredComponent<MovementMotor>();
+        if (!Host.GetRequiredComponent<ActorState>().AllowsMovement)
+        {
+            motor.StopHorizontalMotion();
+            return;
+        }
+
+        if (_target is null || !GodotObject.IsInstanceValid(_target) || _target.IsQueuedForDeletion()
             || _state.Read(Host.CombatantId, _target.CombatantId).Source.IsDefeated
             || _state.Read(Host.CombatantId, _target.CombatantId).Target.IsDefeated)
         {
+            if (_target is not null || !motor.IsBursting)
+            {
+                motor.StopHorizontalMotion();
+            }
             return;
         }
 
         _remaining -= delta;
-        if (_remaining > 0)
+        _movementLockRemaining = Math.Max(0, _movementLockRemaining - delta);
+        if (!motor.IsBursting)
+        {
+            if (_movementLockRemaining > 0)
+            {
+                motor.StopHorizontalMotion();
+            }
+            else
+            {
+                Pursue(motor, delta);
+            }
+        }
+        if (_remaining > 0 || motor.IsBursting)
         {
             return;
         }
@@ -61,13 +89,49 @@ public partial class BossController : EntityComponent
             Host.GetParent().AddChild(area);
         });
         _remaining = started.Attack is null ? 0.25 : _rules.Windup + _rules.Recovery + 0.5;
+        if (started.Attack is not null)
+        {
+            motor.StopHorizontalMotion();
+            _movementLockRemaining = _rules.Windup + _rules.Recovery + (kind == 2 ? 0.5 : 0);
+        }
     }
 
-    internal void Configure(DynamicEntity target, ICombatStateAdapter state, RunBoss rules)
+    private void Pursue(MovementMotor motor, double delta)
+    {
+        var offset = _target.GlobalPosition - Host.GlobalPosition;
+        offset.Y = 0;
+        if (offset.Length() <= 3.5f)
+        {
+            motor.StopHorizontalMotion();
+            return;
+        }
+
+        _pathRemaining -= delta;
+        if (_pathRemaining <= 0 || Host.GlobalPosition.DistanceTo(_waypoint) < 0.6f)
+        {
+            _waypoint = _nextPoint?.Invoke(Host.GlobalPosition, _target.GlobalPosition) ?? _target.GlobalPosition;
+            _pathRemaining = 0.25;
+        }
+
+        var direction = _waypoint - Host.GlobalPosition;
+        direction.Y = 0;
+        motor.MovementIntent = direction.Normalized();
+        if (!direction.IsZeroApprox())
+        {
+            Host.GetNode<Node3D>("Visual").Rotation = new(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
+        }
+    }
+
+    internal void Configure(DynamicEntity target, ICombatStateAdapter state, RunBoss rules,
+        Func<Vector3, Vector3, Vector3> nextPoint = null)
     {
         _target = target;
         _state = state;
         _rules = rules;
         _remaining = 1.5;
+        _movementLockRemaining = 0;
+        _nextPoint = nextPoint;
+        _pathRemaining = 0;
+        Host.GetRequiredComponent<MovementMotor>().StopHorizontalMotion();
     }
 }

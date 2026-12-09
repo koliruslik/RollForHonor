@@ -6,14 +6,16 @@ namespace RollForHonor.Godot.Gameplay.AI;
 
 public partial class BossController
 {
-    internal JsonElement CaptureState() => SnapshotJson.Capture(new SavedState(_remaining, _sequence));
+    internal JsonElement CaptureState() => SnapshotJson.Capture(new SavedState(_remaining, _sequence, _movementLockRemaining));
 
     internal void RestoreState(JsonElement snapshot)
     {
         var saved = SnapshotJson.Restore<SavedState>(snapshot);
         _remaining = saved.Value0;
         _sequence = saved.Value1;
+        _movementLockRemaining = saved.Value2 ?? System.Math.Max(0, _remaining);
+        _pathRemaining = 0;
     }
 
-    private sealed record SavedState(double Value0, int Value1);
+    private sealed record SavedState(double Value0, int Value1, double? Value2 = null);
 }
