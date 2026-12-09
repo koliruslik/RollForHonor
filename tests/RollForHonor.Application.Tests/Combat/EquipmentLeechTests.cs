@@ -169,6 +169,55 @@ public sealed class EquipmentLeechTests(ITestOutputHelper output) : CombatDiagno
         Assert.Equal(51, rig.Read().SourceMana!.Current);
     }
 
+    /// <summary>Skill recovery above one hundred percent applies once per victim and survives serialization.</summary>
+    /// <param name="fraction">The skill's captured healing coefficient.</param>
+    /// <param name="expected">Source HP after both victims lose their available HP.</param>
+    [Theory]
+    [InlineData(2, 64)]
+    [InlineData(2.8, 71)]
+    public void SkillLifeStealHealsEveryVictimWithoutOverkill(decimal fraction, int expected)
+    {
+        var rig = new Rig(3);
+        var other = new CombatantId(Guid.NewGuid());
+        rig.State.AddCombatant(new(other, 4, 100, 0, 0, [], []));
+        var original = rig.Attack([new SkillLifestealDefinition(fraction)], true);
+        var saved = RollForHonor.Infrastructure.Persistence.SnapshotJson.Capture(original.Attack);
+        var payload = RollForHonor.Infrastructure.Persistence.SnapshotJson.Restore<AttackPayload>(saved);
+        Assert.Equal(fraction, Assert.IsType<SkillLifestealDefinition>(Assert.Single(payload.Behaviors)).Fraction);
+        var attack = rig.Attack(payload.Behaviors.ToArray(), true);
+        var first = attack.Resolve(rig.Target);
+        LogOutcome(first.Outcome);
+        Assert.True(first.IsCommitted);
+        var health = rig.Read().Source.Health;
+        Assert.Null(attack.ResolveContact(rig.Target).Impact);
+        Assert.Equal(health, rig.Read().Source.Health);
+        var second = attack.Resolve(other);
+        LogOutcome(second.Outcome);
+        Assert.True(second.IsCommitted);
+        Assert.Equal(expected, rig.Read().Source.Health);
+    }
+
+    /// <summary>Skill recovery respects the source cap, misses and additive equipped recovery.</summary>
+    [Fact]
+    public void SkillLifeStealPreservesCapsAndMisses()
+    {
+        var capped = new Rig(100);
+        var hit = capped.Attack([new SkillLifestealDefinition(2)]).Resolve(capped.Target);
+        LogOutcome(hit.Outcome);
+        Assert.True(hit.IsCommitted);
+        Assert.Equal(100, capped.Read().Source.Health);
+        var miss = new Rig(100, true);
+        var missed = miss.Attack([new SkillLifestealDefinition(2)]).Resolve(miss.Target);
+        LogOutcome(missed.Outcome);
+        Assert.Equal(50, miss.Read().Source.Health);
+        var equipped = new Rig(3);
+        equipped.Equip("ring", EquipmentSlot.RingLeft, 0.5m);
+        var both = equipped.Attack([new SkillLifestealDefinition(2)]).Resolve(equipped.Target);
+        LogOutcome(both.Outcome);
+        Assert.Equal(58, equipped.Read().Source.Health);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SkillLifestealDefinition(-1));
+    }
+
     private CombatResolution Resolve(Rig rig)
     {
         var impact = rig.Attack().Resolve(rig.Target);
@@ -198,8 +247,9 @@ public sealed class EquipmentLeechTests(ITestOutputHelper output) : CombatDiagno
         }
 
         internal CombatStateRead Read() => State.Read(Source, Target);
-        internal AttackInstance Attack() => new(Source, new(new(1, 20), _miss ? -100 : 30, NaturalOutcomeShiftRules.Standard,
-            [new(new(1, 2), 30, DamageType.Fire)], [], AttackTags.Melee), _impacts);
+        internal AttackInstance Attack(AttackBehaviorDefinition[]? behaviors = null, bool once = false) => new(Source, new(new(1, 20), _miss ? -100 : 30, NaturalOutcomeShiftRules.Standard,
+            [new(new(1, 2), 30, DamageType.Fire)], [], AttackTags.Melee, behaviors), _impacts,
+            once ? new(AttackRepeatPolicy.OncePerTarget, AttackStopCondition.None, TimeSpan.FromSeconds(10)) : null, () => TimeSpan.Zero);
 
         internal void Equip(string id, EquipmentSlot slot, decimal fraction)
         {

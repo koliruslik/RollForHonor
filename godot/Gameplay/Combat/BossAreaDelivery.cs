@@ -6,7 +6,7 @@ using RollForHonor.Godot.Gameplay.Movement;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
-/// <summary>Telegraphs a captured sword rectangle, bomb circle or charge corridor before resolving real player contacts.</summary>
+/// <summary>Telegraphs a captured slam rectangle, falling-rock circle or charge corridor before resolving real player contacts.</summary>
 public partial class BossAreaDelivery : Node3D
 {
     internal float WindupProgress => Mathf.Clamp((float)(_elapsed / _windup), 0, 1);
@@ -102,21 +102,15 @@ public partial class BossAreaDelivery : Node3D
         {
             if (!_restored)
             {
-                _bombFrom = _source.AimPoint + Vector3.Up * 0.8f;
+                _bombFrom = _origin + Vector3.Up * 9;
             }
             _bomb = new MeshInstance3D
             {
-                Name = "ThrownBomb",
-                Mesh = new SphereMesh { Radius = 0.5f, Height = 1 },
-                MaterialOverride = AttackVisuals.Material(new("885338")),
+                Name = "FallingRock",
+                Mesh = new BoxMesh { Size = new Vector3(0.95f, 1.2f, 0.85f) },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("71766a"), Roughness = 1 },
                 Position = _bombFrom
             };
-            _bomb.AddChild(new MeshInstance3D
-            {
-                Mesh = new SphereMesh { Radius = 0.13f, Height = 0.26f },
-                Position = Vector3.Up * 0.5f,
-                MaterialOverride = AttackVisuals.Material(new("ffbd58"))
-            });
             AddChild(_bomb);
         }
 
@@ -173,7 +167,7 @@ public partial class BossAreaDelivery : Node3D
             }
             else if (_kind == 0)
             {
-                AttackVisuals.Slash(GetParent<Node3D>(), _source.AimPoint, _direction, true, 3.6f, 0.1f);
+                AttackVisuals.Ring(GetParent<Node3D>(), _origin + _direction * 3 + Vector3.Up * 0.12f, new("baa783"), 3);
             }
         }
 

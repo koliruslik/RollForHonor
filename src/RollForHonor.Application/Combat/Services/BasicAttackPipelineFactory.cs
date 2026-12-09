@@ -62,11 +62,14 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
         var selectedLife = behaviors
             .OfType<LifestealDefinition>()
             .ToArray();
+        var selectedSkillLife = behaviors
+            .OfType<SkillLifestealDefinition>()
+            .ToArray();
         var selectedMana = behaviors
             .OfType<ManaLeechDefinition>()
             .ToArray();
-        if (behaviors.Any(value => value is not (LifestealDefinition or ManaLeechDefinition))
-            || selectedLife.Length > 1 || selectedMana.Length > 1)
+        if (behaviors.Any(value => value is not (LifestealDefinition or SkillLifestealDefinition or ManaLeechDefinition))
+            || selectedLife.Length + selectedSkillLife.Length > 1 || selectedMana.Length > 1)
         {
             throw new InvalidOperationException("The basic factory supports at most one explicit life and one explicit mana leech behavior.");
         }
@@ -74,7 +77,13 @@ public sealed class BasicAttackPipelineFactory : ICombatPipelineFactory
         var life = Math.Clamp(snapshot.Source.Offense.LifeLeech + (selectedLife.SingleOrDefault()?.Fraction ?? 0), 0, 1);
         var mana = Math.Clamp(snapshot.Source.Offense.ManaLeech + (selectedMana.SingleOrDefault()?.Fraction ?? 0), 0, 1);
         var effects = new List<ICombatEffect>();
-        if (life > 0)
+        var skillLife = selectedSkillLife.SingleOrDefault()?.Fraction ?? 0;
+        if (skillLife > 0)
+        {
+            var combined = skillLife > decimal.MaxValue - life ? decimal.MaxValue : skillLife + life;
+            effects.Add(LifestealEffect.FromSkill(new(combined), new HealthStateProjector()));
+        }
+        else if (life > 0)
         {
             effects.Add(new LifestealEffect(new(life), new HealthStateProjector()));
         }

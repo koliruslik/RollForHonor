@@ -169,7 +169,7 @@ public sealed class GodotEnemyToolsTest : TestClass
                 area._PhysicsProcess(0.4);
                 if (kind == 1)
                 {
-                    var bomb = area.GetNode<MeshInstance3D>("ThrownBomb");
+                    var bomb = area.GetNode<MeshInstance3D>("FallingRock");
                     bomb.Position.Y.ShouldBeGreaterThan(arena.Player.Position.Y + 1);
                 }
 

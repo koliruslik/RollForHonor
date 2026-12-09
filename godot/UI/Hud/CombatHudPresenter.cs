@@ -120,6 +120,22 @@ internal sealed class CombatHudPresenter
         _health.UpdateValue(read.Source.Health, read.Source.MaxHealth, L.Text("HEALTH"));
         _mana.UpdateValue(mana, stats.Get(new StatKey(StatType.MaxMana)), L.Text("MANA"));
         RefreshTarget();
+        var bossPanel = _design.GetNode<Panel>("Boss");
+        var boss = _bodies.Values
+            .OfType<RollForHonor.Godot.Gameplay.Actors.Enemy>()
+            .FirstOrDefault(enemy => enemy.IsBoss && GodotObject.IsInstanceValid(enemy) && !enemy.IsQueuedForDeletion()
+                && !_runtime.CombatState.Read(id, enemy.CombatantId).Target.IsDefeated);
+        bossPanel.Visible = boss is not null;
+        bossPanel.Position = new Vector2((_design.Size.X - bossPanel.Size.X) / 2, 160);
+        if (boss is not null)
+        {
+            var health = _runtime.CombatState.Read(id, boss.CombatantId).Target;
+            L.SetText(bossPanel.GetNode<Label>("Name"), boss.MonsterName);
+            var bar = bossPanel.GetNode<ProgressBar>("Health");
+            bar.MaxValue = health.MaxHealth;
+            bar.Value = health.Health;
+            bossPanel.GetNode<Label>("Amount").Text = $"{health.Health} / {health.MaxHealth}";
+        }
         L.SetText(_objective, read.Source.IsDefeated ? L.Text("You died") : read.Target.IsDefeated ? L.Text("The courtyard is yours.") : L.Text("Defeat the Sentinel"));
         _roll.UpdateValue(_history.LastRoll);
         var charging = _arena.Player.GetRequiredComponent<WeaponSkills>();

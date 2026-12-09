@@ -64,7 +64,7 @@ public partial class GreyboxArena
     /// <returns>Gold credited once, or zero when unavailable, blocked, paused or overflowing.</returns>
     public long SellOwnedItem(string itemId)
     {
-        if (GetTree().Paused || !PlayerIsAlive())
+        if (GetTree().Paused && GetNodeOrNull<ArenaHud>("Presentation")?.AllowsPausedInventory != true || !PlayerIsAlive())
         {
             return 0;
         }

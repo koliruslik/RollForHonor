@@ -44,7 +44,7 @@ public sealed class WeaponSkillTemplate
             : new[] { "distance", "duration" };
         positive = positive
             .Concat(new[] { "mana", "cooldown", "damage", "primaryRange", "projectileSpeed", "projectileLifetime", "primaryAttacksPerSecond" })
-            .Concat(branch == "sword" ? new[] { "strikeRange", "primaryWindow", "secondaryWindow" }
+            .Concat(branch == "sword" ? new[] { "strikeRange", "primaryWindow", "secondaryWindow", "lifesteal", "lifestealPerRank" }
                 : branch == "wand" ? new[] { "primaryCharge", "primaryDamage", "partialDamage", "chargeGrace" } : Array.Empty<string>())
             .ToArray();
         if (positive.Any(field => !double.IsFinite(parameters.GetProperty(field).GetDouble()) || parameters.GetProperty(field).GetDouble() <= 0)
@@ -90,6 +90,7 @@ public sealed class WeaponSkillTemplate
 
         return new(secondary ? "weapon-secondary" : "arena-shot",
             new(new(1, 20), primary?.Attack.AttackModifier ?? 8, NaturalOutcomeShiftRules.Standard, payload, effects, tags,
+                behaviors: secondary && Branch == "sword" ? [new SkillLifestealDefinition(Parameters.GetProperty("lifesteal").GetDecimal())] : [],
                 skillBaseDamageMultiplier: multiplier),
             TimeSpan.FromSeconds(secondary ? Cooldown
                 : Math.Max(PrimaryReadyDuration(speed), weapon is null && primary is not null ? primary.Cooldown.TotalSeconds / (double)Math.Max(0.01m, speed)

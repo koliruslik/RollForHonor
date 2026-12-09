@@ -53,6 +53,8 @@ public static class WeaponSkillCatalog
                     + added * basis.Parameters.GetProperty("damageTakenIncreasePerRank").GetDecimal();
                 break;
             case "sword":
+                parameters["lifesteal"] = basis.Parameters.GetProperty("lifesteal").GetDecimal()
+                    + added * basis.Parameters.GetProperty("lifestealPerRank").GetDecimal();
                 parameters["distance"] = basis.Parameters.GetProperty("distance").GetDouble()
                     + added * basis.Parameters.GetProperty("distancePerRank").GetDouble();
                 break;

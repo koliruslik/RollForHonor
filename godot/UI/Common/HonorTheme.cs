@@ -83,8 +83,8 @@ public static class HonorTheme
             foreach (var state in new[] { "normal", "hover", "pressed", "disabled" })
             {
                 var active = state is "hover" or "pressed";
-                var background = ink.Lightened(active ? 0.13f : type == "GoldButton" ? 0.08f : 0.035f);
-                var box = Panel(background, active || type == "GoldButton" ? accent : accent.Darkened(0.6f), 12);
+                var background = state == "disabled" ? ink.Darkened(0.3f) : ink.Lightened(active ? 0.13f : type == "GoldButton" ? 0.08f : 0.035f);
+                var box = Panel(background, state == "disabled" ? accent.Darkened(0.75f) : active || type == "GoldButton" ? accent : accent.Darkened(0.6f), 12);
                 box.BorderWidthTop = type == "GoldButton" ? 2 : 1;
                 box.BorderWidthBottom = type == "GoldButton" ? 3 : 1;
                 box.SetCornerRadiusAll(style == 1 ? 4 : 0);

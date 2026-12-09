@@ -2,8 +2,8 @@
 
 [Back to technical documentation](README.md)
 
-Open **Benchmark** from the title menu, choose a profile and select **Run
-benchmark**. Standard uses 6, 18 and 36 combatants; Stress uses 36, 72 and 108.
+Open **Settings > Graphics > Display > Benchmark** from the title screen,
+choose a profile and select **Run benchmark**. Standard uses 6, 18 and 36 combatants; Stress uses 36, 72 and 108.
 Each stage has five seconds of warm-up followed by approximately ten seconds
 of measured wall-clock frame intervals, for about 45 seconds per complete run.
 

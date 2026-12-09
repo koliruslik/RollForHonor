@@ -13,8 +13,9 @@
     "primaryAttacksPerSecond": 3,
     "name": "Lunging strike", "primaryName": "Sword swing",
     "primaryDescription": "Swing the sword through the sector in front of you. Walls block the strike.",
-    "description": "Dash toward the cursor and strike enemies in front of you once each. Terrain and bodies can stop the dash; it grants no invulnerability.",
-    "upgrade": "Each rank adds 0.5 m to the lunge distance.",
+    "description": "Dash toward the cursor and strike enemies in front of you once each. Recover health from each enemy hit based on its actual HP loss. Terrain and bodies can stop the dash; it grants no invulnerability.",
+    "upgrade": "Each rank adds 0.5 m to lunge distance and 20 percentage points to life steal.",
+    "lifesteal": 2.0, "lifestealPerRank": 0.2,
     "mana": 60, "cooldown": 4, "damage": 2.5, "distance": 4, "duration": 0.24,
     "primaryRange": 2.4, "strikeRange": 2.8, "primaryWindow": 0.18, "secondaryWindow": 0.34,
     "distancePerRank": 0.5, "sectorDot": 0.35, "projectileSpeed": 16, "projectileLifetime": 4

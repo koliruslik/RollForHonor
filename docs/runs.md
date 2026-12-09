@@ -150,12 +150,15 @@ can avoid that cast; losing visibility cancels preparation.
 Resources and cooldowns are always enforced by Application admission.
 
 The Warden uses its own profile and shared combat pipeline without ordinary
-weapon equipment. A decorative sword animates its close rectangular strike;
-a visible bomb follows an arc into its circular blast. These props grant no
+weapon equipment. Shyr's CC0 Stan model presents a close rectangular ground slam,
+a falling rock over a captured circle, and a charging attack. Stone materials
+and an amber core adapt the model to the arena palette. The model does not grant
 equipment stats. The close rectangle and charge corridor fill from the boss
 outward, while the circle fills from its center. The dim full boundary stays
 visible throughout the windup; filling finishes at the actual impact time.
-Sword damage is Slashing, bomb damage Fire, and charge damage Bludgeoning.
+All three attacks deal Bludgeoning damage. An independent boss health bar shows
+its name and actual HP while alive, including without target selection. There
+are no HP phases.
 Rectangular and circular telegraphs capture their area at launch;
 moving out before impact avoids contact. The linear charge telegraphs its
 corridor, then moves through native swept collision and contacts the player

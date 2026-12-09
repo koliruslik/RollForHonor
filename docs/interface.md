@@ -26,8 +26,10 @@ the save summary in its tooltip.
 
 Normal Play opens the title screen through `Bootstrap.tscn`. Start Game loads
 `ArenaBootstrap.tscn`, creating a fresh combat session and a once-only choice of starting bow, sword or wand. Settings
-opens the same presentation-preference panel used in the pause menu. Reference
-opens the shared game guide without creating a session. Exit closes the application.
+opens the shared presentation-preference panel. The title-screen settings include
+Benchmark under Graphics > Display. Credits lists model authors, source and license
+links, and the project contact. Exit closes the application. Continue is disabled
+and dimmed when no valid save exists.
 
 The game uses a shared native Godot Theme: charcoal/slate panels, muted metal
 accents and serif headings with a non-pixel body font. The arena uses the same
@@ -100,7 +102,12 @@ the selected target's actual HP/state, the current objective and the attack cool
 state. The minimap draws current map footprints and real player/opponent
 positions. Objectives have a translucent background. Native controls intercept
 clicks inside their panels; the uncovered world remains interactive. Inventory
-and character windows do not pause movement, combat or the shared clock.
+and character windows leave movement, combat and the shared clock running by default.
+Settings > Game > Auto-pause inventory and character menus also pauses inventory,
+character and paid-upgrade windows when enabled. The preference is saved separately
+from runs, applies immediately after Apply, and defaults off for existing preferences.
+Closing the last such window restores the previous pause state. Inventory actions
+remain available during this owned auto-pause; manual/external pauses retain their guards.
 
 The character window follows the left-hand wireframe layout and reads resolved
 stats from the owning adapter. Its top area contains Strength, Dexterity,
@@ -357,7 +364,7 @@ with captured player Luck. The boss uses four independent equipment rolls;
 its item rows show the probability of at least one copy per defeat. See
 [enemy previews](runs.md#equipment-and-rewards) for the calculation boundaries.
 
-Reference is available from the title screen, pause menu, the HUD button and H.
+Reference is available from the pause menu, the HUD button and H.
 It opens on Monsters, with a creature library and details for the selected entry.
 Items and Affixes are full-width tables; Rules keeps grouped explanations, and
 Journal shows captured session history. Search stays within the selected section.

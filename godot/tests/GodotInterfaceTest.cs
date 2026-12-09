@@ -39,7 +39,7 @@ public sealed class GodotInterfaceTest : TestClass
     {
     }
 
-    /// <summary>Native title buttons expose the requested game, settings, reference and exit navigation intents.</summary>
+    /// <summary>Native title buttons expose game, settings, credits and exit navigation intents.</summary>
     [Test]
     public void TitleButtonsEmitTheirNavigationIntents()
     {
@@ -56,13 +56,13 @@ public sealed class GodotInterfaceTest : TestClass
             view.StartRequested += () => started++;
             view.SettingsRequested += () => settings++;
             view.ExitRequested += () => exited++;
-            view.ReferenceRequested += () => references++;
+            view.CreditsRequested += () => references++;
             view.LoadRequested += () => loads++;
 
             view.GetNode<Button>("Design/Start").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Settings").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Exit").EmitSignal(BaseButton.SignalName.Pressed);
-            view.GetNode<Button>("Design/Reference").EmitSignal(BaseButton.SignalName.Pressed);
+            view.GetNode<Button>("Design/Credits").EmitSignal(BaseButton.SignalName.Pressed);
             view.GetNode<Button>("Design/Load").EmitSignal(BaseButton.SignalName.Pressed);
 
             started.ShouldBe(1);

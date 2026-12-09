@@ -10,6 +10,10 @@ namespace RollForHonor.Godot.UI.Hud;
 
 internal sealed class HudNavigationController
 {
+    internal bool AllowsPausedInventory => _ownsPause && !_previousPause && !ForcedPause && PresentationState.Current.AutoPauseMenus && _inventoryMenus();
+
+    private bool ForcedPause => _pause.Visible || _settings.Visible || _reference.Visible || _skills.Visible || _additionalPause();
+    private readonly Func<bool> _inventoryMenus;
     private readonly SceneTree _tree;
     private readonly Panel _pause;
     private readonly ColorRect _shade;
@@ -30,7 +34,7 @@ internal sealed class HudNavigationController
     internal HudNavigationController(SceneTree tree, Panel pause, ColorRect shade, SettingsPanel settings,
         ReferencePanel reference, InspectionStack inspector, Action prepareReference,
         Func<IReadOnlyList<ReferenceEntry>> captureReference, Action changed, Action reloadPreferences, WeaponSkillsWindow skills,
-        Func<bool> additionalPause)
+        Func<bool> additionalPause, Func<bool> inventoryMenus)
     {
         _tree = tree;
         _pause = pause;
@@ -43,6 +47,7 @@ internal sealed class HudNavigationController
         _changed = changed;
         _reloadPreferences = reloadPreferences;
         _additionalPause = additionalPause;
+        _inventoryMenus = inventoryMenus;
         _skills = skills;
         settings.Closed += ReturnToPause;
         reference.Closed += CloseReference;
@@ -112,7 +117,7 @@ internal sealed class HudNavigationController
     {
         _shade.Visible = _pause.Visible || _reference.Visible || _skills.Visible;
         _inspector.Visible = _inspector.Count > 0 && !_pause.Visible && !_settings.Visible;
-        var active = _pause.Visible || _settings.Visible || _reference.Visible || _skills.Visible || _additionalPause();
+        var active = ForcedPause || PresentationState.Current.AutoPauseMenus && _inventoryMenus();
 
         if (active && !_ownsPause)
         {

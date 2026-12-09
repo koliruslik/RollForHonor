@@ -43,7 +43,7 @@ public sealed class GodotLocalizationTest : TestClass
         try
         {
             menu.GetNode<Button>("Design/Start").Text.ShouldBe("Почати гру");
-            menu.GetNode<Button>("Design/Reference").Text.ShouldBe("Довідник");
+            menu.GetNode<Button>("Design/Credits").Text.ShouldBe("Автори");
             var items = StarterItemCatalog.Create(new(Guid.NewGuid()));
             var bow = items.Single(item => item.Base.Id == "ashen-longbow");
             bow.Base.Name.ShouldBe("Ashen Longbow");

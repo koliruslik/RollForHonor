@@ -203,7 +203,7 @@ preparation without launching.
 These secondary values are playtest tuning in `Content/Combat/weapon-skills.json`.
 Exposed increases damage taken by 20% for five seconds at rank one, rising
 by five percentage points per paid rank to 40% at rank five. Secondary upgrades
-cost one skill point; bow also gains 0.25 m retreat, sword gains 0.5 m lunge and
+cost one skill point; bow also gains 0.25 m retreat, sword gains 0.5 m lunge and 20 percentage points of life steal, and
 wand gains one jump, 0.5 m initial range and 0.25 m jump range per rank. The
 skill browser highlights these parameters and can return one paid rank at a time.
 Melee and lightning reuse one accepted attack with once-per-target admission;

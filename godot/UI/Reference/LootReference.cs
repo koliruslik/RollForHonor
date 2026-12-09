@@ -54,7 +54,7 @@ public static class LootReference
         {
             "raider" => "Closes in with a sword and uses a lunging secondary attack.",
             "invoker" => "Charges wand attacks and warns before casting chain lightning.",
-            "boss" => "Uses telegraphed sword strikes, fire bombs and charges. It wears no equipment.",
+            "boss" => "Uses telegraphed stone slams, falling rocks and charges. It wears no equipment.",
             _ => "Fires arrows and uses a retreating secondary attack."
         };
         var description = L.Text(behavior) + "\n" + L.Format($"Enemy level: {level}");

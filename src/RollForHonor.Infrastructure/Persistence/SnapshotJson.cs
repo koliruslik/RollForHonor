@@ -61,6 +61,7 @@ public static class SnapshotJson
                     DerivedTypes =
                     {
                         new JsonDerivedType(typeof(LifestealDefinition), "life-leech"),
+                        new JsonDerivedType(typeof(SkillLifestealDefinition), "skill-life-leech"),
                         new JsonDerivedType(typeof(ManaLeechDefinition), "mana-leech")
                     }
                 };

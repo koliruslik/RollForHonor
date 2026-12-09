@@ -1,7 +1,6 @@
 using Godot;
 using RollForHonor.Godot.UI.Settings;
 using RollForHonor.Godot.UI.Common;
-using RollForHonor.Godot.UI.Reference;
 using System;
 using RollForHonor.Godot.Gameplay.Persistence;
 using RollForHonor.Godot.UI.Localization;
@@ -17,8 +16,7 @@ public partial class MainMenuScreen : Control
 
     private MainMenuView _menu;
     private SettingsPanel _settings;
-    private ReferencePanel _reference;
-    private InspectionStack _inspector;
+    private CreditsPanel _credits;
     private LoadGameWindow _loadWindow;
 
     /// <inheritdoc />
@@ -28,10 +26,12 @@ public partial class MainMenuScreen : Control
         PreferencesStore.Apply(new PreferencesStore().Load());
         _menu = new MainMenuView { Name = "Menu" };
         AddChild(_menu);
-        _settings = new SettingsPanel { Name = "Settings" };
+        _settings = new SettingsPanel { Name = "Settings", BenchmarkAvailable = true };
         AddChild(_settings);
         _menu.StartRequested += () => GetTree().ChangeSceneToFile("res://ArenaBootstrap.tscn");
-        BuildReference();
+        _credits = new CreditsPanel { Name = "Credits" };
+        AddChild(_credits);
+        _credits.Closed += () => _menu.GetNode<Button>("Design/Credits").GrabFocus();
         _loadWindow = new LoadGameWindow { Name = "LoadWindow" };
         _menu.GetNode<Control>("Design").AddChild(_loadWindow);
         _menu.LoadRequested += () => _loadWindow.Open(SavesDirectory);
@@ -46,16 +46,14 @@ public partial class MainMenuScreen : Control
         };
         _menu.SettingsRequested += () =>
         {
-            _inspector.Hide();
             _settings.Open();
         };
-        _menu.ReferenceRequested += () => _reference.Open(ReferenceCatalog.Create());
-        _menu.BenchmarkRequested += () => GetTree().ChangeSceneToFile("res://Diagnostics/Benchmark/Benchmark.tscn");
+        _menu.CreditsRequested += () => _credits.Open();
+        _settings.BenchmarkRequested += () => GetTree().ChangeSceneToFile("res://Diagnostics/Benchmark/Benchmark.tscn");
         _menu.ExitRequested += () => GetTree().Quit();
         _settings.Closed += () =>
         {
             _menu.FocusStart();
-            _inspector.Visible = _inspector.Count > 0;
         };
     }
 
@@ -80,35 +78,16 @@ public partial class MainMenuScreen : Control
         {
             _settings.Close();
         }
-        else if (!_inspector.CloseLast())
+        else if (_credits.Visible)
         {
-            if (!_reference.Visible)
-            {
-                return;
-            }
-
-            _reference.Close();
+            _credits.Close();
+        }
+        else
+        {
+            return;
         }
 
         GetViewport().SetInputAsHandled();
-    }
-
-    private void BuildReference()
-    {
-        var root = new Control { Name = "ReferenceRoot", Theme = HonorTheme.Create() };
-        AddChild(root);
-        var design = UiLayout.Design(root);
-        var shade = UiLayout.Place(design, new ColorRect { Name = "Shade", Color = new Color(0.01f, 0.02f, 0.025f, 0.85f), Visible = false }, new Rect2(0, 0, 1920, 1080));
-        _reference = UiLayout.Place(design, new ReferencePanel { Name = "Reference" }, new Rect2(460, 90, 1000, 900));
-        _reference.VisibilityChanged += () => shade.Visible = _reference.Visible;
-        _inspector = new InspectionStack { Name = "Inspections" };
-        design.AddChild(_inspector);
-        _reference.InspectionRequested += topic => _inspector.Open(topic, design.GetLocalMousePosition() + new Vector2(18, 18));
-        _reference.Closed += () =>
-        {
-            _inspector.Clear();
-            _menu.FocusStart();
-        };
     }
 
     private void ContinueLatest()

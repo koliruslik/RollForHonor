@@ -40,13 +40,16 @@ d20 attacks, typed damage, defenses and effects.
 - Main-hand/offhand equipment with owned items, atomic stat updates and capacity-checked, version-checked equip/unequip operations.
 - Styled title/settings/pause screens, target selection, clickable status icons, resource bars, combat history and dice traces.
 - Procedural arena architecture, directed lighting, weather and ground treatments, luminous attacks, status shaders and optional Quaternius character models with layered animation.
+- A stone-golem boss with authored animations, telegraphed slams, falling rocks, charges and an independent health bar.
 - Grouped graphics settings, control rebinding, UI palettes and cheat-gated admin tools with searchable item lists. Continue resumes the latest valid save and shows its location in the title footer.
-- A separate title-menu [combat benchmark](docs/benchmark.md) with real weapon skills, shadowed lighting, guarded standard/stress profiles and local per-processor telemetry.
+- A separate Settings > Graphics > Display [combat benchmark](docs/benchmark.md) with real weapon skills, shadowed lighting, guarded standard/stress profiles and local per-processor telemetry.
 - Floating damage shows separate numbers in distinct type colors, dim glancing hits, bold criticals and localized gray misses.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
+- Optional inventory/character auto-pause in Game settings, with item sales and upgrades available while browsing. Credits lists model authors, license links and project contact.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
 - A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (21 first-generation bases live), all 59 affix families, each with T7–T1 tiers, and recent combat.
 - Equipment Life Leech and Mana Leech restore resources from actual hit damage, with visible percentages and linked explanations.
+- Sword Lunging Strike additionally restores 200% of each victim's actual HP loss, increasing by 20 percentage points per upgraded rank.
 - Ukrainian/English interface with saved live language switching, localized item/affix names and searchable reference.
 - Engine-independent combat rules and Application use cases, version-checked
   in-memory state, console scenarios and automated tests.

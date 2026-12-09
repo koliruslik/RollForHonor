@@ -183,7 +183,7 @@ public sealed class GodotBenchmarkTest : TestClass
         }
     }
 
-    /// <summary>The title menu exposes benchmark intent in English and Ukrainian without starting a combat session.</summary>
+    /// <summary>Title settings expose benchmark intent in English and Ukrainian without starting a combat session.</summary>
     [Test]
     public void BenchmarkNavigationIsLocalizedAndEmitsOnce()
     {
@@ -194,18 +194,18 @@ public sealed class GodotBenchmarkTest : TestClass
             foreach (var locale in new[] { "en", "uk" })
             {
                 TranslationServer.SetLocale(locale);
-                var menu = new MainMenuView();
+                var menu = new RollForHonor.Godot.UI.Settings.SettingsPanel { BenchmarkAvailable = true };
                 TestScene.AddChild(menu);
 
                 try
                 {
                     var requests = 0;
                     menu.BenchmarkRequested += () => requests++;
-                    var button = menu.GetNode<Button>("Design/Benchmark");
+                    var button = (Button)menu.FindChild("Benchmark", true, false);
                     button.Text.ShouldBe(locale == "uk" ? "Тест швидкодії" : "Benchmark");
                     button.EmitSignal(BaseButton.SignalName.Pressed);
                     requests.ShouldBe(1);
-                    menu.GetNode<Button>("Design/Exit").Position.Y.ShouldBeGreaterThan(button.Position.Y);
+                    button.Visible.ShouldBeTrue();
                 }
                 finally
                 {

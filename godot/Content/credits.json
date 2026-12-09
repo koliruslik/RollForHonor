@@ -1,0 +1,20 @@
+{
+  "developer": "Ruslan Kolisnychenko",
+  "contact": "r.kolisnychenko@gmail.com",
+  "models": [
+    {
+      "author": "Quaternius",
+      "assets": "Ranger, Warrior, Wizard \u2014 models, textures and animations",
+      "source": "https://quaternius.com/packs/rpgcharacters.html",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "author": "Shyr",
+      "assets": "Stan \u2014 stone golem, adapted materials and animations",
+      "source": "https://shyr.itch.io/stan-the-golem",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ]
+}

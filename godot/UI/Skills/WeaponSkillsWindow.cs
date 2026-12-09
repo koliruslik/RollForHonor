@@ -202,6 +202,10 @@ public partial class WeaponSkillsWindow : Panel
             else
             {
                 Text(rows, L.Format($"Travel distance: {data.GetProperty("distance").GetSingle():0.##} m"), 18, UpgradeColor);
+                if (template.Branch == "sword")
+                {
+                    Text(rows, L.Format($"Life steal: {data.GetProperty("lifesteal").GetDecimal() * 100:0.##}% of actual HP lost per enemy"), 18, UpgradeColor);
+                }
                 if (template.Branch == "bow")
                 {
                     Text(rows, L.Format($"Exposed: +{data.GetProperty("damageTakenIncrease").GetDecimal() * 100:0.##}% damage taken for {data.GetProperty("debuffDuration").GetDouble():0.##} s"), 18, UpgradeColor);
@@ -269,7 +273,7 @@ public partial class WeaponSkillsWindow : Panel
     private static string RankEffect(WeaponSkillTemplate template) => template.Branch switch
     {
         "bow" => L.Format($"Exposed: +{template.Parameters.GetProperty("damageTakenIncrease").GetDecimal() * 100:0.##}% damage taken · Retreat distance: {template.Parameters.GetProperty("distance").GetDouble():0.##} m"),
-        "sword" => L.Format($"Lunge distance: {template.Parameters.GetProperty("distance").GetDouble():0.##} m"),
+        "sword" => L.Format($"Lunge distance: {template.Parameters.GetProperty("distance").GetDouble():0.##} m · Life steal: {template.Parameters.GetProperty("lifesteal").GetDecimal() * 100:0.##}%"),
         _ => L.Format($"Lightning jumps: {template.Parameters.GetProperty("targets").GetInt32() - 1} · Initial range: {template.Parameters.GetProperty("range").GetDouble():0.##} m · Jump range: {template.Parameters.GetProperty("jumpRange").GetDouble():0.##} m")
     };
 

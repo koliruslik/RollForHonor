@@ -2,7 +2,7 @@ using System;
 
 namespace RollForHonor.Godot.UI.Settings;
 
-/// <summary>Stores cosmetic and sandbox choices without changing combat balance.</summary>
+/// <summary>Stores presentation, menu interaction and sandbox preferences independently of run progression.</summary>
 public sealed record PresentationOptions
 {
     /// <summary>Gets whether scene-authored atmospheric lighting and fog are enabled.</summary>
@@ -25,6 +25,9 @@ public sealed record PresentationOptions
     public int InterfaceStyle { get; init; }
     /// <summary>Gets permission to open the local sandbox tools; disabled by default.</summary>
     public bool CheatMode { get; init; }
+
+    /// <summary>Gets whether inventory, character and upgrade menus automatically pause the world.</summary>
+    public bool AutoPauseMenus { get; init; }
 
     /// <summary>Gets camera-relative draw distance for visual effects in world units, between 20 and 150.</summary>
     public float EffectsDistance { get; init; } = 65;

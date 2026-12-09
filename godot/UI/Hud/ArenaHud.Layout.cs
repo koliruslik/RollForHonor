@@ -29,6 +29,17 @@ public partial class ArenaHud
         UiLayout.Place(_design, UiLayout.Text("ROLL FOR HONOR", 20, HonorTheme.Brass, true), new Rect2(32, 24, 330, 40));
 
         BuildEnemyBar();
+        var boss = UiLayout.Panel(_design, "Boss", new Rect2(510, 160, 900, 94));
+        boss.Visible = false;
+        boss.MouseFilter = Control.MouseFilterEnum.Ignore;
+        var bossName = UiLayout.Place(boss, UiLayout.Text("", 26, HonorTheme.Brass, true), new Rect2(24, 4, 852, 38));
+        bossName.Name = "Name";
+        bossName.HorizontalAlignment = HorizontalAlignment.Center;
+        var bossHp = UiLayout.Place(boss, new ProgressBar { Name = "Health", ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore }, new Rect2(24, 48, 852, 18));
+        bossHp.AddThemeStyleboxOverride("fill", HonorTheme.Panel(new Color("a85e52"), HonorTheme.Brass, 0));
+        var bossAmount = UiLayout.Place(boss, UiLayout.Text("", 14, HonorTheme.Muted), new Rect2(24, 68, 852, 22));
+        bossAmount.Name = "Amount";
+        bossAmount.HorizontalAlignment = HorizontalAlignment.Center;
         BuildMap();
         BuildActionBar();
         _design.AddChild(new FloatingCombatText { Name = "DamageNumbers" });

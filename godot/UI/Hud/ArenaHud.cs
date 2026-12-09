@@ -17,6 +17,8 @@ namespace RollForHonor.Godot.UI.Hud;
 /// <summary>Coordinates styled HUD, live character/equipment windows and owned pause/settings navigation.</summary>
 public partial class ArenaHud : CanvasLayer
 {
+    internal bool AllowsPausedInventory => _navigation?.AllowsPausedInventory == true;
+
     private ArenaRoundPresenter _rounds;
     private ArenaDefeatPresenter _defeat;
     private CombatHudPresenter _combat;
@@ -72,13 +74,17 @@ public partial class ArenaHud : CanvasLayer
         _skillsWindow = UiLayout.Place(_design, new WeaponSkillsWindow { Name = "Skills" }, new Rect2(410, 110, 1100, 860));
         _navigation = new HudNavigationController(GetTree(), _pause, _pauseShade, _settings,
             _reference, _inspector, ClearItemInspection, CaptureReference, RefreshHints, ReloadPreferences, _skillsWindow,
-            () => _admin?.Visible == true || _rounds.IsRouteOpen);
+            () => _admin?.Visible == true || _rounds.IsRouteOpen,
+            () => _inventory.Visible || _character.Visible || _upgrades?.Visible == true);
+        _items.AllowPausedInteraction = () => _navigation.AllowsPausedInventory;
         _rounds.RouteVisibilityChanged += RefreshAdminPause;
         _admin = UiLayout.Place(_design, new AdminPanel { Name = "Admin" }, new Rect2(590, 160, AdminPanel.PanelWidth, 740));
         _admin.Closed += () => _admin.Hide();
         _admin.VisibilityChanged += RefreshAdminPause;
         PresentationState.Changed += OnPresentationChanged;
         _upgrades = UiLayout.Place(_design, new ItemUpgradeWindow { Name = "ItemUpgrades" }, new Rect2(560, 120, 780, 820));
+        _upgrades.AllowPausedInteraction = () => _navigation.AllowsPausedInventory;
+        _upgrades.VisibilityChanged += RefreshAdminPause;
         _upgrades.Applied += message =>
         {
             _items.Invalidate();
@@ -284,6 +290,11 @@ public partial class ArenaHud : CanvasLayer
             _admin.VisibilityChanged -= RefreshAdminPause;
         }
 
+        if (_upgrades is not null)
+        {
+            _upgrades.VisibilityChanged -= RefreshAdminPause;
+        }
+
         _combat?.Dispose();
         _navigation?.Dispose();
     }
@@ -336,7 +347,7 @@ public partial class ArenaHud : CanvasLayer
     /// <summary>Refreshes round actors in target selection, overhead bars and the minimap without recreating the HUD.</summary>
     public void RefreshParticipants() => _combat.RefreshParticipants();
 
-    /// <summary>Opens or closes the inventory independently without pausing the world.</summary>
+    /// <summary>Opens or closes the inventory independently, respecting the auto-pause preference.</summary>
     public void ToggleInventory()
     {
         if (_pause.Visible || _settings.Visible || _reference.Visible || _skillsWindow.Visible)
@@ -351,7 +362,7 @@ public partial class ArenaHud : CanvasLayer
         }
     }
 
-    /// <summary>Opens the paid-upgrade window beside the inventory without pausing combat.</summary>
+    /// <summary>Opens the paid-upgrade window beside the inventory, respecting the auto-pause preference.</summary>
     public void ToggleUpgrades()
     {
         if (_runtime is null || _arena.NeedsStarterWeapon || _pause.Visible || _settings.Visible || _reference.Visible || _skillsWindow.Visible)
@@ -412,6 +423,7 @@ public partial class ArenaHud : CanvasLayer
 
     private void OnPresentationChanged()
     {
+        _navigation.Refresh();
         if (!AdminAccess.Allowed)
         {
             _admin.Hide();

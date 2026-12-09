@@ -241,6 +241,15 @@ remains an unresolved gameplay rule.
 
 ## Life and mana leech
 
+Lunging Strike adds skill-specific life steal: 200% at rank one and another
+20 percentage points per additional rank (220%, 240%, 260%, 280%). Each admitted
+enemy contact heals separately from its actual HP loss after defenses, excluding
+overkill. Recovery rounds upward and final HP respects the source maximum.
+`SkillLifestealDefinition` captures this coefficient and survives attack saves.
+Equipped life leech retains its existing 100% cap and adds to this skill recovery;
+ordinary explicit life leech and mana-leech limits remain unchanged.
+
+
 The ordinary attack factory adds leech after defenses and target health proposals.
 It adds equipped/stat-derived fractions to the optional explicit `LifestealDefinition`
 and `ManaLeechDefinition`, capped at 1 per resource. At most one explicit definition of
