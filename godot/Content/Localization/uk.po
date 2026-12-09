@@ -5338,5 +5338,8 @@ msgstr "Попередня карта: {0:0%} середнього HP · {1:0.#}
 msgid "Stronger foes"
 msgstr "Сильніші вороги"
 
+msgid "Minimum dropped item level: {0}"
+msgstr "Мінімальний рівень предметів у здобичі: {0}"
+
 msgid "Administrative assistance: default difficulty increase."
 msgstr "Використано адмінінструменти: стандартний приріст складності."

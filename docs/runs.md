@@ -54,10 +54,12 @@ next pair can be inspected. Other nodes show no name, level or encounter data.
 **Finish run** opens the same overview with a **New run** action.
 
 The details panel shows enemy counts, primary and secondary attacks, equipment
-rarity, health, outgoing damage, level offsets and map effects. Gold, XP and
+rarity, health, outgoing damage, enemy levels and map effects. Enemy roster
+details follow the reward preview. Gold, XP and
 absolute equipment-rarity probabilities use the same encounter values and
 modified loot table as live rewards, including current Luck and XP bonuses.
-Item-type percentages are conditional on an item dropping. Future maps remain
+The preview shows the minimum dropped item ilvl from eligible bases and possible
+rarities, without item-type percentages or adaptive performance statistics. Future maps remain
 locked until the preceding map is completed; visited
 nodes retain their actual enemy level. Previewing does not roll loot or change
 combat state. The base pool includes every generation admitted by the defeated
@@ -96,7 +98,7 @@ HP/damage level growth compensated before applying the adaptive factors. Gold,
 XP and loot grow with the square root of the target budget multiplier. Enemy
 equipment generations still follow their level gates; their actual defence and
 weapon changes, terrain and darkness affect practical difficulty beyond this
-HP/damage budget. The displayed increase is a tuning target, not a measured
+HP/damage budget. The calculated increase is a tuning target, not a measured
 percentage of player deaths or clear time.
 
 Route names and layouts remain seeded. Only the next pair is tuned, once; closing
