@@ -230,6 +230,7 @@ public partial class AdminPanel : Control
         UiLayout.Place(page, UiLayout.Text(L.Text("Helmet"), 17), new Rect2(12, 222, 160, 36));
         _enemyHelmet = UiLayout.Place(page, new OptionButton { Name = "EnemyHelmet" }, new Rect2(180, 222, 440, 36));
         _monsters.ItemSelected += _ => RefreshEnemyGear();
+        _enemyLevel.ValueChanged += _ => RefreshEnemyGear();
         RefreshEnemyGear();
         UiLayout.Place(page, UiLayout.Button(L.Text("Spawn monster"), () =>
         {
@@ -261,8 +262,10 @@ public partial class AdminPanel : Control
         _enemyHelmet.AddItem(L.Text(boss ? "No equipment" : "Role default"));
         _enemyHelmet.AddItem(L.Text("No helmet"));
         _enemyHelmet.SetItemMetadata(1, "none");
-        foreach (var entry in GameLootCatalog.Bases.Where(entry => entry.GetProperty("item_level").GetInt32() == 1
-            && entry.GetProperty("loot_enabled").GetBoolean()))
+        foreach (var entry in GameLootCatalog.Bases.Where(entry => entry.GetProperty("item_level").GetInt32() <= (int)_enemyLevel.Value
+            && entry.GetProperty("loot_enabled").GetBoolean()
+            && (entry.GetProperty("required_attribute_value").GetInt32() == 0
+                || entry.GetProperty("branch").GetString() == (role == "sword" ? "Strength" : role == "wand" ? "Intelligence" : "Dexterity"))))
         {
             var slot = entry.GetProperty("slot").GetString();
             var picker = slot == "helmet" ? _enemyHelmet : slot == "weapon"

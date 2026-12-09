@@ -11,7 +11,7 @@ namespace RollForHonor.Domain.Combat.Effects.Services;
 /// Does not heal from self-damage, ticks or zero HP loss. Finalization applies source healing and target damage atomically.</remarks>
 public sealed class LifestealEffect : ICombatEffect
 {
-    private readonly LifestealDefinition _definition;
+    private readonly decimal _fraction;
     private readonly IHealthStateProjector _projector;
 
     /// <summary>Creates behavior using the same health projection contract as result finalization.</summary>
@@ -20,8 +20,25 @@ public sealed class LifestealEffect : ICombatEffect
     /// <exception cref="ArgumentNullException">A dependency is null.</exception>
     public LifestealEffect(LifestealDefinition definition, IHealthStateProjector projector)
     {
-        _definition = definition ?? throw new ArgumentNullException(nameof(definition));
+        _fraction = (definition ?? throw new ArgumentNullException(nameof(definition))).Fraction;
         _projector = projector ?? throw new ArgumentNullException(nameof(projector));
+    }
+
+    private LifestealEffect(decimal fraction, IHealthStateProjector projector)
+    {
+        _fraction = fraction;
+        _projector = projector ?? throw new ArgumentNullException(nameof(projector));
+    }
+
+    /// <summary>Creates skill recovery which can exceed one hundred percent without changing equipment caps.</summary>
+    /// <param name="definition">The validated skill coefficient.</param>
+    /// <param name="projector">The deterministic health projector.</param>
+    /// <returns>A stateless effect evaluated separately for every admitted victim.</returns>
+    /// <exception cref="ArgumentNullException">A dependency is null.</exception>
+    public static LifestealEffect FromSkill(SkillLifestealDefinition definition, IHealthStateProjector projector)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        return new(definition.Fraction, projector);
     }
 
     /// <inheritdoc />
@@ -32,13 +49,14 @@ public sealed class LifestealEffect : ICombatEffect
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(dice);
         var request = context.Request;
-        if (request.TickEffect is not null || request.SourceId == request.TargetId || request.StateSnapshot.Source.IsDefeated || _definition.Fraction == 0)
+        if (request.TickEffect is not null || request.SourceId == request.TargetId || request.StateSnapshot.Source.IsDefeated || _fraction == 0)
         {
             return context;
         }
 
         var lost = LeechHealthLoss.Calculate(context, _projector);
-        var healing = checked((int)Math.Ceiling(lost * _definition.Fraction));
+        var healing = lost == 0 ? 0 : _fraction >= (decimal)int.MaxValue / lost
+            ? int.MaxValue : (int)Math.Ceiling(lost * _fraction);
         return healing == 0 ? context : context with
         {
             HealthAdjustments = context.HealthAdjustments.Add(new(request.SourceId, healing))

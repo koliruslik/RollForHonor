@@ -37,6 +37,11 @@ public partial class ExperimentalActorModel : Node3D
 
     internal static void Attach(DynamicEntity actor)
     {
+        if (actor is Enemy { IsBoss: true })
+        {
+            return;
+        }
+
         var visual = actor.GetNode<Node3D>("Visual");
         if (visual.GetNodeOrNull<ExperimentalActorModel>("ExperimentalModel") is null)
         {

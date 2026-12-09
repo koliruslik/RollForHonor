@@ -280,7 +280,7 @@ public sealed class GodotCharacterStatsTest : TestClass
         }
     }
 
-    /// <summary>The runtime catalog carries approved attribute requirements for all five generations without releasing unfinished balance.</summary>
+    /// <summary>The runtime catalog carries approved attribute requirements for all five generations with released starting balance.</summary>
     [Test]
     public void EveryGenerationCarriesTheApprovedAttributeRequirement()
     {
@@ -294,7 +294,7 @@ public sealed class GodotCharacterStatsTest : TestClass
             var generation = entry.GetProperty("generation").GetInt32();
             entry.GetProperty("required_attribute_value").GetInt32().ShouldBe((generation - 1) * 3);
             entry.GetProperty("required_level").GetInt32().ShouldBe(generation == 1 ? 0 : generation * 2 - 1);
-            entry.GetProperty("released").GetBoolean().ShouldBe(generation == 1);
+            entry.GetProperty("released").GetBoolean().ShouldBeTrue();
         }
     }
 

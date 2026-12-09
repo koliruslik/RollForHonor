@@ -65,7 +65,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
             stats.Get(new(RollForHonor.Domain.Stats.StatType.Evasion)).ShouldBe(sample.Evasion);
         }
 
-        Should.Throw<InvalidOperationException>(() => GameLootCatalog.CreateItem("strength-body-field", "pending", ItemRarity.Common, new PrefixDice([])));
+        GameLootCatalog.CreateItem("strength-body-field", "released", ItemRarity.Common, new PrefixDice([])).Base.Generation.ShouldBe(2);
     }
 
     /// <summary>Each starting branch grants its selected weapon with the matching inventory and attack icon.</summary>

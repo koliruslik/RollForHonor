@@ -261,24 +261,23 @@ public sealed class GodotReferenceTest : TestClass
         }
     }
 
-    /// <summary>Title-screen reference works without granting a starter kit or needing a running combat session.</summary>
+    /// <summary>The title exposes credits while the game reference remains available in a running session.</summary>
     [Test]
-    public void TitleReferenceDoesNotCreateSessionItems()
+    public void TitleCreditsReplaceReference()
     {
         var screen = new MainMenuScreen();
         TestScene.AddChild(screen);
 
         try
         {
-            screen.GetNode<Button>("Menu/Design/Reference").EmitSignal(BaseButton.SignalName.Pressed);
-            var panel = screen.GetNode<ReferencePanel>("ReferenceRoot/Design/Reference");
-            panel.Visible.ShouldBeTrue();
-            var list = (VBoxContainer)panel.FindChild("Entries", true, false);
-            list.GetChildren()
-                .OfType<Button>()
-                .Any(button => button.GetMeta("reference_id").AsString().StartsWith("item.")).ShouldBeFalse();
-            panel.Close();
-            screen.GetNode<ColorRect>("ReferenceRoot/Design/Shade").Visible.ShouldBeFalse();
+            screen.HasNode("Menu/Design/Reference").ShouldBeFalse();
+            screen.HasNode("Menu/Design/Benchmark").ShouldBeFalse();
+            screen.GetNode<Button>("Menu/Design/Credits").EmitSignal(BaseButton.SignalName.Pressed);
+            var credits = screen.GetNode<CreditsPanel>("Credits");
+            credits.Visible.ShouldBeTrue();
+            credits.GetNode<RichTextLabel>("Design/Panel/Authors").Text.ShouldContain("r.kolisnychenko@gmail.com");
+            credits.Close();
+            credits.Visible.ShouldBeFalse();
         }
         finally
         {

@@ -134,18 +134,19 @@ base source bonuses start at 0.
 ## Approved equipment generations
 
 There are 105 named bases: three branches × seven slots × five generations.
-Only generation 1 is released. Body/head/boots give STR armor 65/39/26,
+All five generations are released. First-generation body/head/boots give STR armor 65/39/26,
 DEX evasion 50/30/20, or INT armor and evasion 22.5/13.5/9 each. Sum before
 flooring armor; preserve decimal evasion for hit-quality comparisons. Totals are
 130 armor, 100 evasion, or 45 of each. No energy shield or blocking was added.
 
 Flat armor affix values were explicitly migrated ×6 and flat evasion affix values
 ×10 in live JSON; percentage modifiers were unchanged. Existing captured instances
-are not rewritten. Higher-generation defense values and primary skill upgrades
-remain unconfigured. Item ilvl now follows 10 × base generation + 10 × rarity
+are not rewritten. Higher-generation implicit modifiers use an initial `1.35^(g-1)` curve from
+the corresponding first-generation slot, rounded half upward to an integer.
+Primary skill upgrades remain unconfigured. Item ilvl now follows 10 × base generation + 10 × rarity
 index + enhancement and gates newly generated affix ranks. Attribute requirements are approved:
 0/3/6/9/12 for generations 1–5, with equip levels 0/3/5/7/9. Generation 1 is
-available at the initial character level; later generations remain unreleased.
+available at the initial character level; later generations unlock at the listed level gates.
 
 ## Effective health display
 

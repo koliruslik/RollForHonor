@@ -12,11 +12,6 @@ public partial class MainMenuView : Control
     /// <summary>Raised when the player resumes the most recent valid save.</summary>
     public event Action ContinueRequested;
 
-    private Button _continue;
-    private Label _lastJourney;
-    private ShaderMaterial _background;
-    internal string BackgroundTheme { get; private set; } = "courtyard";
-
     /// <summary>Raised when the player starts a fresh arena session.</summary>
     public event Action StartRequested;
 
@@ -26,14 +21,17 @@ public partial class MainMenuView : Control
     /// <summary>Raised when presentation settings are requested.</summary>
     public event Action SettingsRequested;
 
-    /// <summary>Raised when the shared game reference is requested.</summary>
-    public event Action ReferenceRequested;
-
-    /// <summary>Raised when the player opens the isolated performance benchmark.</summary>
-    public event Action BenchmarkRequested;
+    /// <summary>Raised when the game credits are requested.</summary>
+    public event Action CreditsRequested;
 
     /// <summary>Raised when the player requests application exit.</summary>
     public event Action ExitRequested;
+
+    internal string BackgroundTheme { get; private set; } = "courtyard";
+
+    private Button _continue;
+    private Label _lastJourney;
+    private ShaderMaterial _background;
 
     /// <inheritdoc />
     public override void _Ready()
@@ -70,6 +68,7 @@ public partial class MainMenuView : Control
     internal void SetLatestSave(LatestRunSave latest)
     {
         _continue.Disabled = latest is null;
+        _continue.Modulate = latest is null ? new Color(0.55f, 0.55f, 0.55f) : Colors.White;
         BackgroundTheme = latest?.Theme ?? "courtyard";
         _background.SetShaderParameter("map_theme", BackgroundTheme switch { "crossing" => 1, "barricades" => 2, "boss" => 3, _ => 0 });
         _background.SetShaderParameter("darkness", latest?.Darkness ?? false);
@@ -109,15 +108,12 @@ public partial class MainMenuView : Control
         var settings = UiLayout.Button(L.Text("Settings"), () => SettingsRequested?.Invoke());
         settings.Name = "Settings";
         UiLayout.Place(design, settings, new Rect2(128, 710, 496, 54));
-        var reference = UiLayout.Button(L.Text("Reference"), () => ReferenceRequested?.Invoke());
-        reference.Name = "Reference";
-        UiLayout.Place(design, reference, new Rect2(128, 778, 496, 54));
-        var benchmark = UiLayout.Button(L.Text("Benchmark"), () => BenchmarkRequested?.Invoke());
-        benchmark.Name = "Benchmark";
-        UiLayout.Place(design, benchmark, new Rect2(128, 846, 496, 54));
+        var credits = UiLayout.Button(L.Text("Credits"), () => CreditsRequested?.Invoke());
+        credits.Name = "Credits";
+        UiLayout.Place(design, credits, new Rect2(128, 778, 496, 54));
         var exit = UiLayout.Button(L.Text("Exit"), () => ExitRequested?.Invoke());
         exit.Name = "Exit";
-        UiLayout.Place(design, exit, new Rect2(128, 914, 496, 54));
+        UiLayout.Place(design, exit, new Rect2(128, 846, 496, 54));
         start.GrabFocus();
     }
 

@@ -13,11 +13,11 @@ using Shouldly;
 
 namespace RollForHonor.Godot.Tests;
 
-/// <summary>Checks prepared weapon dice, legendary/epic mean parity and unreleased generation gates.</summary>
+/// <summary>Checks prepared weapon dice, legendary/epic mean parity and released generation gates.</summary>
 /// <param name="testScene">The native engine test host.</param>
 public sealed class GodotWeaponGenerationTest(Node testScene) : TestClass(testScene)
 {
-    /// <summary>Each generation adds a die while mean normalization preserves adjacent Legendary/Epic equality without enabling drops.</summary>
+    /// <summary>Each generation adds a die while mean normalization preserves adjacent Legendary/Epic equality with live generation enabled.</summary>
     [Test]
     public void PreparedGenerationsPreserveRarityOverlapAndStayUnavailable()
     {
@@ -39,12 +39,9 @@ public sealed class GodotWeaponGenerationTest(Node testScene) : TestClass(testSc
                 {
                     damage.Multiplier.ShouldBe(1);
                 }
-                else
-                {
-                    entries[index].GetProperty("released").GetBoolean().ShouldBeFalse();
-                    entries[index].GetProperty("loot_enabled").GetBoolean().ShouldBeFalse();
-                    Should.Throw<InvalidOperationException>(() => GameLootCatalog.CreateItem(basis.Id, "blocked", ItemRarity.Epic, new RandomDiceRoller()));
-                }
+                entries[index].GetProperty("released").GetBoolean().ShouldBeTrue();
+                entries[index].GetProperty("loot_enabled").GetBoolean().ShouldBeTrue();
+                GameLootCatalog.CreateItem(basis.Id, "released", ItemRarity.Epic, new RandomDiceRoller()).Base.Id.ShouldBe(basis.Id);
 
                 if (index == 0)
                 {

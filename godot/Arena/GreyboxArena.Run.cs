@@ -113,6 +113,7 @@ public partial class GreyboxArena
 
         ReplaceRunMap();
         Player.Position = new(-15, 0.05f, 37);
+        RestoreMapEntryResources();
         _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.MapStartDelaySeconds);
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
     }
@@ -145,10 +146,19 @@ public partial class GreyboxArena
 
         Player.GetRequiredComponent<MovementMotor>().StopHorizontalMotion();
         Player.Position = new(-15, 0.05f, 37);
+        RestoreMapEntryResources();
         _pendingRound = true;
         _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.MapStartDelaySeconds);
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
         SaveRun(automatic: true);
+    }
+
+    private void RestoreMapEntryResources()
+    {
+        var owner = Player.CombatantId;
+        var state = _runtime.CombatState;
+        state.RestoreHealth(owner, state.Read(owner, owner).Source.MaxHealth);
+        state.RestoreMana(owner, state.GetStats(owner).Get(new(StatType.MaxMana)));
     }
 
     private void ReplaceRunMap()
@@ -262,6 +272,10 @@ public partial class GreyboxArena
         var values = RunEncounterValues.Create(rules, map, level);
         enemy.GetNode<ActorStats>("Stats").Definition = new ActorStatDefinition
         {
+            CharacterLevel = Math.Clamp(level, 1, 10),
+            Strength = branch == "sword" ? Math.Clamp((level - 1) / 2, 0, 4) * 3 : 0,
+            Dexterity = branch == "bow" ? Math.Clamp((level - 1) / 2, 0, 4) * 3 : 0,
+            Intelligence = branch == "wand" ? Math.Clamp((level - 1) / 2, 0, 4) * 3 : 0,
             MaxHealth = values.Health,
             MaxMana = 500,
             Armor = enemy.IsBoss ? 40 : 0,
@@ -291,24 +305,24 @@ public partial class GreyboxArena
 
     private void EquipRunEnemy(Enemy enemy)
     {
-        var branch = enemy.Controls.WeaponBranch;
-        var baseId = enemy.WeaponBaseId ?? (branch == "sword" ? "strength-weapon-travel" : branch == "wand" ? "intelligence-weapon-travel" : "dexterity-weapon-travel");
-        var dice = new RandomDiceRoller(_roundRandom);
-        var weapon = GameLootCatalog.CreateItem(baseId, $"{enemy.CombatantId.Value:N}:worn-weapon", enemy.EquipmentRarity.Value, dice, occupancyPercent: 0);
-        var armor = enemy.HelmetBaseId == "none" ? null : GameLootCatalog.CreateItem(enemy.HelmetBaseId ?? "warden-helm", $"{enemy.CombatantId.Value:N}:worn-helmet", enemy.EquipmentRarity.Value, dice, occupancyPercent: 0);
         var state = _runtime.CombatState;
-        state.RegisterOwnedItem(enemy.CombatantId, weapon);
-        if (armor is not null)
+        var equipment = new EquipmentService(state);
+        var items = Content.Items.EnemyEquipmentCatalog.Create(enemy.Controls.WeaponBranch, enemy.EncounterLevel,
+            enemy.CombatantId, enemy.EquipmentRarity.Value, new RandomDiceRoller(_roundRandom), enemy.WeaponBaseId, enemy.HelmetBaseId);
+        foreach (var (slot, item) in items)
         {
-            state.RegisterOwnedItem(enemy.CombatantId, armor);
+            state.RegisterOwnedItem(enemy.CombatantId, item);
+            if (equipment.EquipItem(enemy.CombatantId, item.Id, slot) != RollForHonor.Application.Equipment.Models.EquipmentChangeStatus.Applied)
+            {
+                throw new InvalidOperationException("Run equipment must satisfy the enemy's actual slot and attribute requirements.");
+            }
         }
 
-        var equipment = new EquipmentService(state);
-        if (equipment.EquipItem(enemy.CombatantId, weapon.Id, EquipmentSlot.Weapon) != RollForHonor.Application.Equipment.Models.EquipmentChangeStatus.Applied
-            || armor is not null && equipment.EquipItem(enemy.CombatantId, armor.Id, EquipmentSlot.Helmet) != RollForHonor.Application.Equipment.Models.EquipmentChangeStatus.Applied)
-        {
-            throw new InvalidOperationException("Run equipment must satisfy the enemy's actual slot and attribute requirements.");
-        }
+        var actor = state.Read(enemy.CombatantId, enemy.CombatantId).Source;
+        state.UpdateCombatant(new(actor.Id, actor.MaxHealth, actor.MaxHealth, actor.Armor, actor.Evasion,
+            actor.Resistances, actor.Effects, actor.Offense, actor.EvasionRating));
+        state.RestoreMana(enemy.CombatantId, state.GetStats(enemy.CombatantId).Get(new(StatType.MaxMana)));
+
     }
 
     private void StepRunWaves()

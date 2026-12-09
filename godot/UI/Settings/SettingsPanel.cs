@@ -20,6 +20,11 @@ public partial class SettingsPanel : Control
     /// <summary>Gets whether the next keyboard or mouse input is being captured for a binding.</summary>
     public bool IsCapturingBinding => _capturing is not null;
 
+    /// <summary>Raised when the title-screen performance benchmark is requested.</summary>
+    public event Action BenchmarkRequested;
+    /// <summary>Gets or sets whether this settings host permits leaving for the benchmark.</summary>
+    public bool BenchmarkAvailable { get; set; }
+
     private OptionButton _windowMode;
     private CheckButton _vSync;
     private HSlider _volume;
@@ -45,6 +50,7 @@ public partial class SettingsPanel : Control
     private OptionButton _antiAliasing;
     private CheckButton _groundWeather;
     private CheckButton _experimentalModels;
+    private CheckButton _autoPauseMenus;
     private Label _message;
     private Label _styleDescription;
     private Control _styleSample;
@@ -70,6 +76,8 @@ public partial class SettingsPanel : Control
         _playerMana = Toggle(game, "Player mana bar", 208);
         _experimentalModels = Toggle(game, "Experimental character models", 274);
         _experimentalModels.Name = "ExperimentalModels";
+        _autoPauseMenus = Toggle(game, "Auto-pause inventory and character menus", 340);
+        _autoPauseMenus.Name = "AutoPauseMenus";
         var graphics = Page(tabs, "Graphics");
         var sections = UiLayout.Place(graphics, new TabContainer { Name = "GraphicsSections" }, new Rect2(0, 0, 1080, 600));
         var display = Page(sections, "Display");
@@ -82,6 +90,9 @@ public partial class SettingsPanel : Control
         _frameLimit = UiLayout.Place(display, new SpinBox { MinValue = 0, MaxValue = 240, Step = 1, Name = "FrameLimit" }, new Rect2(540, 208, 500, 48));
         _antiAliasing = Choice(display, "Anti-aliasing", 274, "Off", "FXAA", "MSAA 2x", "MSAA 4x");
         _shadows = Toggle(display, "Dynamic shadows", 340);
+        var benchmark = UiLayout.Place(display, UiLayout.Button(L.Text("Benchmark"), () => BenchmarkRequested?.Invoke()), new Rect2(540, 406, 500, 48));
+        benchmark.Name = "Benchmark";
+        benchmark.Visible = BenchmarkAvailable;
         var post = Page(sections, "Post-processing");
         _atmosphere = Toggle(post, "Atmospheric lighting", 10);
         _fog = Slider(post, "Fog density", 76, 0, 100, 1);
@@ -301,6 +312,7 @@ public partial class SettingsPanel : Control
         _itemCards.Select((int)values.ItemCards);
         var options = values.Presentation;
         _experimentalModels.ButtonPressed = options.ExperimentalModels;
+        _autoPauseMenus.ButtonPressed = options.AutoPauseMenus;
         _effectsDistance.Value = options.EffectsDistance;
         _weatherDistance.Value = options.WeatherDistance;
         _renderScale.Value = options.RenderScale * 100;
@@ -343,6 +355,7 @@ public partial class SettingsPanel : Control
             Presentation = new PresentationOptions
             {
                 ExperimentalModels = _experimentalModels.ButtonPressed,
+                AutoPauseMenus = _autoPauseMenus.ButtonPressed,
                 EffectsDistance = (float)_effectsDistance.Value,
                 WeatherDistance = (float)_weatherDistance.Value,
                 RenderScale = (float)_renderScale.Value / 100,

@@ -34,7 +34,7 @@ internal static class RunMapPreview
         if (boss)
         {
             result.AppendLine(L.Text(journey.Rules.Boss.Name));
-            result.AppendLine(L.Text("Sword strike · Bomb throw · Charge"));
+            result.AppendLine(L.Text("Ground slam · Rockfall · Charge"));
             result.AppendLine(L.Text("Unique moveset. No ordinary equipment."));
         }
         else

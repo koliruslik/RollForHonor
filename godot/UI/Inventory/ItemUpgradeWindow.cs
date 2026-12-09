@@ -22,6 +22,8 @@ public partial class ItemUpgradeWindow : Panel
     /// <summary>Raised after one successfully paid item change.</summary>
     public event Action<string> Applied;
 
+    internal Func<bool> AllowPausedInteraction { get; set; } = () => false;
+
     private InMemoryCombatState _state;
     private CombatantId _owner;
     private ItemUpgradeService _service;
@@ -375,7 +377,7 @@ public partial class ItemUpgradeWindow : Panel
                     : !wallet.Infinite && balance < quote.Cost.Amount ? ItemUpgradeStatus.InsufficientFunds : ItemUpgradeStatus.Ready;
             }
 
-            pair.Key.Disabled = status != ItemUpgradeStatus.Ready || GetTree().Paused;
+            pair.Key.Disabled = status != ItemUpgradeStatus.Ready || GetTree().Paused && !AllowPausedInteraction();
             var caption = OperationName(quote.Operation);
             if (quote.Result is { } next && quote.Operation is ItemUpgradeOperation.Enhance or ItemUpgradeOperation.Evolve)
             {
@@ -396,7 +398,7 @@ public partial class ItemUpgradeWindow : Panel
     private void Execute(ItemUpgradeOperation operation)
     {
         var action = _actions.FirstOrDefault(pair => pair.Value.Operation == operation);
-        if (action.Key is null || action.Key.Disabled || GetTree().Paused)
+        if (action.Key is null || action.Key.Disabled || GetTree().Paused && !AllowPausedInteraction())
         {
             return;
         }

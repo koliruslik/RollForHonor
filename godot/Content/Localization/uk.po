@@ -4792,8 +4792,8 @@ msgstr "Адмін: створено {0}, рівень {1}."
 msgid "Defeated: {0} (sandbox)"
 msgstr "Переможено: {0} (пісочниця)"
 
-msgid "Sword strike · Bomb throw · Charge"
-msgstr "Удар мечем · Кидок бомби · Ривок"
+msgid "Ground slam · Rockfall · Charge"
+msgstr "Удар по землі · Каменепад · Ривок"
 
 msgid "First wave in"
 msgstr "Перша хвиля за"
@@ -5047,8 +5047,8 @@ msgstr "Зближується з мечем і використовує дод�
 msgid "Charges wand attacks and warns before casting chain lightning."
 msgstr "Заряджає атаки паличкою та попереджає перед застосуванням ланцюгової блискавки."
 
-msgid "Uses telegraphed sword strikes, fire bombs and charges. It wears no equipment."
-msgstr "Виконує позначені удари мечем, кидки вогняних бомб і ривки. Не має спорядження."
+msgid "Uses telegraphed stone slams, falling rocks and charges. It wears no equipment."
+msgstr "Виконує позначені удари по землі, каменепад і ривки. Не має спорядження."
 
 msgid "Fires arrows and uses a retreating secondary attack."
 msgstr "Стріляє та використовує додаткову атаку з відступом."
@@ -5286,3 +5286,36 @@ msgstr "{0}\nКарта {1}/6 · Хвиля {2}/{3}"
 
 msgid "Continue"
 msgstr "Продовжити"
+
+msgid "Credits"
+msgstr "Автори"
+
+msgid "Development"
+msgstr "Розробка"
+
+msgid "Contact"
+msgstr "Зв’язок"
+
+msgid "3D models and animations"
+msgstr "3D-моделі та анімації"
+
+msgid "Ranger, Warrior, Wizard — models, textures and animations"
+msgstr "Ranger, Warrior, Wizard — моделі, текстури та анімації"
+
+msgid "Stan — stone golem, adapted materials and animations"
+msgstr "Stan — кам’яний голем, адаптовані матеріали та анімації"
+
+msgid "Auto-pause inventory and character menus"
+msgstr "Автопауза в меню інвентарю та персонажа"
+
+msgid "Each rank adds 0.5 m to lunge distance and 20 percentage points to life steal."
+msgstr "Кожен ранг додає 0,5 м до дальності ривка та 20 відсоткових пунктів до крадіжки здоров’я."
+
+msgid "Dash toward the cursor and strike enemies in front of you once each. Recover health from each enemy hit based on its actual HP loss. Terrain and bodies can stop the dash; it grants no invulnerability."
+msgstr "Ривок до курсора вражає кожного ворога попереду один раз. Кожна ціль відновлює ваше здоров’я залежно від фактично втраченого нею HP. Перешкоди й тіла зупиняють ривок; він не дає невразливості."
+
+msgid "Life steal: {0:0.##}% of actual HP lost per enemy"
+msgstr "Крадіжка здоров’я: {0:0.##}% фактично втраченого HP кожного ворога"
+
+msgid "Lunge distance: {0:0.##} m · Life steal: {1:0.##}%"
+msgstr "Дальність ривка: {0:0.##} м · Крадіжка здоров’я: {1:0.##}%"

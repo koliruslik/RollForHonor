@@ -16,6 +16,8 @@ namespace RollForHonor.Godot.UI.Hud;
 
 internal sealed class InventoryWindowController
 {
+    internal Func<bool> AllowPausedInteraction { get; set; } = () => false;
+
     private readonly InventoryPanel _inventory;
     private readonly CharacterPanel _character;
     private readonly ItemDetailsPanel _details;
@@ -146,7 +148,7 @@ internal sealed class InventoryWindowController
 
     internal bool CanDiscardItem(string id)
     {
-        if (_inventory.GetTree().Paused || !_inventory.Visible)
+        if (_inventory.GetTree().Paused && !AllowPausedInteraction() || !_inventory.Visible)
         {
             return false;
         }

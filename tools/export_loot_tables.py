@@ -65,7 +65,7 @@ def render(root: Path) -> str:
             count = sum(base.get("loot_enabled", False) and base["slot"] == row["slot"] and base["item_level"] <= monster["item_level"] for base in bases)
             lines.append(f"| {row['slot']} | {row['weight']:g}% | {row['weight'] * occurrence:g}% | {count} |")
         lines.append("")
-    lines += ["## Base catalog", "", f"{len(bases)} named bases across five generations and three branches; {sum(base.get("released", False) for base in bases)} are live. Later-generation balance is pending. Compatibility aliases are omitted. Affix level, equip level and display rating are separate concepts.", "",
+    lines += ["## Base catalog", "", f"{len(bases)} named bases across five generations and three branches; {sum(base.get("released", False) for base in bases)} are live. Generation gates are 1/3/5/7/9; implicit stats grow by 1.35 per generation from the first-generation baseline. Compatibility aliases are omitted. Affix level, equip level and display rating are separate concepts.", "",
               "| ID | Name | Branch | Generation | Live | Required level | Attribute requirement | Affix level | Implicit stats | Weapon | Bag cells |", "| --- | --- | --- | ---: | --- | ---: | --- | --- | --- | --- | --- |"]
     for base in bases:
         modifiers = "; ".join(f"{row['type']} {row['value']:g}" for row in base["modifiers"]) or "—"

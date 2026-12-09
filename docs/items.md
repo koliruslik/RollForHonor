@@ -255,9 +255,11 @@ python tools/export_loot_tables.py
 python tools/export_loot_tables.py --check
 ```
 
-The visible catalog contains 105 accepted EN/UK bases across five generations and
-three branches. Only 21 generation-1 bases are released for drops and F3 creation;
-the remaining 84 show pending balance and cannot be generated. All 98 previous
+The visible catalog contains 105 named EN/UK bases across five generations and
+three branches. All 105 bases are released for level-gated drops, F3 creation
+and paid crafting, including the 84 later-generation bases. The runtime catalog
+captures immutable base/affix definitions and rarity rules once and reuses them
+during generation; rolls, item identities and snapshots remain independent. All 98 previous
 IDs remain hidden compatibility aliases and do not enter the current loot pool.
 Names use gender-correct rarity prefixes: Common bare, Uncommon Reinforced,
 Rare Improved, Epic Masterwork, Legendary Perfected. Rarity text and frames
@@ -311,7 +313,9 @@ talent system; no talent tree is implemented. See [combat](combat.md#production-
 
 ## Administrative item editing
 
-The F3 composer uses the same live base, affix and rarity rules as loot. It
+The F3 composer uses the same live base, affix and rarity rules as loot. Creation
+initializes its level from the selected base generation and rarity and resets it
+on either selection change. Manual rank-gate overrides remain available. It
 filters families by enabled state and equipment slot. Status families expose
 all T1–T7 tiers at every administrative rank-gate override; other families retain their gate
 requirements. Administrative T0 is available only for poison, ignite and bleed: it uses
@@ -327,7 +331,7 @@ valid. The session adapter compares the exact expected item snapshot under its
 lock and atomically replaces ownership, loadout and equipped stat projections.
 Unrelated combat updates do not invalidate the draft; another item edit or loss
 of ownership does. This admin path remains free; paid crafting has a separate
-window. Sales are not implemented.
+window. Inventory sales use the separate Shift+RMB action.
 
 ## Weapon roles and integer damage progression
 
@@ -361,9 +365,17 @@ and source-added affix damage/dice remain separate.
 
 Legendary generation g and Epic generation g+1 at matched enhancement without
 affixes project to the same integer dice/flat formula. This rule does not imply
-equality for every same-ilvl rarity pair. Generations 2–5 remain unreleased and
-disabled for live drops/paid crafting; their other base stats and encounters
-remain unapproved. Legacy/authored bases omit the opt-in and retain captured
+equality for every same-ilvl rarity pair. All five generations are enabled for
+live drops, administrative creation and paid crafting. Equip-level gates remain
+0/3/5/7/9 and branch-attribute requirements remain 0/3/6/9/12. Source generation
+levels are 1/3/5/7/9. Each later generation copies its branch/slot's first-generation
+implicit modifiers and multiplies them by `1.35^(g-1)`, rounding half upward to
+an integer. Existing generation-specific weapon dice budgets retain their
+`1.5^(g-1)` curve. The first-generation STR/DEX/INT defence totals are unchanged.
+For example, Common STR body armour progresses 65/88/118/160/216; the fifth-
+generation Legendary +10 body armour implicit remains below 1000. Affixes are
+separate and can raise total item or character ratings further. These are initial
+playable balance values, not a completed campaign difficulty certification. Legacy/authored bases omit the opt-in and retain captured
 multiplication semantics. Existing starter fixture JSON is preserved.
 
 ## Current item level
@@ -402,8 +414,9 @@ range, effective quality percentage and tier.
 
 `Content/Items/upgrade-rules.json` configures the initial gold resource, ten
 step prices, four evolution gates/fees, enhancement coefficient and affix prices.
-The current table supports first-generation bases (requirement level 0).
-Unreleased later generations cannot use these prices.
+The current table supports all released generations through requirement level 9.
+Operation prices remain the shared gold table; selling separately accounts for
+base generation.
 
 | Operation | Behavior and current gold price |
 | --- | --- |

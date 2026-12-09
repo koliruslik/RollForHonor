@@ -25,6 +25,7 @@ public sealed class GodotMapRunTest : TestClass
     /// <summary>Five maps each require ten whole waves; a separate unequipped boss ends the same player session.</summary>
     /// <returns>Completes after every wave and each queued map transition has run in native physics.</returns>
     [Test]
+    [Timeout(120_000)]
     public async Task FullRouteRetainsPlayerAndEndsWithOneBoss()
     {
         var runtime = TestScene.GetTree().Root.GetChildren().OfType<GameBootstrap>().Single();
@@ -54,8 +55,16 @@ public sealed class GodotMapRunTest : TestClass
                         foreach (var enemy in arena.Enemies)
                         {
                             enemy.Controls.ThinkingEnabled = false;
-                            runtime.CombatState.ReadEquipment(enemy.CombatantId).Loadout.Slots.Count.ShouldBe(2);
-                            runtime.CombatState.GetStats(enemy.CombatantId).Get(new(StatType.Armor)).ShouldBeGreaterThan(0);
+                            runtime.CombatState.ReadEquipment(enemy.CombatantId).Loadout.Slots.Count.ShouldBe(8);
+                            var stats = runtime.CombatState.GetStats(enemy.CombatantId);
+                            if (enemy.Controls.WeaponBranch == "bow")
+                            {
+                                stats.Get(new(StatType.Evasion)).ShouldBeGreaterThan(30);
+                            }
+                            else
+                            {
+                                stats.Get(new(StatType.Armor)).ShouldBeGreaterThan(0);
+                            }
                         }
 
                         await Capture("first-wave.png");
