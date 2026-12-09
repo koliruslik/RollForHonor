@@ -18,6 +18,7 @@ namespace RollForHonor.Godot.UI.Hud;
 
 internal sealed class CombatHudPresenter
 {
+    internal const float BossBarTop = 24;
     private readonly GameBootstrap _runtime;
     private readonly GreyboxArena _arena;
     private readonly Control _design;
@@ -126,7 +127,10 @@ internal sealed class CombatHudPresenter
             .FirstOrDefault(enemy => enemy.IsBoss && GodotObject.IsInstanceValid(enemy) && !enemy.IsQueuedForDeletion()
                 && !_runtime.CombatState.Read(id, enemy.CombatantId).Target.IsDefeated);
         bossPanel.Visible = boss is not null;
-        bossPanel.Position = new Vector2((_design.Size.X - bossPanel.Size.X) / 2, 160);
+        bossPanel.Position = new Vector2((_design.Size.X - bossPanel.Size.X) / 2, BossBarTop);
+        var targetPanel = _design.GetNode<Panel>("Enemy");
+        targetPanel.Position = new Vector2((_design.Size.X - targetPanel.Size.X) / 2,
+            boss is null ? 25 : BossBarTop + bossPanel.Size.Y + 14);
         if (boss is not null)
         {
             var health = _runtime.CombatState.Read(id, boss.CombatantId).Target;

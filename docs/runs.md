@@ -9,8 +9,11 @@ of preparation and a visible first-wave countdown. Eight game seconds separate w
 shows the next wave number and remaining seconds, using the paused game clock.
 Map completion leaves unlimited time for collection and crafting. **Finish map**
 opens the full-screen route graph; nothing opens or travels automatically. After
-the fifth wave map the only destination is the boss arena; defeating its one
-boss completes the run. There are no ordinary wave enemies on that arena.
+every fifth ordinary map the next destination is a boss arena. Boss maps occur
+at depths 6, 12, 18 and so on. Defeating one offers two destinations for the next
+cycle without resetting the character, items, currency or progression. There are
+no ordinary wave enemies on boss maps. Continue journey opens the route after
+a boss; travel remains an explicit choice.
 
 Death opens a centered defeat screen with a keyboard-focused **Restart run**
 button. Restart uses the fresh `ArenaBootstrap.tscn` session, resetting the run
@@ -44,7 +47,10 @@ The seeded route is captured when the run starts: one starting node on the
 left, two distinct destinations in each of stages two through five, and one
 boss node on the right. Adjacent columns connect, allowing either destination
 in the next column; profiles can recur on later stages. This is a compact
-ten-node route, with authored terrain layouts.
+ten-node opening route, with authored terrain layouts. Each later cycle appends
+eleven seeded nodes: five ordinary pairs and a boss. The canvas shows only six
+columns around the current cycle; after a boss it shows that boss and the next
+five ordinary pairs. Historical route nodes and choices remain in the save.
 
 The graph pauses the world and highlights the current map, visited path,
 available destinations and locked nodes. Only visited maps and the available
@@ -103,8 +109,21 @@ percentage of player deaths or clear time.
 
 Route names and layouts remain seeded. Only the next pair is tuned, once; closing
 the route screen, saving and loading do not reroll or compound its values.
-Older saves retain their original route behavior. The final boss keeps its
-separate authored profile.
+Older saves retain their captured first-cycle rules and gain continuation after
+a completed boss. Recurring bosses use the cumulative difficulty increase since
+the previous boss: 60% of its logarithmic budget goes into HP, 40% into damage.
+The first boss uses the authored profile. Ordinary progression after a boss
+continues from the last ordinary map, rather than inheriting boss HP or its
+one-enemy wave size. Reopening and loading do not create duplicate cycles.
+
+Displayed enemy level continues increasing. The base exponential level curve
+and linear reward baseline use an effective level capped at 50; adaptive factors
+continue beyond it. Numeric safety bounds cap encounter HP at one billion and
+source damage multiplier at one million, with bounded map/reward coefficients.
+There is no configured final stage. Character level retains its existing cap.
+The current new-run boss profile has 9000 HP, a 3.25 damage factor, +8 attack
+modifier, 3d10+6 base bludgeoning damage, 0.95-second windup and 0.4-second recovery.
+Previously captured save rules and already flying attacks retain their data.
 
 All run enemies, including the boss and F3-spawned sandbox enemies inside a run, have a shared outgoing damage multiplier
 of **0.5**, configured as `enemyDamageMultiplier`. It composes with level and
@@ -116,8 +135,8 @@ closing restores the previous pause state shared with the other HUD overlays.
 **World → Skip current map** queues a physics-safe administrative completion
 and closes the tools. Remaining enemies are removed without their XP, gold or
 equipment rewards; sandbox enemies and queued admin spawns are cleared too.
-**Finish map** then becomes available. Skipping the final boss map
-finishes the run without boss rewards. Existing captured loot and player state
+**Finish map** then becomes available. Skipping a boss map opens the next
+cycle without boss rewards. Existing captured loot and player state
 are retained.
 
 ## Equipment and rewards

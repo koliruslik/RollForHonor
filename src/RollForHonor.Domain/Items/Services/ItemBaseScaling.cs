@@ -21,7 +21,9 @@ public static class ItemBaseScaling
     /// <returns>Actual rolled base components, or an empty list for nonweapons.</returns>
     /// <exception cref="OverflowException">Scaling or projected dice/flat amounts exceed supported numeric bounds.</exception>
     public static IReadOnlyList<DamageComponent> WeaponDamage(ItemInstance item) => item.Base.Weapon?.Damage
-        .Select(part => ScaleDamage(part, item.Progression.Multiplier, item.Base.Weapon.UsesDiceProgression))
+        .Select(part => ScaleDamage(item.Base.Tags.Contains("wand") && part.Dice.Sides == 10
+            ? new DamageComponent(new(part.Dice.Count, 12), part.FlatDamage, part.Type, part.Multiplier) : part,
+            item.Progression.Multiplier, item.Base.Weapon.UsesDiceProgression))
         .ToArray() ?? [];
 
     private static DamageComponent ScaleDamage(DamageComponent part, decimal progression, bool integerDice)

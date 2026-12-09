@@ -35,7 +35,7 @@ internal static class RunMapPreview
         result.AppendLine(L.Format($"Health per enemy: {Colour(Range(low.Health, high.Health), map.Health > 1 ? "df927b" : "b5c9b0")}"));
         result.AppendLine(L.Format($"Outgoing damage: ×{Colour(Range(low.Damage, high.Damage, "0.##"), high.Damage > 1 ? "df927b" : "b5c9b0")}"));
         Heading(result, "Map modifiers");
-        result.AppendLine(boss ? L.Text("Final confrontation") : Colour(L.Text(map.Effect),
+        result.AppendLine(boss ? L.Text("Boss encounter") : Colour(L.Text(map.Effect),
             map.Health > 1 || map.Damage > 1 ? "df927b" : map.Health < 1 || map.Damage < 1 ? "b5c9b0" : "969791"));
         result.AppendLine(L.Format($"Enemy level: {Colour(Range(levels.Minimum, levels.Maximum), "d5b672")}"));
         if (!boss && low.RarityMultiplier > 1)

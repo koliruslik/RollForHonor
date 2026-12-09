@@ -303,6 +303,12 @@ public static class GameLootCatalog
     {
         var effect = family.GetProperty("effect").GetString();
         var id = family.GetProperty("id").GetString();
+        if (effect == "weapon_dice")
+        {
+            return [new(new(StatType.AddedWeaponDice), StatOperation.Flat,
+                tier.GetProperty("minimum").GetDecimal(), tier.GetProperty("maximum").GetDecimal(), 0)];
+        }
+
         var types = family.TryGetProperty("types", out var kinds)
             ? kinds.EnumerateArray()
                 .Select(kind => (DamageType?)Enum.Parse<DamageType>(kind.GetString()))

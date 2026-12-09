@@ -48,7 +48,7 @@ d20 attacks, typed damage, defenses and effects.
 - Independent live inventory/character windows, muted damage colors, pinnable and draggable explanation cards, Alt inspection and right-click equipment.
 - Optional inventory/character auto-pause in Game settings, with item sales and upgrades available while browsing. Credits lists model authors, license links and project contact.
 - Character-sheet EHP averaged across six damage types, with click-only details for each type and all 15 mixed pairs.
-- A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (all 105 bases live), all 59 affix families, each with T7–T1 tiers, and recent combat.
+- A searchable game reference with a bestiary, colored loot tables, 105 named bases across three branches and five generations (all 105 bases live), 54 visible affix families, each with T7–T1 tiers, and recent combat.
 - Equipment Life Leech and Mana Leech restore resources from actual hit damage, with visible percentages and linked explanations.
 - Sword Lunging Strike additionally restores 200% of each victim's actual HP loss, increasing by 20 percentage points per upgraded rank.
 - Ukrainian/English interface with saved live language switching, localized item/affix names and searchable reference.
@@ -108,7 +108,7 @@ or restarting creates a fresh session and resets its state.
 | Ctrl+Shift+F2 | Open the combat laboratory |
 
 After ten waves, explore and collect loot for as long as you like, then choose
-the next map. Five wave maps lead to the final boss. Health, mana, equipment and
+the next map. Every sixth map is a boss. Defeating it opens another five wave maps and a stronger boss, without resetting the character. Health, mana, equipment and
 uncollected loot carry over; [run rules](docs/runs.md) describe initial tuning.
 Primary attributes start at zero. Each level after
 the first awards two attribute points and one separate skill point. Spend attribute

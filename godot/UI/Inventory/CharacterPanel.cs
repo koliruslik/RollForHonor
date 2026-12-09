@@ -88,6 +88,12 @@ public partial class CharacterPanel : Control
         {
             var status = StatusEffectPresentation.ForStat(pair.Key.Type);
             var value = status?.Stats.Chance == pair.Key.Type && stats.Get(new(status.Stats.Guaranteed)) > 0 ? 1 : stats.Get(pair.Key);
+            if (pair.Key.Type == StatType.AddedWeaponDice)
+            {
+                value = Math.Max(0, decimal.Floor(value)) + DamageDiceStats.Types
+                    .SelectMany(type => DamageTypes.HitTypes.Select(kind => Math.Max(0, decimal.Floor(stats.Get(new(type, kind))))))
+                    .Sum();
+            }
             pair.Value.Text = Format(pair.Key, value, baseStats);
             pair.Value.GetParent<Control>().Visible = (pair.Key.Type != StatType.AddedDamage && DamageDiceStats.Sides(pair.Key.Type) == 0) || stats.Get(pair.Key) != 0;
         }
@@ -203,6 +209,7 @@ public partial class CharacterPanel : Control
     {
         Section(rows, L.Text("OFFENSE"));
         AddStat(rows, L.Text("Accuracy"), new StatKey(StatType.AttackModifier));
+        AddStat(rows, L.Text("Weapon damage dice"), new(StatType.AddedWeaponDice));
 
         AddStat(rows, L.Text("Critical roll bonus"), new(StatType.CriticalRollBonus));
         AddStat(rows, L.Text("Critical damage bonus"), new(StatType.CriticalMultiplier));
@@ -217,11 +224,6 @@ public partial class CharacterPanel : Control
 
         foreach (var type in DamageTypes.HitTypes)
         {
-            foreach (var diceType in DamageDiceStats.Types)
-            {
-                AddStat(rows, $"d{DamageDiceStats.Sides(diceType)} {type}", new(diceType, type));
-            }
-
             AddStat(rows, L.Format($"{type} damage"), new StatKey(StatType.DamageMultiplier, type));
             AddStat(rows, L.Format($"{type} flat damage"), new StatKey(StatType.AddedDamage, type));
         }

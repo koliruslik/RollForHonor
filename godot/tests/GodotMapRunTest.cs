@@ -22,11 +22,11 @@ public sealed class GodotMapRunTest : TestClass
     {
     }
 
-    /// <summary>Five maps each require ten whole waves; a separate unequipped boss ends the same player session.</summary>
+    /// <summary>Five maps each require ten waves; defeating the unequipped boss admits another map without resetting the player.</summary>
     /// <returns>Completes after every wave and each queued map transition has run in native physics.</returns>
     [Test]
     [Timeout(120_000)]
-    public async Task FullRouteRetainsPlayerAndEndsWithOneBoss()
+    public async Task FullRouteRetainsPlayerAndContinuesAfterBoss()
     {
         var runtime = TestScene.GetTree().Root.GetChildren().OfType<GameBootstrap>().Single();
         var arena = GD.Load<PackedScene>("res://Arena/RunArena.tscn").Instantiate<GreyboxArena>();
@@ -154,11 +154,29 @@ public sealed class GodotMapRunTest : TestClass
             arena.Drops.Select(drop => drop.Item.Id).Distinct().Count().ShouldBe(arena.Drops.Count);
             var bossGold = arena.GoldDrops.Single(drop => drop.Reward.SourceId == boss.CombatantId);
             bossGold.Reward.Amount.ShouldBe((long)decimal.Ceiling(arena.Journey.Rules.Boss.Gold * boss.GoldFactor));
-            arena.MapChoiceCount.ShouldBe(0);
-            arena.ChooseNextMap(0).ShouldBeFalse();
+            arena.MapChoiceCount.ShouldBe(2);
+            var hud = arena.GetNode<ArenaHud>("Presentation");
+            hud._Process(0);
+            hud.GetNode<Button>("Root/Design/FinishMap").EmitSignal(BaseButton.SignalName.Pressed);
+            var bossRoute = hud.GetNode<RunRouteWindow>("Root/Design/RunRoute");
+            bossRoute.Visible.ShouldBeTrue();
+            var nextMap = arena.Journey.Nodes.Last(node => node.Depth == 7);
+            bossRoute.GetNode<RunRouteCanvas>("RouteGraph").GetNode<Button>($"Node{nextMap.Id}").EmitSignal(BaseButton.SignalName.Pressed);
+            bossRoute.GetNode<Button>("MapDetails/EnterMap").Disabled.ShouldBeFalse();
+            await Capture("after-boss-route.png");
+            bossRoute.GetNode<Button>("MapDetails/EnterMap").EmitSignal(BaseButton.SignalName.Pressed);
+            await Until(() => arena.MapDepth == 7);
+            arena.RunComplete.ShouldBeFalse();
+            arena.Journey.IsBoss.ShouldBeFalse();
+            arena.Player.CombatantId.ShouldBe(player);
+            var continuedSave = RollForHonor.Infrastructure.Persistence.SnapshotJson.Restore<RollForHonor.Godot.Gameplay.Persistence.RunSave>(
+                RollForHonor.Infrastructure.Persistence.SnapshotJson.Capture(arena.CaptureRun()));
+            RollForHonor.Godot.Gameplay.Persistence.RunSaveFiles.Validate(continuedSave);
+            continuedSave.Journey.Nodes.Any(node => node.Depth == 12 && node.Map.Theme == "boss").ShouldBeTrue();
         }
         finally
         {
+            TestScene.GetTree().Paused = false;
             arena.Free();
         }
     }

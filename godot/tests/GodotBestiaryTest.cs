@@ -96,7 +96,7 @@ public sealed class GodotBestiaryTest(Node testScene) : TestClass(testScene)
             panel.ShowEntry("loot.monster.boss");
             equipment.Disabled.ShouldBeTrue();
             map.Disabled.ShouldBeTrue();
-            panel.GetNode<RichTextLabel>("Book/Article").GetParsedText().ShouldContain("3000");
+            panel.GetNode<RichTextLabel>("Book/Article").GetParsedText().ShouldContain(RunRules.Load().Boss.Health.ToString(System.Globalization.CultureInfo.InvariantCulture));
             await Capture("bestiary-boss-uk.png");
             panel.ShowEntry("loot.monster.training");
             level.Visible.ShouldBeFalse();

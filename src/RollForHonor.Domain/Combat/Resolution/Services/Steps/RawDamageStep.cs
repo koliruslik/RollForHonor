@@ -1,5 +1,8 @@
 using RollForHonor.Domain.Combat.Damage.Services;
 using RollForHonor.Domain.Combat.Resolution.Models;
+using RollForHonor.Domain.Combat.Damage.Models;
+using RollForHonor.Domain.Dice.Models;
+using RollForHonor.Domain.Stats;
 using RollForHonor.Domain.Dice.Services;
 
 namespace RollForHonor.Domain.Combat.Resolution.Services.Steps;
@@ -25,11 +28,18 @@ public sealed class RawDamageStep : ICombatStep
         {
             throw new InvalidOperationException("Damage has already been resolved.");
         }
-        var damage = context.Request.Attack is null
-            ? context.Request.Damage
-            : context.Request.Damage
-                .Concat(context.Request.StateSnapshot.Source.Offense.AddedDice)
-                .ToArray();
+        var attack = context.Request.Attack;
+        var offense = context.Request.StateSnapshot.Source.Offense;
+        var additions = attack is null ? [] : offense.AddedDice;
+        if (attack?.WeaponAttacksPerSecond is not null && attack.Damage.Count > 0)
+        {
+            var basis = attack.Damage[0];
+            var count = checked(offense.AddedDice.Sum(part => part.Dice.Count)
+                + (int)decimal.Floor(Math.Max(0, offense.StatusStats.Get(new(StatType.AddedWeaponDice)))));
+            additions = count > 0 ? [new DamageComponent(new DiceFormula(count, basis.Dice.Sides), 0, basis.Type)] : [];
+        }
+
+        var damage = context.Request.Damage.Concat(additions).ToArray();
 
         return context with { BeforeDefenses = _resolver.Resolve(damage, dice) };
     }

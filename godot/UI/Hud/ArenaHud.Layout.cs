@@ -29,7 +29,7 @@ public partial class ArenaHud
         UiLayout.Place(_design, UiLayout.Text("ROLL FOR HONOR", 20, HonorTheme.Brass, true), new Rect2(32, 24, 330, 40));
 
         BuildEnemyBar();
-        var boss = UiLayout.Panel(_design, "Boss", new Rect2(510, 160, 900, 94));
+        var boss = UiLayout.Panel(_design, "Boss", new Rect2(510, CombatHudPresenter.BossBarTop, 900, 94));
         boss.Visible = false;
         boss.MouseFilter = Control.MouseFilterEnum.Ignore;
         var bossName = UiLayout.Place(boss, UiLayout.Text("", 26, HonorTheme.Brass, true), new Rect2(24, 4, 852, 38));
@@ -49,8 +49,7 @@ public partial class ArenaHud
         _history.InspectionRequested += OpenInspection;
         _rounds = new ArenaRoundPresenter(_design,
             () => _pause.Visible || _settings.Visible || _reference.Visible || _admin?.Visible == true || _skillsWindow?.Visible == true,
-            () => (_inventory.Visible ? 560 : 0) - (_character.Visible ? 360 : 0), HoverItem,
-            () => _navigation.Navigate("res://ArenaBootstrap.tscn"));
+            () => (_inventory.Visible ? 560 : 0) - (_character.Visible ? 360 : 0), HoverItem);
     }
 
     private void BuildWindows()

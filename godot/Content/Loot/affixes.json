@@ -825,7 +825,8 @@
 	"types": [
       "Piercing"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
 	"id": "added-bludgeoning",
@@ -1023,7 +1024,8 @@
 	"types": [
       "Bludgeoning"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
 	"id": "added-slashing",
@@ -1221,7 +1223,8 @@
 	"types": [
       "Slashing"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
 	"id": "added-fire",
@@ -1419,7 +1422,8 @@
 	"types": [
       "Fire"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
 	"id": "added-cold",
@@ -1617,7 +1621,8 @@
 	"types": [
       "Cold"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
 	"id": "added-lightning",
@@ -1815,7 +1820,8 @@
 	"types": [
       "Lightning"
 	],
-	"enabled": true
+	"enabled": false
+  , "retired": true
   },
   {
   "id": "added-physical",
@@ -3884,6 +3890,69 @@
 	  "min_ilvl": 70,
 	  "minimum": 0.46,
 	  "maximum": 0.6,
+	  "tier_id": "T1"
+	}
+  },
+  "enabled": true
+},
+{
+  "id": "weapon-dice",
+  "name_en": "Extra Weapon Damage Dice",
+  "name_uk": "Додаткові кубики шкоди зброї",
+  "effect": "weapon_dice",
+  "slots": [
+	"weapon",
+	"offhand",
+	"amulet",
+	"ring1",
+    "ring2"
+  ],
+  "weight": 90,
+  "min_tier": 1,
+  "unit": "weapon dice",
+  "precision": 0,
+  "category": "prefix",
+  "tiers": {
+	"1": {
+	  "min_ilvl": 1,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T7"
+	},
+	"2": {
+	  "min_ilvl": 5,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T6"
+	},
+	"3": {
+	  "min_ilvl": 10,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T5"
+	},
+	"4": {
+	  "min_ilvl": 20,
+	  "minimum": 1,
+	  "maximum": 1,
+	  "tier_id": "T4"
+	},
+	"5": {
+	  "min_ilvl": 35,
+	  "minimum": 2,
+	  "maximum": 2,
+	  "tier_id": "T3"
+	},
+	"6": {
+	  "min_ilvl": 50,
+	  "minimum": 2,
+	  "maximum": 2,
+	  "tier_id": "T2"
+	},
+	"7": {
+	  "min_ilvl": 70,
+	  "minimum": 2,
+	  "maximum": 2,
 	  "tier_id": "T1"
 	}
   },

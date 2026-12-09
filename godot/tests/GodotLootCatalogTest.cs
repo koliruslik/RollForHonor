@@ -27,12 +27,12 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
     public void EveryBaseGeneratesWithoutInertAffixesOrCapacityFailures()
     {
         GameLootCatalog.Bases.Count.ShouldBe(203);
-        GameLootCatalog.Affixes.Count.ShouldBe(59);
+        GameLootCatalog.Affixes.Count.ShouldBe(60);
         GameLootCatalog.Affixes
             .SelectMany(family => family.GetProperty("tiers").EnumerateObject())
             .All(tier => tier.Value.GetProperty("tier_id").GetString() == $"T{8 - int.Parse(tier.Name)}")
             .ShouldBeTrue();
-        GameLootCatalog.Affixes.Sum(family => family.GetProperty("tiers").EnumerateObject().Count()).ShouldBe(413);
+        GameLootCatalog.Affixes.Sum(family => family.GetProperty("tiers").EnumerateObject().Count()).ShouldBe(420);
 
         foreach (var entry in GameLootCatalog.Bases.Where(entry => !entry.TryGetProperty("released", out var released) || released.GetBoolean()))
         {
@@ -259,10 +259,10 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
         var entries = LootReference.Create();
         entries.Single(entry => entry.Id == "loot.bases").Table.Rows.Count.ShouldBe(525);
         var affixes = entries.Single(entry => entry.Id == "loot.affixes").Table;
-        affixes.Rows.Count.ShouldBe(59);
+        affixes.Rows.Count.ShouldBe(54);
         affixes.Tiers.Count.ShouldBe(7);
         affixes.Columns.Any(column => column.Title == "Status").ShouldBeFalse();
-        affixes.Rows.Single(row => row.Id == "dice-fire").Cells[2].ShouldContain("1d4");
+        affixes.Rows.Single(row => row.Id == "weapon-dice").Cells[2].ShouldContain("1");
         var loot = entries.Single(entry => entry.Id == "loot.monster.sentinel").Table;
         loot.Rows.Single(row => row.Id == "gold").Cells[3].ShouldBe("6–14");
         loot.Rows.Count(row => row.FilterTags.StartsWith("Legendary|", StringComparison.Ordinal)).ShouldBe(21);
@@ -314,7 +314,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
             reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(21);
             await Capture("sentinel-rare");
             reference.SelectSection("affixes");
-            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(59);
+            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(54);
             await Capture("affixes");
             var tier = reference.GetNode<OptionButton>("Book/Tier");
             tier.Select(2);
@@ -327,7 +327,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
             reference.SelectSection("items");
             await Capture("items-uk");
             reference.SelectSection("affixes");
-            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(59);
+            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(54);
             reference.GetNode<OptionButton>("Book/Tier").GetItemText(0).ShouldContain("Ранг");
             await Capture("affixes-uk");
             reference.SelectSection("monsters");

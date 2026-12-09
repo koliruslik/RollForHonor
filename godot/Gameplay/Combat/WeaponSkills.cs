@@ -137,7 +137,7 @@ public partial class WeaponSkills : EntityComponent
         var payload = definition.Attack;
         var partial = new AttackDefinition(definition.Key,
             new(payload.AttackRoll, payload.AttackModifier, payload.OutcomeShiftRules, payload.Damage, payload.Effects, payload.Tags,
-                payload.Behaviors, template.Parameters.GetProperty("partialDamage").GetDecimal()),
+                payload.Behaviors, template.Parameters.GetProperty("partialDamage").GetDecimal(), payload.WeaponAttacksPerSecond),
             definition.Cooldown, definition.BaseCosts, definition.ExecutionRules);
         BeginCapturedCharge(new ChargeSave(definition, partial, template.Branch, template.Parameters, template.Rank,
             projectileSpeed, useTemplateSpeed, Gameplay.Persistence.SavedVector.From(point),
@@ -204,7 +204,7 @@ public partial class WeaponSkills : EntityComponent
         var payload = definition.Attack;
         return new(definition.Key,
             new(payload.AttackRoll, payload.AttackModifier, payload.OutcomeShiftRules, payload.Damage, payload.Effects, payload.Tags,
-                payload.Behaviors, payload.SkillBaseDamageMultiplier * SecondaryDamageMultiplier),
+                payload.Behaviors, payload.SkillBaseDamageMultiplier * SecondaryDamageMultiplier, payload.WeaponAttacksPerSecond),
             definition.Cooldown, definition.BaseCosts, definition.ExecutionRules);
     }
 

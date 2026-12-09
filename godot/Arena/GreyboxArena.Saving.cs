@@ -194,6 +194,10 @@ public partial class GreyboxArena
         RoundNumber = saved.Round;
         RoundComplete = saved.RoundComplete;
         RunComplete = saved.RunComplete;
+        if (RoundComplete && _run.Choices.Length == 0)
+        {
+            _run.OfferChoices();
+        }
         _pendingRound = saved.PendingRound;
         _pendingMapChoice = saved.PendingMapChoice;
         _runSpawnAt = saved.SpawnAt;

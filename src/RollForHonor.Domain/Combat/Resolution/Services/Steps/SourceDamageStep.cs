@@ -1,4 +1,5 @@
 using RollForHonor.Domain.Combat.Damage.Models;
+using RollForHonor.Domain.Combat.Damage.Services;
 using RollForHonor.Domain.Combat.Resolution.Models;
 using RollForHonor.Domain.Dice.Services;
 
@@ -25,9 +26,11 @@ public sealed class SourceDamageStep : ICombatStep
         var packet = raw.Damage;
         var steps = raw.Breakdown.Steps.ToList();
 
-        var added = context.Request.StateSnapshot.Source.Offense.AddedDamage;
+        var added = context.Request.Attack is { } attack ? context.Request.StateSnapshot.Source.Offense.AddedDamage
+            .Select(value => new DamageAmount(value.Type, WeaponDamageBonuses.FlatAmount(value.Amount, attack.WeaponAttacksPerSecond)))
+            .ToArray() : [];
 
-        if (context.Request.Attack is not null && added.Count > 0)
+        if (context.Request.Attack is not null && added.Length > 0)
         {
             var next = new DamagePacket(packet.Components
                 .Concat(added)

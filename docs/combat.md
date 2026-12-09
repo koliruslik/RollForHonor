@@ -115,7 +115,11 @@ ApplyNewEffectsStep
 `RawDamageStep` rolls typed damage components and adds their flat bonuses without
 requiring an attack roll or outcome. The basic attack factory includes
 `SourceDamageStep` to add typed flat attack bonuses and then consume resolved
-source coefficients once, without extra dice. Flat bonuses are omitted for
+source coefficients once, without extra dice. Weapon attacks capture their base
+attacks per second; source-added flat bonuses are divided by that cadence and
+rounded upward per damage type. Character attack-speed bonuses do not alter the
+divisor, so speed investment still improves damage. Integer rounding means very
+small bonuses cannot produce exactly equal DPS at every cadence. Flat bonuses are omitted for
 periodic ticks; neutral offense preserves the existing packets. `AttackQualityStep` separately applies the
 configured outcome multiplier before defenses, rounding each component upward.
 Omitting the quality step leaves damage unscaled (effectively a multiplier of
@@ -465,6 +469,12 @@ It reuses their recorded rolls and computes
 The item and skill coefficients share one ceiling, preserving fractional rounding;
 the step does not multiply the already rounded raw integer or consume dice again.
 Source extra dice and added flat damage remain separate, unamplified additions.
+The live Extra Weapon Damage Dice family grants only weapon-sized dice: bow d6,
+sword d8, wand d12, with the weapon attack damage type. Previously captured typed
+extra dice also contribute their count using the accepted weapon die. Independent
+nonweapon fixtures retain their original typed dice. Periodic ticks add neither
+weapon dice nor source flat bonuses. The accepted base cadence survives saving
+and loading, including early/full staff releases.
 The default attack factory includes this step; custom skill pipelines must place
 it after raw damage and before source additions, quality, criticals or defenses.
 Unit coefficients and periodic requests leave the context unchanged.

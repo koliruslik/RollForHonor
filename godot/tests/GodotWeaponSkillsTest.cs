@@ -57,7 +57,7 @@ public sealed class GodotWeaponSkillsTest(Node testScene) : TestClass(testScene)
                 };
                 var definition = arena.Player.GetRequiredComponent<WeaponSkills>().CreateDefinition(false);
                 secondaries.Add(arena.Player.GetRequiredComponent<WeaponSkills>().CreateDefinition(true));
-                var sides = branch == "strength" ? 8 : branch == "intelligence" ? 10 : 6;
+                var sides = branch == "strength" ? 8 : branch == "intelligence" ? 12 : 6;
                 definition.Attack.Damage.Single().Dice.Sides.ShouldBe(sides);
                 secondaries[^1].Attack.Damage.Single().Dice.Sides.ShouldBe(sides);
                 definition.BaseCosts.ShouldBeEmpty();

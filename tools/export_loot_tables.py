@@ -10,7 +10,7 @@ def render(root: Path) -> str:
     content = root / "godot/Content/Loot"
     monsters = json.loads((content / "monsters.json").read_text(encoding="utf-8"))
     bases = [base for base in json.loads((content / "bases.json").read_text(encoding="utf-8")) if base.get("catalog_visible", True)]
-    families = json.loads((content / "affixes.json").read_text(encoding="utf-8"))
+    families = [family for family in json.loads((content / "affixes.json").read_text(encoding="utf-8")) if not family.get("retired", False)]
     statuses = json.loads((root / "godot/Content/Combat/status-effects.json").read_text(encoding="utf-8"))
     status_rules = {entry["kind"].lower(): entry for entry in statuses["effects"]}
     lines = [
@@ -25,7 +25,7 @@ def render(root: Path) -> str:
         "- Every affix family uses T1 strongest and T7 weakest. Internal power ranks 1–7 are displayed as T7–T1, preserving values and item-level gates.",
         "- Tier roll: d20 + floor((highest eligible research rank − 1) / 2) + min(5, floor(max(0, Luck) / 5)).",
         "  Research ranks have thresholds 1, 9, 14, 17, 18, 19, 20; clamp to the family's eligible rank interval.",
-        "- Quality: min(100, d100 + max(0, Luck)); interpolate within the selected range and round to the family's precision. Dice tiers grant fixed count/sides.",
+        "- Quality: min(100, d100 + max(0, Luck)); interpolate within the selected range and round to the family's precision. Weapon-dice tiers grant fixed counts; die size follows the equipped weapon.",
         "- Gold amount: min + floor((max − min) × (min(100, d100 + max(0, Luck)) − 1) / 99).",
         "- Equipment occurrence/rarity use cumulative probabilities F(L) = F(0) ** (1 + max(0, Luck) / scale), with scale 100 and a single d1000000 selection roll. Thresholds round half upward to that precision.",
         "- Slot, base, family and occupancy weights remain unchanged. Luck does not bypass item-level gates. The live bestiary uses captured player Luck; these base tables use Luck 0.",

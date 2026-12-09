@@ -13,7 +13,6 @@ public partial class RunRouteWindow : Control
 {
     private GreyboxArena _arena;
     private GameBootstrap _runtime;
-    private Action _restart;
     private RunRouteCanvas _graph;
     private Panel _sidebar;
     private Label _title;
@@ -75,14 +74,13 @@ public partial class RunRouteWindow : Control
         Hide();
     }
 
-    internal void Open(GreyboxArena arena, GameBootstrap runtime, Action restart)
+    internal void Open(GreyboxArena arena, GameBootstrap runtime)
     {
         _arena = arena;
         _runtime = runtime;
-        _restart = restart;
         _selected = arena.Journey.CurrentNodeId;
         _snapshot = "";
-        _graph.Configure(arena.Journey);
+        _graph.Configure(arena.Journey, arena.RoundComplete);
         Show();
         MoveToFront();
         Refresh();
@@ -144,35 +142,21 @@ public partial class RunRouteWindow : Control
         var journey = _arena.Journey;
         var node = journey.Nodes[_selected];
         var next = node.Depth == journey.Depth + 1 && _arena.MapChoiceCount > 0;
-        L.SetText(_title, _arena.RunComplete ? L.Text("Run complete") : L.Text("Choose your route"));
-        L.SetText(_status, L.Format($"Stage {_arena.MapDepth}/6 · {L.Text(journey.Map.Name)} · Enemy level {_arena.EnemyLevel}"));
+        L.SetText(_title, _arena.RunComplete ? L.Text("Boss defeated") : L.Text("Choose your route"));
+        L.SetText(_status, L.Format($"Stage {_arena.MapDepth} · Cycle {journey.Cycle} · Enemy level {_arena.EnemyLevel}"));
         L.SetText(_selectedName, L.Text(node.Map.Name));
         L.SetText(_availability, node.Id == journey.CurrentNodeId ? L.Text("Current map")
             : journey.Visited.Contains(node.Id) ? L.Text("Visited") : next ? L.Text("Available next")
                 : node.Depth <= journey.Depth ? L.Text("Route not taken") : L.Text("Future map"));
         _details.Text = RunMapPreview.Describe(journey, _selected, luck, experience);
-        _travel.Disabled = !next && !_arena.RunComplete;
-        if (_arena.RunComplete)
-        {
-            L.SetText(_travel, L.Text("New run"));
-        }
-        else
-        {
-            L.SetText(_travel, L.Text("Enter selected map"));
-        }
+        _travel.Disabled = !next;
+        L.SetText(_travel, L.Text("Enter selected map"));
 
         _graph.Refresh(_selected, _arena.RoundComplete);
     }
 
     private void Travel()
     {
-        if (_arena.RunComplete)
-        {
-            Close();
-            _restart();
-            return;
-        }
-
         var node = _arena.Journey.Nodes[_selected];
         if (node.Depth != _arena.MapDepth + 1)
         {

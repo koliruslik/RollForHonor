@@ -49,8 +49,8 @@ public partial class BossController : EntityComponent
         var direction = (_target.GlobalPosition - Host.GlobalPosition).Normalized();
         Host.GetNode<Node3D>("Visual").Rotation = new(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
         var definition = new AttackDefinition($"boss-area-{kind}",
-            new(new DiceFormula(1, 20), 6, NaturalOutcomeShiftRules.Standard,
-                [new DamageComponent(new(2, 8), 4, DamageType.Bludgeoning)], [], AttackTags.None),
+            new(new DiceFormula(1, 20), 8, NaturalOutcomeShiftRules.Standard,
+                [new DamageComponent(new(3, 10), 6, DamageType.Bludgeoning)], [], AttackTags.None),
             TimeSpan.FromSeconds(_rules.Windup + _rules.Recovery + 0.5), [],
             new(AttackRepeatPolicy.OncePerTarget, AttackStopCondition.None, TimeSpan.FromSeconds(_rules.Windup + 2)));
         var launcher = Host.GetRequiredComponent<ProjectileAttack>();

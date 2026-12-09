@@ -82,10 +82,7 @@ public partial class GreyboxArena
         ClearAdminEnemies();
         RoundComplete = true;
         RunComplete = _run.IsBoss;
-        if (!RunComplete)
-        {
-            _run.OfferChoices();
-        }
+        _run.OfferChoices();
 
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
         GetNode<ArenaHud>("Presentation").RecordAction(L.Text("Admin: skipped current map without rewards."));

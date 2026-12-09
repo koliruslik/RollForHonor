@@ -69,7 +69,8 @@ public partial class ItemDetailsPanel
             .Where(modifier => modifier.Key == key)
             .Select(modifier => new StatModifier(modifier.Key, modifier.Operation, modifier.Amount, "item-tooltip"));
         var value = new StatCalculator().Calculate(new StatProfile(new StatBlock(), flat)).Get(key);
-        var added = Math.Max(0, checked((int)decimal.Floor(value)));
+        var added = RollForHonor.Domain.Combat.Damage.Services.WeaponDamageBonuses.FlatAmount(
+            Math.Max(0, checked((int)decimal.Floor(value))), _item.Base.Weapon.AttacksPerSecond);
         if (_primaryValue.Text == "—")
         {
             L.SetText(_primaryCaption, L.Text(damage.Type.ToString()));

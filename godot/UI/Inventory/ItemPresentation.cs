@@ -193,7 +193,7 @@ public static class ItemPresentation
     {
         if (DamageDiceStats.Sides(modifier.Key.Type) is var sides && sides > 0)
         {
-            return $"+{modifier.Amount:0}d{sides} {modifier.Key.DamageKind} damage";
+            return L.Format($"+{modifier.Amount:0} weapon damage dice");
         }
 
         var status = RollForHonor.Godot.UI.Common.StatusEffectPresentation.ForStat(modifier.Key.Type);
@@ -259,7 +259,7 @@ public static class ItemPresentation
 
         if (sides > 0)
         {
-            return L.Format($"+{modifier.Amount:0}d{sides} {L.Text(key.DamageKind.ToString())}");
+            return L.Format($"+{modifier.Amount:0} weapon damage dice");
         }
 
         if (modifier.Operation == StatOperation.More)
@@ -308,6 +308,7 @@ public static class ItemPresentation
             StatType.CriticalMultiplier => L.Text("critical damage bonus"),
             StatType.Resistance => L.Format($"{qualifier} resistance"),
             StatType.AddedDamage => L.Format($"added {qualifier} damage"),
+            StatType.AddedWeaponDice => L.Text("weapon damage dice"),
             StatType.DamageMultiplier => qualifier is null ? L.Text("all damage") : L.Format($"{qualifier} damage"),
             _ => L.Text(key.Type.ToString().ToLowerInvariant())
         };

@@ -37,17 +37,19 @@ internal static class AdaptiveMapDifficulty
         var hpFactor = (decimal)Math.Pow(1 + increase, healthShare);
         var damageFactor = (decimal)Math.Pow(1 + increase, 1 - healthShare);
         var rewardFactor = (decimal)Math.Sqrt(1 + increase);
+        var currentLevel = RunEncounterValues.ScalingLevel(level);
+        var nextLevel = RunEncounterValues.ScalingLevel(level + 1);
         return template with
         {
             LevelOffset = 1,
             EnemiesPerWave = previous.EnemiesPerWave,
             EquipmentRarity = previous.EquipmentRarity,
-            Health = previous.Health * hpFactor / (decimal)(1 + rules.HealthPerLevel),
-            Damage = previous.Damage * damageFactor / (decimal)(1 + rules.DamagePerLevel),
-            Gold = previous.Gold * rewardFactor * (1 + (level - 1) * rules.RewardPerLevel) / (1 + level * rules.RewardPerLevel),
-            Experience = previous.Experience * rewardFactor * (1 + (level - 1) * rules.RewardPerLevel) / (1 + level * rules.RewardPerLevel),
-            Loot = previous.Loot * rewardFactor * (1 + (level - 1) * rules.RewardPerLevel) / (1 + level * rules.RewardPerLevel),
-            Difficulty = previous.Difficulty * (decimal)(1 + increase),
+            Health = Math.Min(1_000_000_000_000m, previous.Health * hpFactor / (decimal)Math.Pow(1 + rules.HealthPerLevel, nextLevel - currentLevel)),
+            Damage = Math.Min(1_000_000_000_000m, previous.Damage * damageFactor / (decimal)Math.Pow(1 + rules.DamagePerLevel, nextLevel - currentLevel)),
+            Gold = Math.Min(1_000_000_000m, previous.Gold * rewardFactor * (1 + (currentLevel - 1) * rules.RewardPerLevel) / (1 + (nextLevel - 1) * rules.RewardPerLevel)),
+            Experience = Math.Min(1_000_000_000m, previous.Experience * rewardFactor * (1 + (currentLevel - 1) * rules.RewardPerLevel) / (1 + (nextLevel - 1) * rules.RewardPerLevel)),
+            Loot = Math.Min(1_000_000_000m, previous.Loot * rewardFactor * (1 + (currentLevel - 1) * rules.RewardPerLevel) / (1 + (nextLevel - 1) * rules.RewardPerLevel)),
+            Difficulty = Math.Min(1_000_000_000_000_000_000_000_000m, previous.Difficulty * (decimal)(1 + increase)),
             DifficultyIncrease = (decimal)increase,
             Effect = "Stronger foes"
         };

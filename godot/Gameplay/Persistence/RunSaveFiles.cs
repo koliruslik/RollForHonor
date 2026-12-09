@@ -102,7 +102,7 @@ internal static class RunSaveFiles
             {
                 var save = Read(slot, directory);
                 var node = save.Journey.Nodes[save.Journey.CurrentNodeId];
-                saves.Add(new(slot, save.SavedAt, node.Map.Name, node.Map.Theme, node.Map.Darkness, node.Depth, save.Wave, node.Depth > save.Journey.Rules.WaveMaps ? 1 : save.Journey.Rules.WavesPerMap));
+                saves.Add(new(slot, save.SavedAt, node.Map.Name, node.Map.Theme, node.Map.Darkness, node.Depth, save.Wave, node.Map.Theme == "boss" ? 1 : save.Journey.Rules.WavesPerMap));
             }
             catch (Exception error) when (IsSaveError(error))
             {

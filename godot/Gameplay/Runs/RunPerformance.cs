@@ -50,7 +50,7 @@ internal sealed class RunPerformance
                 .Select(entry => entry.NodeId)
                 .Distinct()
                 .Count() != saved.History.Length
-            || saved.History.Any(entry => entry.NodeId is < 0 or > 9 || entry.Waves < 0 || entry.Kills < 0
+            || saved.History.Any(entry => entry.NodeId < 0 || entry.Waves < 0 || entry.Kills < 0
                 || entry.CombatSeconds < 0 || entry.AverageWaveSeconds < 0 || entry.AverageKillSeconds < 0
                 || entry.AverageHealth is < 0 or > 1
                 || !double.IsFinite(entry.CombatSeconds + entry.AverageHealth + entry.AverageWaveSeconds + entry.AverageKillSeconds)))

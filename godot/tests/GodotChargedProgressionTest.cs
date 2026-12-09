@@ -281,11 +281,11 @@ public sealed class GodotChargedProgressionTest(Node testScene) : TestClass(test
         }
     }
 
-    /// <summary>All 59 authored families contain T7 through T1; both new enabled families create the correct Increased modifiers.</summary>
+    /// <summary>All authored families retain T7 through T1, including retired compatibility entries; enabled speed and XP modifiers remain Increased.</summary>
     [Test]
     public void AffixCatalogHasCompleteTiersAndBothNewModifierFamilies()
     {
-        GameLootCatalog.Affixes.Count.ShouldBe(59);
+        GameLootCatalog.Affixes.Count.ShouldBe(60);
         foreach (var family in GameLootCatalog.Affixes)
         {
             var tiers = family.GetProperty("tiers").EnumerateObject()

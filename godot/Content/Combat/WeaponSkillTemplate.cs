@@ -73,7 +73,7 @@ public sealed class WeaponSkillTemplate
 
         var type = Branch == "sword" ? DamageType.Slashing : Branch == "wand" ? DamageType.Lightning : DamageType.Piercing;
         var damage = weapon?.Base.Weapon is not null ? ItemBaseScaling.WeaponDamage(weapon)
-            : primary?.Attack.Damage ?? [new DamageComponent(new(1, Branch == "sword" ? 8 : Branch == "wand" ? 10 : 6), 3, type)];
+            : primary?.Attack.Damage ?? [new DamageComponent(new(1, Branch == "sword" ? 8 : Branch == "wand" ? 12 : 6), 3, type)];
         var multiplier = secondary ? Parameters.GetProperty("damage").GetDecimal() : Branch == "wand" ? Parameters.GetProperty("primaryDamage").GetDecimal() : 1;
         var chain = secondary && Branch == "wand";
         var payload = damage
@@ -91,7 +91,8 @@ public sealed class WeaponSkillTemplate
         return new(secondary ? "weapon-secondary" : "arena-shot",
             new(new(1, 20), primary?.Attack.AttackModifier ?? 8, NaturalOutcomeShiftRules.Standard, payload, effects, tags,
                 behaviors: secondary && Branch == "sword" ? [new SkillLifestealDefinition(Parameters.GetProperty("lifesteal").GetDecimal())] : [],
-                skillBaseDamageMultiplier: multiplier),
+                skillBaseDamageMultiplier: multiplier,
+                weaponAttacksPerSecond: weapon?.Base.Weapon?.AttacksPerSecond ?? Parameters.GetProperty("primaryAttacksPerSecond").GetDecimal()),
             TimeSpan.FromSeconds(secondary ? Cooldown
                 : Math.Max(PrimaryReadyDuration(speed), weapon is null && primary is not null ? primary.Cooldown.TotalSeconds / (double)Math.Max(0.01m, speed)
                     : (double)(1 / Math.Max(0.01m, (weapon?.Base.Weapon?.AttacksPerSecond ?? Parameters.GetProperty("primaryAttacksPerSecond").GetDecimal()) * speed)))),
