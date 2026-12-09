@@ -22,7 +22,7 @@ internal sealed class LayeredModelAnimation
     internal AnimationPlayer Upper { get; }
     internal Skeleton3D Skeleton { get; }
     internal float ReferenceRunSpeed { get; }
-    internal Vector3 AimDirection { set => _aim.DesiredForward = _branch == "wand" ? value : Vector3.Zero; }
+    internal Vector3 AimDirection { set => _aim.DesiredForward = value; }
 
     internal LayeredModelAnimation(Node3D model, string branch)
     {
