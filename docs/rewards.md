@@ -7,6 +7,8 @@
 Normal play applies [map-run reward factors](runs.md#equipment-and-rewards)
 on top of the baseline tables below. The three ordinary combat roles share
 the Sentinel profile; their worn equipment is separate from generated loot.
+Run rewards admit base generations by the defeated enemy's level (1/3/5/7/9),
+while the standalone Sentinel table uses level 1.
 Boss gold/XP, occurrence bonuses and equipment-roll count come from its own run profile.
 The current boss makes four independent item rolls, retaining separate unique
 item identities, while gold and XP are awarded once.
@@ -51,15 +53,15 @@ It never sells gold drops or requires free bag cells. Pause, dragging, text
 editing or modifier chords cancel the gesture. Click pickup and bag dragging
 retain their existing behavior.
 
-Select an owned item and choose **Sell** on its card. The button shows its exact
-value. Equipped items can be sold too; their contributions are removed and any
+Use **Shift+RMB** on an owned inventory or equipped item to sell it. Its
+characteristics card shows the exact price in gold beside the Alt hint. Equipped items can be sold too; their contributions are removed and any
 dependent equipment must fit in the bag before sale can proceed.
 
 Initial prices use Common/Uncommon/Rare/Epic/Legendary bases of 5/10/20/40/80 gold:
 **value = ceil(rarity base × base generation × (1 + enhancement / 10))**.
 Affix count, rolled quality and Luck do not change this starter price table.
 This follows the requested rarity/generation/enhancement factors; numerical
-prices are prototype tuning. Ground names and owned-item cards show the value.
+prices are prototype tuning. Only item characteristics cards show sale prices; ground labels omit them.
 
 Domain owns the deterministic value rule. Application reuses release capacity
 validation; Infrastructure publishes ownership/equipment removal, wallet

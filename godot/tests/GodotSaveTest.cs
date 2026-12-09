@@ -126,6 +126,16 @@ public sealed class GodotSaveTest : TestClass
             var automatic = RunSaveFiles.Read(true, directory);
             automatic.Wave.ShouldBe(0);
             automatic.SpawnAt.ShouldBeGreaterThan(automatic.GameTime);
+            var owner = arena.Player.CombatantId;
+            var actor = runtime.CombatState.Read(owner, owner).Source;
+            runtime.CombatState.UpdateCombatant(new(owner, 17, actor.MaxHealth, actor.Armor, actor.Evasion,
+                actor.Resistances, actor.Effects, actor.Offense, actor.EvasionRating));
+            arena.Player.GetRequiredComponent<WeaponSkills>().RequestSecondary(arena.Player.AimPoint + Vector3.Forward * 20)
+                .Attack.ShouldNotBeNull();
+            runtime.CombatState.ReadForStart(owner, "map-entry-mana", Guid.NewGuid()).Resources.Single().Amount
+                .ShouldBeLessThan(runtime.CombatState.GetStats(owner).Get(new(RollForHonor.Domain.Stats.StatType.MaxMana)));
+            arena.ChooseNextMap(99).ShouldBeFalse();
+            runtime.CombatState.Read(owner, owner).Source.Health.ShouldBe(17);
             arena.GetNode<ArenaHud>("Presentation")._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
             var pause = arena.GetNode<Panel>("Presentation/Root/Design/Pause");
             pause.Visible.ShouldBeTrue();
@@ -144,6 +154,10 @@ public sealed class GodotSaveTest : TestClass
             var next = RunSaveFiles.Read(true, directory);
             next.Journey.Visited.Length.ShouldBe(2);
             next.Wave.ShouldBe(0);
+            var entered = runtime.CombatState.Read(owner, owner).Source;
+            entered.Health.ShouldBe(entered.MaxHealth);
+            runtime.CombatState.ReadForStart(owner, "map-entry-mana", Guid.NewGuid()).Resources.Single().Amount
+                .ShouldBe(runtime.CombatState.GetStats(owner).Get(new(RollForHonor.Domain.Stats.StatType.MaxMana)));
             System.IO.File.ReadAllBytes(RunSaveFiles.PathFor(false, directory)).ShouldBe(manualBytes);
             var before = arena.CaptureRun().Combat.GetRawText();
             System.IO.File.WriteAllText(RunSaveFiles.PathFor(false, directory), "{broken");

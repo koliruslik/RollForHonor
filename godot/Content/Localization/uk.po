@@ -4792,8 +4792,8 @@ msgstr "Адмін: створено {0}, рівень {1}."
 msgid "Defeated: {0} (sandbox)"
 msgstr "Переможено: {0} (пісочниця)"
 
-msgid "Sword strike · Bomb throw · Charge"
-msgstr "Удар мечем · Кидок бомби · Ривок"
+msgid "Ground slam · Rockfall · Charge"
+msgstr "Удар по землі · Каменепад · Ривок"
 
 msgid "First wave in"
 msgstr "Перша хвиля за"

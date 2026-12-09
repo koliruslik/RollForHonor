@@ -346,11 +346,13 @@ F3 opens the live admin panel after enabling Settings → Sandbox → Cheat mode
 or when launched with `-- --admin`, and pauses the shared game clock until the panel closes. In run mode,
 World → Skip current map completes the map without skipped-enemy rewards and
 enables Finish map to open the route graph. The enemy spawner offers Raider, Sentinel, Invoker and Warden roles, levels
-1–50, released first-generation role weapons/helmets and worn-item rarity.
+1–50, released role weapons/helmets filtered by level and attribute requirements,
+and worn-item rarity. Ordinary enemies receive a complete eight-slot branch set
+with the best admitted generation and independently rolled affixes.
 The boss retains its own equipment-free profile. Requests capture their
 settings while the tools are paused and spawn after closing the panel.
-The item catalog offers released first-generation bases with search, slot filters
-and sorting. Generated admin items receive unique identities;
+The item catalog offers 105 released bases across five generations. Generated
+admin items receive unique identities;
 full bags leave them on the ground. Stat edits replace non-equipment base inputs
 through the canonical adapter and preserve equipped contributions. Sandbox
 enemy spawning is queued for the next physics step, uses validated placement

@@ -31,6 +31,13 @@ public static class GameLootCatalog
     /// <summary>Gets all accepted families, including explicitly disabled future mechanics.</summary>
     public static IReadOnlyList<JsonElement> Affixes { get; } = Load("affixes");
 
+    private static readonly ItemFactory Factory = new(ItemRuleContent.LoadRarityRules(), ItemStatRules.Default);
+    private static readonly IReadOnlyDictionary<string, ItemDefinition> BaseDefinitions = Bases.ToDictionary(
+        entry => entry.GetProperty("id").GetString(), ReadBase);
+    private static readonly IReadOnlyDictionary<string, AffixDefinition> AffixDefinitions = Affixes
+        .Where(entry => entry.GetProperty("enabled").GetBoolean())
+        .ToDictionary(entry => entry.GetProperty("id").GetString(), ReadFamily);
+
     /// <summary>Generates a reproducible compatibility kit for fixtures; playable runs choose one weapon instead.</summary>
     /// <param name="owner">The owner used to namespace instance IDs.</param>
     /// <returns>Twelve independently captured items with current base stats and affixes.</returns>
@@ -184,8 +191,8 @@ public static class GameLootCatalog
         ArgumentOutOfRangeException.ThrowIfLessThan(sourceLevel, entry.GetProperty("item_level").GetInt32());
 
         var slot = entry.GetProperty("slot").GetString();
-        var factory = new ItemFactory(ItemRuleContent.LoadRarityRules(), ItemStatRules.Default);
-        var basis = ReadBase(entry);
+        var factory = Factory;
+        var basis = BaseDefinitions[baseId];
         var level = factory.Create(instanceId, basis, rarity, generationLevel: sourceLevel).ItemLevel;
         var count = Enumerable.Range(0, factory.RarityRules.GetCapacity(rarity))
             .Count(_ => dice.Roll(new(1, 100)).Total <= occupancyPercent);
@@ -206,7 +213,7 @@ public static class GameLootCatalog
         {
             var family = Weighted(candidates, dice);
             candidates.Remove(family);
-            var definition = ReadFamily(family);
+            var definition = AffixDefinitions[family.GetProperty("id").GetString()];
             var tierRoll = dice.Roll(new(1, 20));
             var eligible = family.GetProperty("tiers").EnumerateObject()
                 .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= level)

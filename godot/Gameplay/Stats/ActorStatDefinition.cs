@@ -10,6 +10,10 @@ namespace RollForHonor.Godot.Gameplay.Stats;
 [GlobalClass]
 public partial class ActorStatDefinition : Resource
 {
+    /// <summary>Gets or sets the equipment/progression level from one through ten.</summary>
+    [Export]
+    public int CharacterLevel { get; set; } = 1;
+
     /// <summary>Gets or sets allocated Strength points, without a derived combat formula.</summary>
     [Export]
     public int Strength { get; set; }
@@ -84,6 +88,7 @@ public partial class ActorStatDefinition : Resource
     {
         var values = new List<KeyValuePair<StatKey, decimal>>
         {
+            new(new(StatType.CharacterLevel), CharacterLevel),
             new(new(StatType.Strength), Strength),
             new(new(StatType.Dexterity), Dexterity),
             new(new(StatType.Constitution), Constitution),

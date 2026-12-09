@@ -51,8 +51,8 @@ public partial class GreyboxArena
             return false;
         }
 
-        if (archetype != "boss" && (weaponId is not null && !ValidAdminBase(weaponId, "weapon", archetype)
-            || helmetId is not null && helmetId != "none" && !ValidAdminBase(helmetId, "helmet", null)))
+        if (archetype != "boss" && (weaponId is not null && !ValidAdminBase(weaponId, "weapon", archetype, level)
+            || helmetId is not null && helmetId != "none" && !ValidAdminBase(helmetId, "helmet", archetype, level)))
         {
             return false;
         }
@@ -153,10 +153,12 @@ public partial class GreyboxArena
         _pendingAdminEnemies.Clear();
     }
 
-    private static bool ValidAdminBase(string id, string slot, string branch) => GameLootCatalog.Bases.Any(entry =>
+    private static bool ValidAdminBase(string id, string slot, string branch, int level) => GameLootCatalog.Bases.Any(entry =>
         entry.GetProperty("id").GetString() == id && entry.GetProperty("slot").GetString() == slot
-        && entry.GetProperty("item_level").GetInt32() == 1
+        && entry.GetProperty("item_level").GetInt32() <= level
         && entry.GetProperty("loot_enabled").GetBoolean()
-        && (branch is null || entry.GetProperty("tags").EnumerateArray().Any(tag => tag.GetString() == branch)));
+        && (slot != "weapon" || entry.GetProperty("tags").EnumerateArray().Any(tag => tag.GetString() == branch))
+        && (entry.GetProperty("required_attribute_value").GetInt32() == 0
+            || entry.GetProperty("branch").GetString() == (branch == "sword" ? "Strength" : branch == "wand" ? "Intelligence" : "Dexterity")));
 
 }

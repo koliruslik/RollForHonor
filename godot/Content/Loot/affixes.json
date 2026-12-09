@@ -1028,7 +1028,7 @@
   {
 	"id": "added-slashing",
 	"name_en": "Added Slashing Damage",
-	"name_uk": "Додаткова рубана шкода",
+	"name_uk": "Додаткова рубальна шкода",
 	"effect": "added",
 	"slots": [
 	  "weapon",
@@ -1094,7 +1094,7 @@
   {
 	"id": "increased-slashing",
 	"name_en": "Increased Slashing Damage",
-	"name_uk": "Збільшення рубаної шкоди",
+	"name_uk": "Збільшення рубальної шкоди",
 	"effect": "increased",
 	"slots": [
 	  "weapon",
@@ -1160,7 +1160,7 @@
   {
 	"id": "dice-slashing",
 	"name_en": "Extra Slashing Damage Dice",
-	"name_uk": "Додаткові кубики рубаної шкоди",
+	"name_uk": "Додаткові кубики рубальної шкоди",
 	"effect": "dice",
 	"slots": [
 	  "weapon",
@@ -1622,7 +1622,7 @@
   {
 	"id": "added-lightning",
 	"name_en": "Added Lightning Damage",
-	"name_uk": "Додаткова електрична шкода",
+	"name_uk": "Додаткова блискавична шкода",
 	"effect": "added",
 	"slots": [
 	  "weapon",
@@ -1688,7 +1688,7 @@
   {
 	"id": "increased-lightning",
 	"name_en": "Increased Lightning Damage",
-	"name_uk": "Збільшення електричної шкоди",
+	"name_uk": "Збільшення блискавичної шкоди",
 	"effect": "increased",
 	"slots": [
 	  "weapon",
@@ -1754,7 +1754,7 @@
   {
 	"id": "dice-lightning",
 	"name_en": "Extra Lightning Damage Dice",
-	"name_uk": "Додаткові кубики електричної шкоди",
+	"name_uk": "Додаткові кубики блискавичної шкоди",
 	"effect": "dice",
 	"slots": [
 	  "weapon",
@@ -2767,7 +2767,7 @@
   {
 	"id": "resist-slashing",
 	"name_en": "Slashing Resistance",
-	"name_uk": "Опір рубаній шкоді",
+	"name_uk": "Опір рубальній шкоді",
 	"effect": "resistance",
 	"slots": [
 	  "body",
@@ -2971,7 +2971,7 @@
   {
 	"id": "resist-lightning",
 	"name_en": "Lightning Resistance",
-	"name_uk": "Опір електричній шкоді",
+	"name_uk": "Опір блискавичній шкоді",
 	"effect": "resistance",
 	"slots": [
 	  "body",
@@ -3579,7 +3579,7 @@
 	"category": "prefix",
 	"enabled": true,
 	"description_en": "Successful hits can apply an independent poison stack. Each stack deals pure damage once per second for five seconds. Armor, resistances, criticals and damage bonuses do not change its ticks.",
-	"description_uk": "Успішні влучання можуть накласти окремий стак отруєння. Кожен стак завдає чистої шкоди раз на секунду протягом п’яти секунд. Броня, опори, критичні удари й бонуси шкоди не змінюють його тики.",
+	"description_uk": "Успішні влучання можуть накласти окреме накладання отруєння. Кожне накладання завдає чистої шкоди раз на секунду протягом п’яти секунд. Броня, опори, критичні удари й бонуси шкоди не змінюють його спрацювання.",
 	"tiers": {
 	  "1": {
 		"min_ilvl": 1,

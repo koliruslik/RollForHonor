@@ -19,8 +19,10 @@ and map choices. Existing menu navigation remains available.
 
 Map transitions replace geometry under the same `Map` container and keep the
 player, combat adapter, UI, inventory, equipment, XP, skill ranks, gold,
-resources, cooldowns and effects. Current resources are not automatically
-refilled. Uncollected ground items and gold move to a single entrance cache
+resource capacities, cooldowns and effects. Entering a new map restores current
+HP and mana to their equipment-adjusted maxima before the entrance autosave.
+Previewing choices and wave changes do not refill resources; loading a saved
+battle retains its captured values. Uncollected ground items and gold move to a single entrance cache
 on the next map, retaining exact instances and amounts. Approach the chest to
 use the existing nearby-loot menu and gold collection. Captured placement
 retries also remain in the session. Each map entrance writes an independent
@@ -57,7 +59,8 @@ modified loot table as live rewards, including current Luck and XP bonuses.
 Item-type percentages are conditional on an item dropping. Future levels and
 rewards show ranges where earlier route choices can change them; visited
 nodes retain their actual enemy level. Previewing does not roll loot or change
-combat state. Released first-generation bases remain the item pool.
+combat state. The base pool includes every generation admitted by the defeated
+enemy level.
 
 Enemy count is a map parameter. Enemy level is another parameter, independent
 of player level: **new enemy level = current enemy level + selected offset**,
@@ -83,20 +86,33 @@ are retained.
 
 ## Equipment and rewards
 
-Each ordinary enemy receives a separately generated first-generation weapon
-and helmet at the map's rarity. Shared ownership, equipment services and stat
-composition apply their real bonuses. Initial enemy equipment has no affixes
-and a 20% attack-speed multiplier to keep player weapon rates from becoming
-enemy firing rates. Melee, bow and wand actors have distinct colors and weapon
-visuals. Each wave starts new enemies with full resources; initial mana is 500.
+Each ordinary enemy receives eight independently generated items at the map's
+rarity: weapon, body armor, helmet, boots, amulet, two rings and a compatible
+quiver/shield/focus. Every slot uses the highest released generation admitted by
+its encounter level: generation 1 at levels 1–2, 2 at 3–4, 3 at 5–6, 4 at 7–8
+and 5 from level 9. Branch attributes meet those requirements independently of
+equipment bonuses; Domain character level remains capped at 10 while encounter
+scaling can continue beyond it. Admin overrides preserve explicit compatible
+weapon/helmet choices and reject unmet level/attribute requirements.
+
+Items use the shared 55% affix occupancy rolls and current ilvl rank gates.
+Common gear has no affixes; higher rarities can grant status chances and other
+live bonuses. Shared ownership, equipment services and stat composition apply
+all contributions. Enemies retain the 20% attack-speed baseline, which equipment
+can modify. Enemy equipment consumes the same encounter random stream; exact
+later wave/reward rolls for a seed change with these additional rolls. Melee, bow and wand actors have distinct colors and weapon
+visuals. Each wave starts new enemies with full resources; base initial mana is 500. Initial HP and mana are filled after the complete
+loadout is applied.
 
 Defeat loot is generated independently from worn equipment. Existing Sentinel
-reward content remains the baseline profile for these three roles. Map and
+reward content remains the baseline profile for these three roles. The defeated
+enemy's level admits base generations at the same 1/3/5/7/9 gates; drops can
+select any admitted base, while worn gear always chooses the highest generation. Map and
 enemy-level factors multiply XP and gold; player Experience Gain and Luck keep
 their existing roles. Luck adjusts the base equipment table first, then map/
 level equipment occurrence multiplies every nonempty outcome. Epic/Legendary
 enemy gear also multiplies its matching rarity probability by an initial factor
-of two. Two worn slots do not double-count this bonus. Other outcome gains are
+of two. The eight worn slots do not multiply this bonus repeatedly. Other outcome gains are
 taken from the empty result; if equipment probabilities exceed 100%, they are
 proportionally capped and rounded to a million-face table. A relative +100%
 bonus doubles 0.1% to 0.2% when there is sufficient empty probability.
@@ -165,6 +181,6 @@ corridor, then moves through native swept collision and contacts the player
 along the actual movement. Each accepted attack can hit the player once.
 Boss defeat cancels its pending attack areas. Map travel immediately ends
 accepted melee, lightning and boss deliveries before deferred removal, clears
-sandbox enemies/queued spawns, and hides the retired opponent. Player health,
-resources and status effects still retain their existing cross-map semantics. Damage, timings and visuals are
+sandbox enemies/queued spawns, and hides the retired opponent. Player HP and
+mana refill on entry; status effects retain their existing cross-map semantics. Damage, timings and visuals are
 prototype content and need playtesting alongside the larger wave counts.

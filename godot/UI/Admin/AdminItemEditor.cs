@@ -83,7 +83,7 @@ public partial class AdminItemEditor : Control
 
         UiLayout.Place(this, UiLayout.Text(L.Text(EditExisting ? "Rank gate" : "Item level"), 12), new Rect2(310, 132, 110, 30));
         _level = UiLayout.Place(this, new SpinBox { Name = "ItemLevel", MinValue = 1, MaxValue = 100, Step = 1, Value = 1 }, new Rect2(420, 130, 120, 36));
-        _rarity.ItemSelected += _ => RebuildRows();
+        _rarity.ItemSelected += _ => SelectRarity();
         _level.ValueChanged += _ => RebuildRows();
         UiLayout.Place(this, UiLayout.Text(L.Text("Affix"), 14, HonorTheme.Muted), new Rect2(0, 176, 360, 26));
         UiLayout.Place(this, UiLayout.Text(L.Text("Tier"), 14, HonorTheme.Muted), new Rect2(390, 176, 110, 26));
@@ -231,10 +231,27 @@ public partial class AdminItemEditor : Control
         _loading = true;
         var entry = GameLootCatalog.Bases.Single(value => value.GetProperty("id").GetString() == _itemIds[_items.Selected]);
         _level.MinValue = entry.GetProperty("item_level").GetInt32();
-        _level.Value = Math.Max(_level.Value, _level.MinValue);
+        _level.Value = new ItemProgression().ItemLevel(entry.GetProperty("generation").GetInt32(), (ItemRarity)_rarity.GetSelectedId());
         _source = AdminItemCatalog.Empty(_itemIds[_items.Selected], Guid.NewGuid().ToString("N"),
             (ItemRarity)_rarity.GetSelectedId(), (int)_level.Value);
         _loading = false;
+        RebuildRows();
+    }
+
+    private void SelectRarity()
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        if (!EditExisting && _source is not null)
+        {
+            _loading = true;
+            _level.Value = new ItemProgression().ItemLevel(_source.Base.Generation, (ItemRarity)_rarity.GetSelectedId());
+            _loading = false;
+        }
+
         RebuildRows();
     }
 

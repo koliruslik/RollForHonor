@@ -85,6 +85,57 @@ public sealed class GodotAdminItemTest : TestClass
         }
     }
 
+    /// <summary>Base and rarity selection reset creation ilvl to the production formula in both directions without removing manual overrides.</summary>
+    [Test]
+    public void CreationLevelFollowsTheSelectedGenerationAndRarity()
+    {
+        var arena = Create();
+        try
+        {
+            var admin = (AdminPanel)arena.GetNode<ArenaHud>("Presentation").FindChild("Admin", true, false);
+            admin.Open();
+            var builder = admin.GetNode<AdminItemEditor>("Panel/Tabs/Items/ItemBuilder");
+            var items = builder.GetNode<OptionButton>("Item");
+            var rarity = builder.GetNode<OptionButton>("Rarity");
+            var level = builder.GetNode<SpinBox>("ItemLevel");
+            level.Value.ShouldBe(10);
+            var bases = GameLootCatalog.Bases
+                .Where(entry => entry.GetProperty("catalog_visible").GetBoolean() && entry.GetProperty("released").GetBoolean())
+                .OrderBy(entry => RollForHonor.Godot.UI.Localization.L.Text(entry.GetProperty("name").GetString()), StringComparer.CurrentCultureIgnoreCase)
+                .Select(entry => entry.GetProperty("id").GetString())
+                .ToArray();
+            var families = new[] { "travel", "field", "watch", "garrison", "fortress" };
+            for (var generation = 1; generation <= 5; generation++)
+            {
+                level.Value = 100;
+                Set(items, Array.IndexOf(bases, $"strength-body-{families[generation - 1]}"));
+                level.Value.ShouldBe(10 * generation + 10 * rarity.GetSelectedId());
+                foreach (var quality in Enum.GetValues<ItemRarity>().Reverse())
+                {
+                    level.Value = 100;
+                    Set(rarity, (int)quality);
+                    level.Value.ShouldBe(10 * generation + 10 * (int)quality);
+                    builder.GetNode<VBoxContainer>("AffixScroll/AffixRows").GetChildCount()
+                        .ShouldBe(ItemRuleContent.LoadRarityRules().GetCapacity(quality));
+                }
+            }
+
+            Set(items, Array.IndexOf(bases, "strength-body-travel"));
+            level.Value.ShouldBe(10);
+            Set(rarity, (int)ItemRarity.Rare);
+            level.Value.ShouldBe(30);
+            builder.GetNode<Button>("Apply").EmitSignal(Button.SignalName.Pressed);
+            var created = Runtime.CombatState.ReadEquipment(arena.Player.CombatantId).OwnedItems.Values
+                .Single(item => item.Rarity == ItemRarity.Rare);
+            created.ItemLevel.ShouldBe(30);
+            created.GenerationLevel.ShouldBe(30);
+        }
+        finally
+        {
+            arena.Free();
+        }
+    }
+
     /// <summary>All seven production status tiers and an exclusive guaranteed T0 can be selected at administrative item level one.</summary>
     /// <returns>Completes after the native editor layout and optional rendered capture.</returns>
     [Test]
