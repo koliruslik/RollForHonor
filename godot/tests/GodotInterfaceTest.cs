@@ -683,7 +683,7 @@ public sealed class GodotInterfaceTest : TestClass
             tooltip.GetChild<Label>(0).Text.ShouldNotContain("72%");
             card.SetDetailed(true);
             properties.EmitSignal(RichTextLabel.SignalName.MetaHoverStarted, "0");
-            tooltip.GetChild<Label>(0).Text.ShouldContain("[1/3] 72% T1");
+            tooltip.GetChild<Label>(0).Text.ShouldContain("[1/1] 72% T1");
             properties.EmitSignal(RichTextLabel.SignalName.MetaHoverEnded, "0");
             tooltip.Visible.ShouldBeFalse();
         }

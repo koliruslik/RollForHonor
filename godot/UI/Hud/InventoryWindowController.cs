@@ -232,10 +232,11 @@ internal sealed class InventoryWindowController
         var occupied = read.Loadout.Slots.FirstOrDefault(pair => pair.Value.Id == item.Id);
         var equipped = occupied.Value is not null;
         var slot = equipped ? occupied.Key : ItemPresentation.Slot(item, read.Rules);
+        var weaponSpeed = read.Loadout.GetItem(EquipmentSlot.Weapon)?.Base.Weapon?.AttacksPerSecond;
 
         if (slot is null)
         {
-            _details.ShowItem(item, null, false, null);
+            _details.ShowItem(item, null, false, null, weaponSpeed);
             _comparison.Hide();
             return;
         }
@@ -246,12 +247,12 @@ internal sealed class InventoryWindowController
             slot = EquipmentSlot.RingRight;
         }
 
-        _details.ShowItem(item, slot, equipped, () => ChangeEquipment(item, slot.Value, equipped));
+        _details.ShowItem(item, slot, equipped, () => ChangeEquipment(item, slot.Value, equipped), weaponSpeed);
         var current = read.Loadout.GetItem(slot.Value);
 
         if (!equipped && current is not null && !_comparisonDismissed)
         {
-            _comparison.ShowComparison(current, slot.Value);
+            _comparison.ShowComparison(current, slot.Value, weaponSpeed);
         }
         else
         {

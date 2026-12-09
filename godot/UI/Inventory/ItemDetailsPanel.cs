@@ -51,6 +51,7 @@ public partial class ItemDetailsPanel : Control
     private Label _price;
     private Action _activate;
     private ItemInstance _item;
+    private decimal? _weaponAttacksPerSecond;
     private bool _detailed;
     private bool _hover;
     private Vector2? _pointer;
@@ -161,7 +162,8 @@ public partial class ItemDetailsPanel : Control
     /// <param name="slot">Its compatible or occupied slot, or null for non-equipment.</param>
     /// <param name="equipped">Whether the item is equipped.</param>
     /// <param name="activate">The operation invoked by the action button.</param>
-    public void ShowItem(ItemInstance item, EquipmentSlot? slot, bool equipped, Action activate)
+    /// <param name="weaponAttacksPerSecond">The equipped weapon's base speed for nonweapon items.</param>
+    public void ShowItem(ItemInstance item, EquipmentSlot? slot, bool equipped, Action activate, decimal? weaponAttacksPerSecond = null)
     {
         if (!ReferenceEquals(_item, item))
         {
@@ -169,6 +171,7 @@ public partial class ItemDetailsPanel : Control
         }
 
         _item = item;
+        _weaponAttacksPerSecond = item.Base.Weapon?.AttacksPerSecond ?? weaponAttacksPerSecond;
         L.SetText(_caption, _hover ? L.Text("ITEM") : L.Text("SELECTED ITEM"));
         L.SetText(_name, ItemPresentation.Name(item));
         var slotName = slot is { } target ? ItemPresentation.SlotName(target) : L.Text("Item");
@@ -196,9 +199,10 @@ public partial class ItemDetailsPanel : Control
     /// <summary>Shows the actual item being replaced without offering an action on the comparison card.</summary>
     /// <param name="item">The currently equipped item.</param>
     /// <param name="slot">Its occupied slot.</param>
-    public void ShowComparison(ItemInstance item, EquipmentSlot slot)
+    /// <param name="weaponAttacksPerSecond">The equipped weapon's base speed for nonweapon items.</param>
+    public void ShowComparison(ItemInstance item, EquipmentSlot slot, decimal? weaponAttacksPerSecond = null)
     {
-        ShowItem(item, slot, true, null);
+        ShowItem(item, slot, true, null, weaponAttacksPerSecond);
         L.SetText(_caption, L.Text("CURRENTLY EQUIPPED"));
         _action.Hide();
         _discard.Hide();
@@ -210,9 +214,10 @@ public partial class ItemDetailsPanel : Control
     /// <param name="item">The exact owned snapshot.</param>
     /// <param name="slot">Its compatible equipment category.</param>
     /// <param name="equipped">Whether canonical equipment currently contains the item.</param>
-    public void ShowUpgradeItem(ItemInstance item, EquipmentSlot? slot, bool equipped)
+    /// <param name="weaponAttacksPerSecond">The equipped weapon's base speed for nonweapon items.</param>
+    public void ShowUpgradeItem(ItemInstance item, EquipmentSlot? slot, bool equipped, decimal? weaponAttacksPerSecond = null)
     {
-        ShowItem(item, slot, equipped, null);
+        ShowItem(item, slot, equipped, null, weaponAttacksPerSecond);
         L.SetText(_caption, equipped ? L.Text("CURRENTLY EQUIPPED") : L.Text("SELECTED ITEM"));
         _action.Hide();
         _discard.Hide();

@@ -119,7 +119,12 @@ source coefficients once, without extra dice. Weapon attacks capture their base
 attacks per second; source-added flat bonuses are divided by that cadence and
 rounded upward per damage type. Character attack-speed bonuses do not alter the
 divisor, so speed investment still improves damage. Integer rounding means very
-small bonuses cannot produce exactly equal DPS at every cadence. Flat bonuses are omitted for
+small bonuses cannot produce exactly equal DPS at every cadence. Item cards,
+linked affix facts, Alt roll ranges and upgrade rows show per-hit flat values:
+weapon cards use their own base cadence; other equipment uses the equipped
+weapon's cadence (or one when unarmed). Stored rolls and quality remain unchanged.
+Combat rounds the combined bonus per damage type; separately rounded item rows
+need not add up to the combined bonus. Flat bonuses are omitted for
 periodic ticks; neutral offense preserves the existing packets. `AttackQualityStep` separately applies the
 configured outcome multiplier before defenses, rounding each component upward.
 Omitting the quality step leaves damage unscaled (effectively a multiplier of

@@ -3,6 +3,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using Chickensoft.GoDotTest;
 using Godot;
+using RollForHonor.Domain.Combat.Damage.Models;
+using RollForHonor.Domain.Items.Affixes.Models;
+using RollForHonor.Domain.Items.Affixes.Services;
+using RollForHonor.Domain.Items.Configuration;
+using RollForHonor.Domain.Items.Equipment.Models;
+using RollForHonor.Domain.Items.Models;
+using RollForHonor.Domain.Items.Services;
+using RollForHonor.Domain.Stats;
+using RollForHonor.Godot.Content.Loot;
+using RollForHonor.Infrastructure.Dice;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Hud;
@@ -18,6 +28,70 @@ public sealed class GodotInspectionTest : TestClass
     /// <param name="testScene">The engine test host.</param>
     public GodotInspectionTest(Node testScene) : base(testScene)
     {
+    }
+
+    /// <summary>Cards, comparisons, Alt ranges and linked facts share per-hit flat values while retaining stored rolls.</summary>
+    /// <returns>Completes after optional native card captures are rendered.</returns>
+    [Test]
+    public async Task FlatDamageCardsUseInspectedOrEquippedWeaponSpeed()
+    {
+        var card = new ItemDetailsPanel { Position = new Vector2(20, 20) };
+        TestScene.AddChild(card);
+        var factory = new ItemFactory(ItemRarityRules.Default, ItemStatRules.Default);
+        var key = new StatKey(StatType.AddedDamage, DamageType.Piercing);
+
+        try
+        {
+            foreach (var branch in new[] { (Id: "dexterity", Speed: 4m), (Id: "strength", Speed: 3m), (Id: "intelligence", Speed: 1m) })
+            {
+                var weapon = GameLootCatalog.CreateItem(branch.Id + "-weapon-travel", branch.Id, ItemRarity.Uncommon,
+                    new RandomDiceRoller(new Random(81)), occupancyPercent: 0);
+
+                foreach (var tier in new[] { 1, 2, 3 })
+                {
+                    var raw = tier * 3;
+                    var definition = new AffixDefinition("flat-preview", "flat-preview", 1,
+                        [new AffixTier($"T{tier}", 0, [new AffixModifierRange(key, StatOperation.Flat, raw, raw)])]);
+                    var affix = new AffixRoller().Roll("flat", definition, $"T{tier}", new RandomDiceRoller());
+                    var expected = branch.Speed == 1 ? raw : tier;
+                    var item = factory.Create("weapon-card", weapon.Base, ItemRarity.Uncommon, [affix]);
+                    card.SetDetailed(true);
+                    card.ShowItem(item, EquipmentSlot.Weapon, false, null, 99);
+                    card.GetNode<RichTextLabel>("Card/Properties").GetParsedText()
+                        .ShouldContain($"+{expected} piercing damage [{expected}/{expected}]");
+                    ItemInspectionTopics.FormatModifier(affix, affix.Modifiers[0], 0, false, branch.Speed)
+                        .ShouldBe($"+{expected} piercing damage");
+
+                    var directory = System.Environment.GetEnvironmentVariable("RFH_FLAT_CARD_CAPTURES");
+                    if (tier == 3 && !string.IsNullOrWhiteSpace(directory))
+                    {
+                        System.IO.Directory.CreateDirectory(directory);
+                        await Frames(3);
+                        card.GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(directory, branch.Id + ".png"));
+                    }
+
+                    var ring = factory.Create("ring-card", new ItemDefinition("ring", "Ring"), ItemRarity.Uncommon, [affix]);
+                    card.ShowComparison(ring, EquipmentSlot.RingLeft, branch.Speed);
+                    card.GetNode<RichTextLabel>("Card/Properties").GetParsedText()
+                        .ShouldContain($"+{expected} piercing damage [{expected}/{expected}]");
+                    affix.Modifiers[0].Amount.ShouldBe(raw);
+                    affix.Ranges[0].Maximum.ShouldBe(raw);
+                }
+            }
+
+            var multiplier = new ItemModifier(key, StatOperation.Increased, 0.2m);
+            ItemPresentation.PerHitModifier(multiplier, 4).ShouldBe(multiplier);
+            var ranged = new AffixDefinition("range-preview", "range-preview", 1,
+                [new AffixTier("T1", 0, [new AffixModifierRange(key, StatOperation.Flat, 1, 12)])]);
+            var roll = new AffixRoller().Roll("range", ranged, "T1", new RandomDiceRoller());
+            ItemInspectionTopics.FormatModifier(roll, roll.Modifiers[0], 0, true, 4).ShouldContain("[1/3]");
+            ItemInspectionTopics.FormatModifier(roll, roll.Modifiers[0], 0, true, 3).ShouldContain("[1/4]");
+            ItemInspectionTopics.FormatModifier(roll, roll.Modifiers[0], 0, true, 1).ShouldContain("[1/12]");
+        }
+        finally
+        {
+            card.Free();
+        }
     }
 
     /// <summary>Item links open nested defenses; closing a parent removes its descendants and Escape dismisses tips first.</summary>
@@ -81,7 +155,7 @@ public sealed class GodotInspectionTest : TestClass
             card.SetDetailed(false);
             root.EmitSignal(RichTextLabel.SignalName.MetaClicked, "2");
             stack.Count.ShouldBe(2);
-            stack.GetNode<RichTextLabel>("Level1/Card/Body").GetParsedText().ShouldContain("[1/3] 72% T1");
+            stack.GetNode<RichTextLabel>("Level1/Card/Body").GetParsedText().ShouldContain("[1/1] 72% T1");
             stack.GetNode<RichTextLabel>("Level1/Card/Body").MetaUnderlined.ShouldBeTrue();
             hud.ToggleInventory();
             stack.Count.ShouldBe(0);

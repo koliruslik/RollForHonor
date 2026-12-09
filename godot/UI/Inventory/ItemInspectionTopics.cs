@@ -17,7 +17,7 @@ public static class ItemInspectionTopics
     public static InspectionTopic Item(ItemInstance item)
     {
         var facts = RollForHonor.Domain.Items.Services.ItemBaseScaling.Modifiers(item)
-            .Select(modifier => new InspectionFact(ItemPresentation.Modifier(modifier), CombatGlossary.StatColor(modifier.Key)))
+            .Select(modifier => new InspectionFact(ItemPresentation.Modifier(ItemPresentation.PerHitModifier(modifier, item.Base.Weapon?.AttacksPerSecond)), CombatGlossary.StatColor(modifier.Key)))
             .ToList();
         facts.Insert(0, new(L.Format($"Item level (ilvl): {item.ItemLevel}"), HonorTheme.Brass));
         facts.Insert(0, new(ItemPresentation.Requirements(item.Base.Requirements), HonorTheme.Muted));
@@ -37,7 +37,7 @@ public static class ItemInspectionTopics
             .Select(modifier => CombatGlossary.Link(modifier.Key))
             .Concat(item.Affixes
                 .Select(affix => new InspectionLink(ItemPresentation.AffixName(affix.DefinitionId),
-                    ItemPresentation.RarityColor(item.Rarity), () => Affix(item.Rarity, affix, false))));
+                    ItemPresentation.RarityColor(item.Rarity), () => Affix(item.Rarity, affix, false, item.Base.Weapon?.AttacksPerSecond))));
 
         return new(ItemPresentation.Name(item),
             L.Format($"{item.Rarity} · {item.Base.Footprint.Width}×{item.Base.Footprint.Height} cells\n\nCaptured base properties are listed above. Related affixes show their additional rolled values, ranges and tiers."),
@@ -48,12 +48,13 @@ public static class ItemInspectionTopics
     /// <param name="rarity">The owning item's display rarity.</param>
     /// <param name="affix">The immutable rolled affix.</param>
     /// <param name="detailed">Whether to include captured ranges, quality and the current tier.</param>
+    /// <param name="weaponAttacksPerSecond">Optional base weapon speed for per-hit added damage.</param>
     /// <returns>A linked card retaining the captured affix values.</returns>
-    public static InspectionTopic Affix(ItemRarity rarity, AffixInstance affix, bool detailed)
+    public static InspectionTopic Affix(ItemRarity rarity, AffixInstance affix, bool detailed, decimal? weaponAttacksPerSecond = null)
     {
         var facts = affix.Modifiers
             .Where((_, index) => GroupLabel(affix) is null || index == 0)
-            .Select((modifier, index) => new InspectionFact(FormatModifier(affix, modifier, index, detailed), CombatGlossary.StatColor(modifier.Key), true));
+            .Select((modifier, index) => new InspectionFact(FormatModifier(affix, modifier, index, detailed, weaponAttacksPerSecond), CombatGlossary.StatColor(modifier.Key), true));
         var links = affix.Modifiers
             .Select(modifier => CombatGlossary.Link(modifier.Key))
             .DistinctBy(link => link.Text);
@@ -67,10 +68,11 @@ public static class ItemInspectionTopics
     /// <param name="modifier">The stored value.</param>
     /// <param name="index">The matching range index.</param>
     /// <param name="detailed">Whether to append range, quality percentage and selected tier.</param>
+    /// <param name="weaponAttacksPerSecond">Optional base weapon speed for per-hit added damage and range endpoints.</param>
     /// <returns>Plain text with the same units as the item card.</returns>
-    public static string FormatModifier(AffixInstance affix, ItemModifier modifier, int index, bool detailed)
+    public static string FormatModifier(AffixInstance affix, ItemModifier modifier, int index, bool detailed, decimal? weaponAttacksPerSecond = null)
     {
-        var value = ItemPresentation.CompactModifier(modifier, GroupLabel(affix));
+        var value = ItemPresentation.CompactModifier(ItemPresentation.PerHitModifier(modifier, weaponAttacksPerSecond), GroupLabel(affix));
 
         if (!detailed)
         {
@@ -78,11 +80,13 @@ public static class ItemInspectionTopics
         }
 
         var range = affix.Ranges[index];
+        var minimum = ItemPresentation.PerHitModifier(new ItemModifier(modifier.Key, modifier.Operation, range.Minimum), weaponAttacksPerSecond).Amount;
+        var maximum = ItemPresentation.PerHitModifier(new ItemModifier(modifier.Key, modifier.Operation, range.Maximum), weaponAttacksPerSecond).Amount;
         var status = StatusEffectPresentation.ForStat(modifier.Key.Type);
         var scale = modifier.Operation != StatOperation.Flat || status?.Stats.Guaranteed == modifier.Key.Type
             || modifier.Key.Type is StatType.LifeLeech or StatType.ManaLeech or StatType.Resistance or StatType.PoisonChance or StatType.IgniteChance or StatType.BleedChance ? 100 : 1;
 
-        return L.Format($"{value} [{range.Minimum * scale:0.##}/{range.Maximum * scale:0.##}] {affix.EffectiveQualityRoll}% {affix.TierId}");
+        return L.Format($"{value} [{minimum * scale:0.##}/{maximum * scale:0.##}] {affix.EffectiveQualityRoll}% {affix.TierId}");
     }
 
     internal static string GroupLabel(AffixInstance affix)
