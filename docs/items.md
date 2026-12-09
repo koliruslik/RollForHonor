@@ -34,7 +34,9 @@ pool, for example T1–T16, T1–T15 or T1–T4. This is independent of item rar
 Author higher required power for stronger tiers: the generator selects by power
 threshold, not by parsing the tier ID. Custom IDs remain supported. The current
 isolated legacy starter-kit fixtures contain only temporary T1. Live content uses
-413 live/prepared tier rows across 59 families. Every family now contains all
+378 visible live/prepared tier rows across 54 families. Six retired typed-dice
+families remain in content only for captured-item naming and compatibility.
+Every family now contains all
 seven ranks, T7 weakest through T1 strongest. Existing rows were retained and
 missing weaker ranks were completed. Previously captured items are unchanged.
 Discrete integer families that already begin at +1 can share values across
@@ -344,10 +346,15 @@ claim of equal DPS or complete weapon balance.
 
 `WeaponProperties.UsesDiceProgression` opts current weapon bases into actual
 integer dice/flat progression. JSON uses `diceProgression: true`. The captured
-seed uses g base dice (bow d6, sword d8, wand d10), +3 flat and generation budget
+seed uses g base dice (bow d6, sword d8, wand d12), +3 flat and generation budget
 coefficient `C = 1.5^(g-1) × ((N+1)/2 + 3) / (g×(N+1)/2 + 3)`.
 Rarity/enhancement still determines the mean budget, but that budget becomes the
 actual rolled formula rather than a fractional multiplier on each roll.
+
+New wand generations use d12-normalized mean budgets. Captured d10 wand bases
+are projected with d12 without rewriting their stored item definitions. Extra
+weapon dice use the accepted weapon's size and damage type; retired fixed-die
+affixes contribute their count to the same weapon-dice calculation.
 
 `ItemBaseScaling` rounds the target mean budget to six decimal places, grows the
 dice count once the budget supports another die while keeping the seed flat
@@ -357,8 +364,8 @@ some adjacent enhancement levels repeat a formula. This implementation chooses
 close existing power over guaranteed damage gain on every single enhancement.
 Rounding changes mean, spread and endpoints relative to the old scaled die.
 
-First-generation Legendary +0 rolls bow 4d6+5, sword 4d8+4 and wand 3d10+8;
-Legendary +10 rolls 7d6+4, 6d8+6 and 6d10+4 respectively. All emitted weapon-base
+Weapon cards and the live reference show the projected integer formulas at the
+selected rarity and enhancement. All emitted weapon-base
 components have multiplier 1. These formulas are used by actual attacks, cards,
 upgrade previews and rarity-aware Reference weapon properties. Skill coefficients
 and source-added affix damage/dice remain separate.
@@ -452,7 +459,8 @@ Legacy bases keep `(base roll + flat base) × captured multiplier`, clamped and
 rounded upward. Separate source affix damage/dice, skill scaling, quality,
 criticals and defenses retain their own stages. Cards, inspection and upgrade
 properties show intervals derived from the actual emitted components, with green
-next-result endpoints; flat affix damage is added separately in item cards.
+next-result endpoints; flat affix damage is added separately in item cards after
+division by base weapon attacks per second, rounded upward per damage type.
 Hold Alt to reveal the retained dice-plus-flat formula; opening the property's
 detailed explanation also shows it alongside the range. The upgrade preview
 switches between ranges and formulas while Alt is held. Dice are still rolled
@@ -460,7 +468,12 @@ in combat; the interval is a presentation of the possible integer endpoints.
 
 Family rerolls and affix additions use the enabled, slot-compatible live pool, the item's
 current item-level gates and resolved Luck. Tier thresholds match the live
-loot rank selection; administrative T0 cannot be crafted. Locked affixes retain
+loot rank selection; administrative T0 cannot be crafted. Bow and sword bases
+exclude added-flat-damage tiers whose minimum divided by base attacks per second
+is below one before rounding. Both range endpoints are divided and rounded upward
+for display. This filter applies to new drops, family rerolls and affix additions;
+wand and nonweapon pools retain their tiers. Captured rolls, value-only rerolls
+and locked affixes remain valid. Locked affixes retain
 identity, family, tier, quality and values; their families are excluded from the
 remaining pool. No compatible pool, no unlocked affixes and full capacity reject
 before payment. Locks are free selection controls for family reroll only. Value-only

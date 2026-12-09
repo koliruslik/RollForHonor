@@ -13,7 +13,6 @@ public partial class RunRouteWindow : Control
 {
     private GreyboxArena _arena;
     private GameBootstrap _runtime;
-    private Action _restart;
     private RunRouteCanvas _graph;
     private Panel _sidebar;
     private Label _title;
@@ -67,22 +66,21 @@ public partial class RunRouteWindow : Control
         };
         _travel = UiLayout.Place(_sidebar, UiLayout.Button(L.Text("Enter selected map"), Travel, true), new Rect2(24, 756, 432, 58));
         _travel.Name = "EnterMap";
-        var hint = UiLayout.Place(this, UiLayout.Text(L.Text("Select any map to inspect it. Only a connected next map can be entered."), 18, HonorTheme.Muted), new Rect2(48, 924, 1280, 56));
+        var hint = UiLayout.Place(this, UiLayout.Text(L.Text("Inspect visited maps and available next choices. Other maps remain locked."), 18, HonorTheme.Muted), new Rect2(48, 924, 1280, 56));
         hint.Name = "InspectionHint";
         hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        UiLayout.Place(this, UiLayout.Text(L.Text("Current  ·  Visited  ·  Available next  ·  Future"), 16, HonorTheme.Brass), new Rect2(48, 1005, 1280, 32)).Name = "Legend";
+        UiLayout.Place(this, UiLayout.Text(L.Text("Current  ·  Visited  ·  Available next  ·  Locked"), 16, HonorTheme.Brass), new Rect2(48, 1005, 1280, 32)).Name = "Legend";
         _inspections = UiLayout.Place(this, new InspectionStack { Name = "MapInspections" }, new Rect2(0, 0, 1920, 1080));
         Hide();
     }
 
-    internal void Open(GreyboxArena arena, GameBootstrap runtime, Action restart)
+    internal void Open(GreyboxArena arena, GameBootstrap runtime)
     {
         _arena = arena;
         _runtime = runtime;
-        _restart = restart;
         _selected = arena.Journey.CurrentNodeId;
         _snapshot = "";
-        _graph.Configure(arena.Journey);
+        _graph.Configure(arena.Journey, arena.RoundComplete);
         Show();
         MoveToFront();
         Refresh();
@@ -99,7 +97,7 @@ public partial class RunRouteWindow : Control
 
     internal void SelectNode(int nodeId)
     {
-        if (_arena is null || nodeId < 0 || nodeId >= _arena.Journey.Nodes.Count)
+        if (_arena is null || nodeId < 0 || nodeId >= _arena.Journey.Nodes.Count || !_arena.Journey.IsMapRevealed(nodeId))
         {
             return;
         }
@@ -144,35 +142,21 @@ public partial class RunRouteWindow : Control
         var journey = _arena.Journey;
         var node = journey.Nodes[_selected];
         var next = node.Depth == journey.Depth + 1 && _arena.MapChoiceCount > 0;
-        L.SetText(_title, _arena.RunComplete ? L.Text("Run complete") : L.Text("Choose your route"));
-        L.SetText(_status, L.Format($"Stage {_arena.MapDepth}/6 · {L.Text(journey.Map.Name)} · Enemy level {_arena.EnemyLevel}"));
+        L.SetText(_title, _arena.RunComplete ? L.Text("Boss defeated") : L.Text("Choose your route"));
+        L.SetText(_status, L.Format($"Stage {_arena.MapDepth} · Cycle {journey.Cycle} · Enemy level {_arena.EnemyLevel}"));
         L.SetText(_selectedName, L.Text(node.Map.Name));
         L.SetText(_availability, node.Id == journey.CurrentNodeId ? L.Text("Current map")
             : journey.Visited.Contains(node.Id) ? L.Text("Visited") : next ? L.Text("Available next")
                 : node.Depth <= journey.Depth ? L.Text("Route not taken") : L.Text("Future map"));
         _details.Text = RunMapPreview.Describe(journey, _selected, luck, experience);
-        _travel.Disabled = !next && !_arena.RunComplete;
-        if (_arena.RunComplete)
-        {
-            L.SetText(_travel, L.Text("New run"));
-        }
-        else
-        {
-            L.SetText(_travel, L.Text("Enter selected map"));
-        }
+        _travel.Disabled = !next;
+        L.SetText(_travel, L.Text("Enter selected map"));
 
         _graph.Refresh(_selected, _arena.RoundComplete);
     }
 
     private void Travel()
     {
-        if (_arena.RunComplete)
-        {
-            Close();
-            _restart();
-            return;
-        }
-
         var node = _arena.Journey.Nodes[_selected];
         if (node.Depth != _arena.MapDepth + 1)
         {

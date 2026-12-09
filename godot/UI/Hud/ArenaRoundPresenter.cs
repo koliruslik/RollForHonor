@@ -18,7 +18,6 @@ internal sealed class ArenaRoundPresenter
     private readonly Func<bool> _isBlocked;
     private readonly Func<float> _occupiedWidth;
     private readonly Action<ItemInstance> _hoverItem;
-    private readonly Action _restart;
     private GameBootstrap _runtime;
     private GreyboxArena _arena;
     private NearbyLootPanel _nearbyLoot;
@@ -36,13 +35,12 @@ internal sealed class ArenaRoundPresenter
     private Label _waveSeconds;
 
     internal ArenaRoundPresenter(Control design, Func<bool> isBlocked, Func<float> occupiedWidth,
-        Action<ItemInstance> hoverItem, Action restart)
+        Action<ItemInstance> hoverItem)
     {
         _design = design;
         _isBlocked = isBlocked;
         _occupiedWidth = occupiedWidth;
         _hoverItem = hoverItem;
-        _restart = restart;
         Build();
     }
 
@@ -164,7 +162,15 @@ internal sealed class ArenaRoundPresenter
 
     private void RefreshWaveCountdown(bool available)
     {
-        _waveCountdown.Position = new Vector2((_design.Size.X - 420) / 2, 30);
+        var boss = _design.GetNode<Panel>("Boss");
+        var target = _design.GetNode<Panel>("Enemy");
+        var top = boss.Visible ? boss.Position.Y + boss.Size.Y + 14 : 30;
+        if (target.Visible)
+        {
+            top = Math.Max(top, target.Position.Y + target.Size.Y + 14);
+        }
+
+        _waveCountdown.Position = new Vector2((_design.Size.X - 420) / 2, top);
         var remaining = _arena.NextWaveDelay.TotalSeconds;
         _waveCountdown.Visible = available && _arena.RunEnabled
             && !_arena.RoundComplete && remaining > 0;
@@ -184,7 +190,7 @@ internal sealed class ArenaRoundPresenter
         {
             if (_arena.CanFinishMap && !_isBlocked())
             {
-                _route.Open(_arena, _runtime, _restart);
+                _route.Open(_arena, _runtime);
             }
         }, true), new Rect2(1550, 372, 333, 52));
         _finishMap.Name = "FinishMap";
@@ -195,7 +201,7 @@ internal sealed class ArenaRoundPresenter
     {
         _finishMap.Position = new Vector2(_design.Size.X - 370, 372);
         _finishMap.Visible = available && _arena.CanFinishMap && !_route.Visible;
-        L.SetText(_finishMap, _arena.RunComplete ? L.Text("Finish run") : L.Text("Finish map"));
+        L.SetText(_finishMap, _arena.RunComplete ? L.Text("Continue journey") : L.Text("Finish map"));
         if (_route.Visible && (!available || !_arena.CanFinishMap))
         {
             _route.Close();

@@ -5319,3 +5319,63 @@ msgstr "Крадіжка здоров’я: {0:0.##}% фактично втра�
 
 msgid "Lunge distance: {0:0.##} m · Life steal: {1:0.##}%"
 msgstr "Дальність ривка: {0:0.##} м · Крадіжка здоров’я: {1:0.##}%"
+
+msgid "Locked"
+msgstr "Закрито"
+
+msgid "Current  ·  Visited  ·  Available next  ·  Locked"
+msgstr "Поточна  ·  Пройдена  ·  Доступна наступна  ·  Закрита"
+
+msgid "Inspect visited maps and available next choices. Other maps remain locked."
+msgstr "Переглядайте пройдені карти й доступні наступні варіанти. Решта карт залишаються закритими."
+
+msgid "Difficulty increase: +{0:0%}"
+msgstr "Приріст складності: +{0:0%}"
+
+msgid "Previous map: {0:0%} average HP · {1:0.#} s per wave · {2:0.#} s per kill"
+msgstr "Попередня карта: {0:0%} середнього HP · {1:0.#} с на хвилю · {2:0.#} с на вбивство"
+
+msgid "Stronger foes"
+msgstr "Сильніші вороги"
+
+msgid "Minimum dropped item level: {0}"
+msgstr "Мінімальний рівень предметів у здобичі: {0}"
+
+msgid "Administrative assistance: default difficulty increase."
+msgstr "Використано адмінінструменти: стандартний приріст складності."
+
+msgid "Boss defeated"
+msgstr "Боса переможено"
+
+msgid "Boss encounter"
+msgstr "Бій із босом"
+
+msgid "Continue journey"
+msgstr "Продовжити подорож"
+
+msgid "Stage {0} · Cycle {1} · Enemy level {2}"
+msgstr "Етап {0} · Цикл {1} · Рівень ворогів {2}"
+
+msgid "Map {0} · Enemy level {1}\nWave {2}/{3} · Defeated {4}/{5}"
+msgstr "Карта {0} · Рівень ворогів {1}\nХвиля {2}/{3} · Переможено {4}/{5}"
+
+msgid "weapon damage dice"
+msgstr "кубики шкоди зброї"
+
+msgid "Weapon damage dice"
+msgstr "Кубики шкоди зброї"
+
+msgid "+{0:0} weapon damage dice"
+msgstr "+{0:0} кубиків шкоди зброї"
+
+msgid "Extra Weapon Damage Dice"
+msgstr "Додаткові кубики шкоди зброї"
+
+msgid "Adds dice of the current weapon: d6 for bows, d8 for swords and d12 for wands. The damage type follows the weapon. Periodic ticks do not add these dice."
+msgstr "Додає кубики поточної зброї: d6 для луків, d8 для мечів і d12 для паличок. Тип шкоди відповідає зброї. Періодична шкода не додає ці кубики."
+
+msgid "Divided by the weapon's base attacks per second and rounded upward per damage type before outgoing multipliers, hit quality and defenses. Attack-speed bonuses remain effective. Periodic ticks do not add this bonus."
+msgstr "Ділиться на базову кількість атак зброї за секунду й округлюється вгору для кожного типу шкоди перед множниками, якістю влучання та захистом. Бонуси швидкості атак залишаються дієвими. Періодична шкода не додає цей бонус."
+
+msgid "Drops use released generations admitted by enemy level. Item level is 10 × generation + 10 × rarity index + enhancement. Higher enemy levels unlock later generations."
+msgstr "Здобич використовує доступні покоління відповідно до рівня ворога. Рівень предмета: 10 × покоління + 10 × індекс рідкісності + посилення. Вищі рівні ворогів відкривають наступні покоління."

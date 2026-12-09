@@ -58,6 +58,7 @@ public partial class GreyboxArena
         }
 
         _pendingAdminEnemies.Enqueue((archetype, level, rarity, weaponId, helmetId));
+        _run?.Performance.MarkAssisted();
         return true;
     }
 
@@ -74,15 +75,14 @@ public partial class GreyboxArena
         }
 
         _pendingAdminMapSkip = false;
+        _run.Performance.MarkAssisted();
+        _run.Performance.CompleteMap(_run.CurrentNodeId);
         _pendingRound = false;
         ClearRunEnemies();
         ClearAdminEnemies();
         RoundComplete = true;
         RunComplete = _run.IsBoss;
-        if (!RunComplete)
-        {
-            _run.OfferChoices();
-        }
+        _run.OfferChoices();
 
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
         GetNode<ArenaHud>("Presentation").RecordAction(L.Text("Admin: skipped current map without rewards."));

@@ -6658,7 +6658,7 @@
 	  "damage": [
 		{
 		  "count": 1,
-		  "sides": 10,
+		  "sides": 12,
 		  "flat": 3,
 		  "type": "Lightning"
 		}
@@ -6722,9 +6722,9 @@
 	  "damage": [
 		{
 		  "count": 2,
-		  "sides": 10,
+		  "sides": 12,
 		  "flat": 3,
-		"multiplier": 0.9107142857,
+		"multiplier": 0.890625,
 		  "type": "Lightning"
 		}
 	  ]
@@ -6787,9 +6787,9 @@
 	  "damage": [
 		{
 		  "count": 3,
-		  "sides": 10,
+		  "sides": 12,
 		  "flat": 3,
-		"multiplier": 0.9807692308,
+		"multiplier": 0.95,
 		  "type": "Lightning"
 		}
 	  ]
@@ -6852,9 +6852,9 @@
 	  "damage": [
 		{
 		  "count": 4,
-		  "sides": 10,
+		  "sides": 12,
 		  "flat": 3,
-		"multiplier": 1.1475000000,
+		"multiplier": 1.1056034483,
 		  "type": "Lightning"
 		}
 	  ]
@@ -6917,9 +6917,9 @@
 	  "damage": [
 		{
 		  "count": 5,
-		  "sides": 10,
+		  "sides": 12,
 		  "flat": 3,
-		"multiplier": 1.4108606557,
+		"multiplier": 1.3547535211,
 		  "type": "Lightning"
 		}
 	  ]

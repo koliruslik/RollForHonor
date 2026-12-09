@@ -154,5 +154,8 @@ public enum StatType
     LifeLeech,
 
     /// <summary>Fraction of actual opposing hit HP loss restored as mana; neutral zero, capped at one.</summary>
-    ManaLeech
+    ManaLeech,
+
+    /// <summary>Number of additional main-weapon damage dice per hit; their size and damage type follow the accepted weapon attack.</summary>
+    AddedWeaponDice
 }

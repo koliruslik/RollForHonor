@@ -12,7 +12,7 @@ The native Reference browser uses these same files: Monsters, Items and Affixes.
 - Every affix family uses T1 strongest and T7 weakest. Internal power ranks 1–7 are displayed as T7–T1, preserving values and item-level gates.
 - Tier roll: d20 + floor((highest eligible research rank − 1) / 2) + min(5, floor(max(0, Luck) / 5)).
   Research ranks have thresholds 1, 9, 14, 17, 18, 19, 20; clamp to the family's eligible rank interval.
-- Quality: min(100, d100 + max(0, Luck)); interpolate within the selected range and round to the family's precision. Dice tiers grant fixed count/sides.
+- Quality: min(100, d100 + max(0, Luck)); interpolate within the selected range and round to the family's precision. Weapon-dice tiers grant fixed counts; die size follows the equipped weapon.
 - Gold amount: min + floor((max − min) × (min(100, d100 + max(0, Luck)) − 1) / 99).
 - Equipment occurrence/rarity use cumulative probabilities F(L) = F(0) ** (1 + max(0, Luck) / scale), with scale 100 and a single d1000000 selection roll. Thresholds round half upward to that precision.
 - Slot, base, family and occupancy weights remain unchanged. Luck does not bypass item-level gates. The live bestiary uses captured player Luck; these base tables use Luck 0.
@@ -133,11 +133,11 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14. Immediate base XP: 10.
 | `strength-offhand-watch` | Board Shield | Strength | 3 | True | 5 | 6 | 5 | AttackModifier 2 | — | 2×3 |
 | `strength-offhand-garrison` | Steel-bound Shield | Strength | 4 | True | 7 | 9 | 7 | AttackModifier 2 | — | 2×3 |
 | `strength-offhand-fortress` | Steel Shield | Strength | 5 | True | 9 | 12 | 9 | AttackModifier 3 | — | 2×3 |
-| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d10+3 Lightning; 1/s; mana 0 | 2×3 |
-| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | True | 3 | 3 | 3 | AttackModifier 1 | (2d10+3) ×0.910714 Lightning; 1/s; mana 0 | 2×3 |
-| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | True | 5 | 6 | 5 | AttackModifier 2 | (3d10+3) ×0.980769 Lightning; 1/s; mana 0 | 2×3 |
-| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | True | 7 | 9 | 7 | AttackModifier 2 | (4d10+3) ×1.1475 Lightning; 1/s; mana 0 | 2×3 |
-| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | True | 9 | 12 | 9 | AttackModifier 3 | (5d10+3) ×1.41086 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-travel` | Wooden Wand | Intelligence | 1 | True | 0 | 0 | 1 | AttackModifier 1 | 1d12+3 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-field` | Bone Wand | Intelligence | 2 | True | 3 | 3 | 3 | AttackModifier 1 | (2d12+3) ×0.890625 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-watch` | Bronze Wand | Intelligence | 3 | True | 5 | 6 | 5 | AttackModifier 2 | (3d12+3) ×0.95 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-garrison` | Iron Wand | Intelligence | 4 | True | 7 | 9 | 7 | AttackModifier 2 | (4d12+3) ×1.1056 Lightning; 1/s; mana 0 | 2×3 |
+| `intelligence-weapon-fortress` | Silver Wand | Intelligence | 5 | True | 9 | 12 | 9 | AttackModifier 3 | (5d12+3) ×1.35475 Lightning; 1/s; mana 0 | 2×3 |
 | `intelligence-body-travel` | Linen Robe | Intelligence | 1 | True | 0 | 0 | 1 | Armor 22.5; Evasion 22.5 | — | 2×3 |
 | `intelligence-body-field` | Wool Robe | Intelligence | 2 | True | 3 | 3 | 3 | Armor 30; Evasion 30 | — | 2×3 |
 | `intelligence-body-watch` | Cloth Robe | Intelligence | 3 | True | 5 | 6 | 5 | Armor 41; Evasion 41 | — | 2×3 |
@@ -171,7 +171,7 @@ ID: `sentinel`. Item level: 1. Guaranteed gold: 6–14. Immediate base XP: 10.
 
 ## Affix catalog
 
-59 families; 413 tiers. Fractions are coefficients (0.1 = 10%). Flat grouped damage/resistance grants the listed value to each listed damage type.
+54 families; 378 tiers. Fractions are coefficients (0.1 = 10%). Flat grouped damage/resistance grants the listed value to each listed damage type.
 
 ### Maximum Health / Максимальне здоров’я
 
@@ -369,24 +369,6 @@ Damage types: Piercing.
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
 
-### Extra Piercing Damage Dice / Додаткові кубики колючої шкоди
-
-`dice-piercing` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Piercing.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
-
 ### Added Bludgeoning Damage / Додаткова дробильна шкода
 
 `added-bludgeoning` · prefix · weight 40 · slots: weapon, offhand, amulet, ring1, ring2.
@@ -422,24 +404,6 @@ Damage types: Bludgeoning.
 | T5 | 10 | 0.14–0.19 | fraction |
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
-
-### Extra Bludgeoning Damage Dice / Додаткові кубики дробильної шкоди
-
-`dice-bludgeoning` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Bludgeoning.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
 
 ### Added Slashing Damage / Додаткова рубальна шкода
 
@@ -477,24 +441,6 @@ Damage types: Slashing.
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
 
-### Extra Slashing Damage Dice / Додаткові кубики рубальної шкоди
-
-`dice-slashing` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Slashing.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
-
 ### Added Fire Damage / Додаткова вогняна шкода
 
 `added-fire` · prefix · weight 40 · slots: weapon, offhand, amulet, ring1, ring2.
@@ -530,24 +476,6 @@ Damage types: Fire.
 | T5 | 10 | 0.14–0.19 | fraction |
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
-
-### Extra Fire Damage Dice / Додаткові кубики вогняної шкоди
-
-`dice-fire` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Fire.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
 
 ### Added Cold Damage / Додаткова холодова шкода
 
@@ -585,24 +513,6 @@ Damage types: Cold.
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
 
-### Extra Cold Damage Dice / Додаткові кубики холодової шкоди
-
-`dice-cold` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Cold.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
-
 ### Added Lightning Damage / Додаткова блискавична шкода
 
 `added-lightning` · prefix · weight 40 · slots: weapon, offhand, amulet, ring1, ring2.
@@ -638,24 +548,6 @@ Damage types: Lightning.
 | T5 | 10 | 0.14–0.19 | fraction |
 | T6 | 5 | 0.09–0.13 | fraction |
 | T7 | 1 | 0.05–0.08 | fraction |
-
-### Extra Lightning Damage Dice / Додаткові кубики блискавичної шкоди
-
-`dice-lightning` · prefix · weight 15 · slots: weapon, offhand, amulet, ring1, ring2.
-
-Enabled.
-
-Damage types: Lightning.
-
-| Tier | Minimum ilvl | Value range | Unit |
-| --- | ---: | --- | --- |
-| T1 | 70 | 2d12 | dice |
-| T2 | 50 | 2d8 | dice |
-| T3 | 35 | 2d6 | dice |
-| T4 | 20 | 1d10 | dice |
-| T5 | 10 | 1d8 | dice |
-| T6 | 5 | 1d6 | dice |
-| T7 | 1 | 1d4 | dice |
 
 ### Added Physical Damage / Додаткова фізична шкода
 
@@ -1180,3 +1072,19 @@ Enabled.
 | T5 | 10 | 0.16–0.2 | fraction |
 | T6 | 5 | 0.11–0.15 | fraction |
 | T7 | 1 | 0.05–0.1 | fraction |
+
+### Extra Weapon Damage Dice / Додаткові кубики шкоди зброї
+
+`weapon-dice` · prefix · weight 90 · slots: weapon, offhand, amulet, ring1, ring2.
+
+Enabled.
+
+| Tier | Minimum ilvl | Value range | Unit |
+| --- | ---: | --- | --- |
+| T1 | 70 | 2–2 | weapon dice |
+| T2 | 50 | 2–2 | weapon dice |
+| T3 | 35 | 2–2 | weapon dice |
+| T4 | 20 | 1–1 | weapon dice |
+| T5 | 10 | 1–1 | weapon dice |
+| T6 | 5 | 1–1 | weapon dice |
+| T7 | 1 | 1–1 | weapon dice |

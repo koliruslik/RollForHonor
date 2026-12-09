@@ -31,16 +31,14 @@ public sealed class ItemUpgradeContent : IItemUpgradeAffixSource
             .Where(family => family.GetProperty("enabled").GetBoolean())
             .Where(family => family.GetProperty("slots").EnumerateArray()
                 .Any(value => value.GetString() == slot || slot == "ring" && value.GetString() is "ring1" or "ring2"))
-            .Where(family => family.GetProperty("tiers").EnumerateObject()
-                .Any(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= item.ItemLevel))
-            .Select(family => GatedFamily(family, item.ItemLevel))
+            .Where(family => GameLootCatalog.EligibleTiers(family, item.Base, item.ItemLevel).Any())
+            .Select(family => GatedFamily(family, item))
             .ToArray();
     }
 
-    private static AffixDefinition GatedFamily(JsonElement family, int level)
+    private static AffixDefinition GatedFamily(JsonElement family, ItemInstance item)
     {
-        var ranks = family.GetProperty("tiers").EnumerateObject()
-            .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= level)
+        var ranks = GameLootCatalog.EligibleTiers(family, item.Base, item.ItemLevel)
             .Select(tier => int.Parse(tier.Name, System.Globalization.CultureInfo.InvariantCulture))
             .Order()
             .ToArray();

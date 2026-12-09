@@ -220,7 +220,8 @@ public partial class GreyboxArena : Node3D
         {
             enemy.GetNode<Node3D>("Visual/EquippedWeapon").Hide();
             enemy.GetNode<Node3D>("Visual").AddChild(new BossAttackVisual { Name = "BossAttackVisual" });
-            enemy.GetRequiredComponent<RollForHonor.Godot.Gameplay.AI.BossController>().Configure(Player, _runtime.CombatState, (_run?.Rules ?? RollForHonor.Godot.Gameplay.Runs.RunRules.Load()).Boss);
+            enemy.GetRequiredComponent<RollForHonor.Godot.Gameplay.AI.BossController>().Configure(Player, _runtime.CombatState,
+                (_run?.Rules ?? RollForHonor.Godot.Gameplay.Runs.RunRules.Load()).Boss, _paths is null ? null : _paths.NextPoint);
         }
     }
 
@@ -251,6 +252,13 @@ public partial class GreyboxArena : Node3D
         }
 
         CombatResolved?.Invoke(result.Resolution);
+        if (RunEnabled && input.Source.Id == Player.CombatantId && targetBody is not null
+            && _enemies.Contains(targetBody)
+            && _runtime.CombatState.Read(input.Source.Id, input.Target.Id).Target.Health < input.Target.Health)
+        {
+            _run.Performance.Hit(input.Target.Id, _runtime.GameTime);
+        }
+
         _runtime.PeriodicEffects.Observe(result.Resolution, _runtime.GameTime);
         foreach (var effect in result.Resolution.Result.Target.Effects
             .Where(effect => Content.Combat.StatusEffectContent.Rules.Any(rule => rule.Id == effect.Definition.Id)))

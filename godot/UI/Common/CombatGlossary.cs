@@ -59,8 +59,7 @@ public static class CombatGlossary
     {
         if (DamageDiceStats.Sides(key.Type) is var sides && sides > 0)
         {
-            return new($"Extra d{sides} {key.DamageKind} damage",
-                "Rolls these additional typed dice once per attack impact, before source multipliers, quality and defenses. Periodic ticks do not add them.", StatColor(key));
+            return Stat(new(StatType.AddedWeaponDice));
         }
 
         if (key.DamageKind is { } type)
@@ -68,7 +67,7 @@ public static class CombatGlossary
             if (key.Type == StatType.AddedDamage)
             {
                 return new(L.Format($"Added {type.ToString().ToLowerInvariant()} damage"),
-                    L.Text("Adds a flat amount to attack damage before outgoing multipliers, attack quality and defenses. It is not added again to periodic effect ticks."),
+                    L.Text("Divided by the weapon's base attacks per second and rounded upward per damage type before outgoing multipliers, hit quality and defenses. Attack-speed bonuses remain effective. Periodic ticks do not add this bonus."),
                     DamageColor(type), [new(L.Format($"{type} damage"), DamageColor(type), () => Damage(type))]);
             }
 
@@ -89,6 +88,7 @@ public static class CombatGlossary
 
         return key.Type switch
         {
+            StatType.AddedWeaponDice => new(L.Text("Weapon damage dice"), L.Text("Adds dice of the current weapon: d6 for bows, d8 for swords and d12 for wands. The damage type follows the weapon. Periodic ticks do not add these dice."), HonorTheme.Brass),
             StatType.CriticalRollBonus => new(L.Text("Critical roll bonus"), L.Text("Added to a separate critical d20. A result of 20 or more is critical. +3 makes natural 17–20 critical. This bonus does not improve the primary attack roll."), HonorTheme.Brass, [new(L.Text("Critical damage bonus"), HonorTheme.Brass, CriticalDamage), new(L.Text("Hit quality"), HonorTheme.Parchment, HitQuality)]),
             StatType.CharacterLevel => new(L.Text("Level"), L.Text("The current level cap is 10. Each level after the first awards 2 attribute points. Level changes do not automatically raise health, mana or combat stats and do not heal. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet."), HonorTheme.Brass),
             StatType.Strength => new(L.Text("Strength"), L.Text("Required to equip Strength-branch items. Allocated Strength does not directly increase physical damage."), HonorTheme.Brass),

@@ -47,6 +47,7 @@ public partial class ItemUpgradeWindow : Panel
     private ItemInstance _selected;
     private long _version = -1;
     private decimal _luck;
+    private decimal? _previewWeaponSpeed;
     private string _failure;
     private bool _detailed;
 
@@ -171,7 +172,8 @@ public partial class ItemUpgradeWindow : Panel
                 _locked.Clear();
                 Rebuild();
             }
-            else if (_selected is not null && _state.ReadUpgrade(_owner, _selected.Id, ItemUpgradeContent.Rules.ResourceId).Luck != _luck)
+            else if (_selected is not null && (_state.ReadUpgrade(_owner, _selected.Id, ItemUpgradeContent.Rules.ResourceId).Luck != _luck
+                || WeaponSpeed() != _previewWeaponSpeed))
             {
                 Rebuild();
             }
@@ -222,6 +224,7 @@ public partial class ItemUpgradeWindow : Panel
 
         var equipment = _state.ReadEquipment(_owner);
         _drop.ItemId = _selected.Id;
+        _previewWeaponSpeed = WeaponSpeed();
         _drop.SetAppearance(ItemPresentation.Icon(_selected, ItemPresentation.Slot(_selected, equipment.Rules)),
             ItemPresentation.RarityColor(_selected.Rarity), true, _selected.Progression.Enhancement);
         var enhance = Quote(ItemUpgradeOperation.Enhance);
@@ -281,8 +284,8 @@ public partial class ItemUpgradeWindow : Panel
         var target = next is null ? current : ItemBaseScaling.Modifiers(next).ToArray();
         for (var index = 0; index < current.Length; index++)
         {
-            PropertyLine(ItemPresentation.CompactModifier(current[index]), current[index] == target[index]
-                ? null : ItemPresentation.CompactModifier(target[index]));
+            PropertyLine(ItemPresentation.CompactModifier(ItemPresentation.PerHitModifier(current[index], WeaponSpeed())), current[index] == target[index]
+                ? null : ItemPresentation.CompactModifier(ItemPresentation.PerHitModifier(target[index], WeaponSpeed())));
         }
     }
 
@@ -326,7 +329,7 @@ public partial class ItemUpgradeWindow : Panel
         icon.Modulate = _locked.Contains(affix.Id) ? HonorTheme.Brass : new Color(1, 1, 1, 0.2f);
         var text = string.Join("\n", affix.Modifiers
             .Take(ItemInspectionTopics.GroupLabel(affix) is null ? affix.Modifiers.Count : 1)
-            .Select((modifier, index) => ItemInspectionTopics.FormatModifier(affix, modifier, index, _detailed)));
+            .Select((modifier, index) => ItemInspectionTopics.FormatModifier(affix, modifier, index, _detailed, WeaponSpeed())));
         var label = UiLayout.Text(text, 16);
         label.Name = "AffixDetails";
         label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -351,6 +354,9 @@ public partial class ItemUpgradeWindow : Panel
         };
         _affixRows.AddChild(row);
     }
+
+    private decimal? WeaponSpeed() => _selected.Base.Weapon?.AttacksPerSecond
+        ?? _state.ReadEquipment(_owner).Loadout.GetItem(RollForHonor.Domain.Items.Equipment.Models.EquipmentSlot.Weapon)?.Base.Weapon?.AttacksPerSecond;
 
     private ItemUpgradeQuote Quote(ItemUpgradeOperation operation) => _service.Quote(_owner, _selected, operation,
         operation == ItemUpgradeOperation.Reroll ? _locked : []);

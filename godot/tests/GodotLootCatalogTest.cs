@@ -9,6 +9,8 @@ using RollForHonor.Domain.Dice.Models;
 using RollForHonor.Domain.Dice.Services;
 using RollForHonor.Domain.Items.Models;
 using RollForHonor.Godot.Content.Loot;
+using RollForHonor.Godot.Content.Items;
+using RollForHonor.Domain.Stats;
 using RollForHonor.Godot.Arena;
 using RollForHonor.Godot.UI.Hud;
 using RollForHonor.Godot.UI.Reference;
@@ -22,17 +24,75 @@ namespace RollForHonor.Godot.Tests;
 /// <param name="testScene">The active engine test host.</param>
 public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
 {
+    /// <summary>Live drops and paid affix pools reject sub-one unrounded minima while preserving maximum rolls and unfiltered slots.</summary>
+    [Test]
+    public void FastWeaponFlatTiersRequireAtLeastOneBeforeRounding()
+    {
+        var source = new ItemUpgradeContent();
+        var seen = 0;
+        foreach (var branch in new[] { "dexterity", "strength", "intelligence" })
+        {
+            foreach (var slot in new[] { "weapon", "ring", "offhand" })
+            {
+                foreach (var rarity in Enum.GetValues<ItemRarity>())
+                {
+                    var item = GameLootCatalog.CreateItem($"{branch}-{slot}-travel", "tier-pool", rarity,
+                        new RandomDiceRoller(new Random(401)), occupancyPercent: 0);
+                    var threshold = slot == "weapon" && branch != "intelligence" ? item.Base.Weapon.AttacksPerSecond : 0;
+                    var pool = source.GetAffixes(item);
+                    foreach (var family in GameLootCatalog.Affixes.Where(family => family.GetProperty("effect").GetString() == "added"))
+                    {
+                        var expected = family.GetProperty("tiers").EnumerateObject()
+                            .Where(tier => tier.Value.GetProperty("min_ilvl").GetInt32() <= item.ItemLevel
+                                && tier.Value.GetProperty("minimum").GetDecimal() >= threshold)
+                            .Select(tier => tier.Value)
+                            .ToArray();
+                        var definition = pool.SingleOrDefault(value => value.Id == family.GetProperty("id").GetString());
+                        if (expected.Length == 0)
+                        {
+                            definition.ShouldBeNull();
+                            continue;
+                        }
+
+                        definition.ShouldNotBeNull();
+                        definition.Tiers.Select(tier => tier.Id).ShouldBe(expected.Select(tier => tier.GetProperty("tier_id").GetString()), ignoreOrder: true);
+                        foreach (var tier in definition.Tiers)
+                        {
+                            var original = expected.Single(value => value.GetProperty("tier_id").GetString() == tier.Id);
+                            tier.Modifiers.All(range => range.Minimum == original.GetProperty("minimum").GetDecimal()
+                                && range.Maximum == original.GetProperty("maximum").GetDecimal()).ShouldBeTrue();
+                        }
+                    }
+                }
+            }
+
+            for (var seed = 0; seed < 40; seed++)
+            {
+                var item = GameLootCatalog.CreateItem(branch + "-weapon-travel", "drop", ItemRarity.Legendary,
+                    new RandomDiceRoller(new Random(seed)), occupancyPercent: 100);
+                foreach (var affix in item.Affixes.Where(affix => affix.Modifiers.Any(value => value.Key.Type == StatType.AddedDamage)))
+                {
+                    seen++;
+                    var minimum = branch == "intelligence" ? 1 : item.Base.Weapon.AttacksPerSecond;
+                    affix.Ranges.All(range => range.Minimum >= minimum && range.Maximum >= range.Minimum).ShouldBeTrue();
+                    affix.Modifiers.All(value => value.Amount >= minimum).ShouldBeTrue();
+                }
+            }
+        }
+        seen.ShouldBeGreaterThan(0);
+    }
+
     /// <summary>Every accepted base supports the full rarity capacity using real enabled and level-gated families.</summary>
     [Test]
     public void EveryBaseGeneratesWithoutInertAffixesOrCapacityFailures()
     {
         GameLootCatalog.Bases.Count.ShouldBe(203);
-        GameLootCatalog.Affixes.Count.ShouldBe(59);
+        GameLootCatalog.Affixes.Count.ShouldBe(60);
         GameLootCatalog.Affixes
             .SelectMany(family => family.GetProperty("tiers").EnumerateObject())
             .All(tier => tier.Value.GetProperty("tier_id").GetString() == $"T{8 - int.Parse(tier.Name)}")
             .ShouldBeTrue();
-        GameLootCatalog.Affixes.Sum(family => family.GetProperty("tiers").EnumerateObject().Count()).ShouldBe(413);
+        GameLootCatalog.Affixes.Sum(family => family.GetProperty("tiers").EnumerateObject().Count()).ShouldBe(420);
 
         foreach (var entry in GameLootCatalog.Bases.Where(entry => !entry.TryGetProperty("released", out var released) || released.GetBoolean()))
         {
@@ -259,10 +319,10 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
         var entries = LootReference.Create();
         entries.Single(entry => entry.Id == "loot.bases").Table.Rows.Count.ShouldBe(525);
         var affixes = entries.Single(entry => entry.Id == "loot.affixes").Table;
-        affixes.Rows.Count.ShouldBe(59);
+        affixes.Rows.Count.ShouldBe(54);
         affixes.Tiers.Count.ShouldBe(7);
         affixes.Columns.Any(column => column.Title == "Status").ShouldBeFalse();
-        affixes.Rows.Single(row => row.Id == "dice-fire").Cells[2].ShouldContain("1d4");
+        affixes.Rows.Single(row => row.Id == "weapon-dice").Cells[2].ShouldContain("1");
         var loot = entries.Single(entry => entry.Id == "loot.monster.sentinel").Table;
         loot.Rows.Single(row => row.Id == "gold").Cells[3].ShouldBe("6–14");
         loot.Rows.Count(row => row.FilterTags.StartsWith("Legendary|", StringComparison.Ordinal)).ShouldBe(21);
@@ -314,7 +374,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
             reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(21);
             await Capture("sentinel-rare");
             reference.SelectSection("affixes");
-            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(59);
+            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(54);
             await Capture("affixes");
             var tier = reference.GetNode<OptionButton>("Book/Tier");
             tier.Select(2);
@@ -327,7 +387,7 @@ public sealed class GodotLootCatalogTest(Node testScene) : TestClass(testScene)
             reference.SelectSection("items");
             await Capture("items-uk");
             reference.SelectSection("affixes");
-            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(59);
+            reference.GetNode<ReferenceTableView>("Book/Table").VisibleRowCount.ShouldBe(54);
             reference.GetNode<OptionButton>("Book/Tier").GetItemText(0).ShouldContain("Ранг");
             await Capture("affixes-uk");
             reference.SelectSection("monsters");

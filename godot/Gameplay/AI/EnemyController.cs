@@ -17,7 +17,7 @@ public partial class EnemyController : EntityComponent
     /// <inheritdoc />
     public override ActorPhysicsStage PhysicsStage => ActorPhysicsStage.Input;
 
-    /// <summary>Gets or sets whether decisions run; disabling clears movement on the next physics step.</summary>
+    /// <summary>Gets or sets whether ordinary enemy decisions run; disabling clears their movement on the next physics step. Bosses use their own controller.</summary>
     [Export]
     public bool ThinkingEnabled { get; set; } = true;
 
@@ -87,6 +87,11 @@ public partial class EnemyController : EntityComponent
     public override void PhysicsStep(double delta)
     {
         HasVisibleTarget = false;
+
+        if (Host is Enemy { IsBoss: true })
+        {
+            return;
+        }
 
         if (!ThinkingEnabled || !_mode.AllowsMovement || !GodotObject.IsInstanceValid(_target) || !_target!.IsInsideTree())
         {

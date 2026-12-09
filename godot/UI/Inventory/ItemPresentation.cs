@@ -13,6 +13,22 @@ namespace RollForHonor.Godot.UI.Inventory;
 /// <summary>Formats actual item data for the game interface without introducing separate stat arithmetic.</summary>
 public static class ItemPresentation
 {
+    /// <summary>Converts a flat added-damage roll to its per-hit value without changing captured item data.</summary>
+    /// <param name="modifier">The captured property or range endpoint.</param>
+    /// <param name="weaponAttacksPerSecond">The inspected weapon's base speed, or the equipped weapon's speed for other items.</param>
+    /// <returns>The displayed property; other stats and operations retain their original units.</returns>
+    public static ItemModifier PerHitModifier(ItemModifier modifier, decimal? weaponAttacksPerSecond)
+    {
+        if (modifier.Key.Type != StatType.AddedDamage || modifier.Operation != StatOperation.Flat)
+        {
+            return modifier;
+        }
+
+        var amount = RollForHonor.Domain.Combat.Damage.Services.WeaponDamageBonuses.FlatAmount(
+            Math.Max(0, checked((int)decimal.Floor(modifier.Amount))), weaponAttacksPerSecond);
+        return new ItemModifier(modifier.Key, modifier.Operation, amount);
+    }
+
     /// <summary>Formats captured equipment requirements independently of rarity and displayed item level.</summary>
     /// <param name="requirements">The item's minimum character level and branch attribute.</param>
     /// <returns>A localized level/attribute row with any unreleased-content restriction.</returns>
@@ -193,7 +209,7 @@ public static class ItemPresentation
     {
         if (DamageDiceStats.Sides(modifier.Key.Type) is var sides && sides > 0)
         {
-            return $"+{modifier.Amount:0}d{sides} {modifier.Key.DamageKind} damage";
+            return L.Format($"+{modifier.Amount:0} weapon damage dice");
         }
 
         var status = RollForHonor.Godot.UI.Common.StatusEffectPresentation.ForStat(modifier.Key.Type);
@@ -259,7 +275,7 @@ public static class ItemPresentation
 
         if (sides > 0)
         {
-            return L.Format($"+{modifier.Amount:0}d{sides} {L.Text(key.DamageKind.ToString())}");
+            return L.Format($"+{modifier.Amount:0} weapon damage dice");
         }
 
         if (modifier.Operation == StatOperation.More)
@@ -308,6 +324,7 @@ public static class ItemPresentation
             StatType.CriticalMultiplier => L.Text("critical damage bonus"),
             StatType.Resistance => L.Format($"{qualifier} resistance"),
             StatType.AddedDamage => L.Format($"added {qualifier} damage"),
+            StatType.AddedWeaponDice => L.Text("weapon damage dice"),
             StatType.DamageMultiplier => qualifier is null ? L.Text("all damage") : L.Format($"{qualifier} damage"),
             _ => L.Text(key.Type.ToString().ToLowerInvariant())
         };

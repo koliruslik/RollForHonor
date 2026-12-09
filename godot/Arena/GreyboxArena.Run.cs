@@ -20,20 +20,20 @@ namespace RollForHonor.Godot.Arena;
 
 public partial class GreyboxArena
 {
-    /// <summary>Gets or sets whether this scene hosts a five-map run and final boss instead of legacy paired rounds.</summary>
+    /// <summary>Gets or sets whether this scene hosts an endless journey with a boss every sixth map instead of paired rounds.</summary>
     [Export]
     public bool RunEnabled { get; set; }
 
     /// <summary>Gets the one-based wave number on the current map, or zero before its first spawn.</summary>
     public int WaveNumber { get; private set; }
 
-    /// <summary>Gets the current route depth: one through five for waves, six for the final boss.</summary>
+    /// <summary>Gets the current route depth; every sixth map is a boss.</summary>
     public int MapDepth => _run?.Depth ?? 0;
 
     /// <summary>Gets the current enemy level, independent of the player's character-level cap.</summary>
     public int EnemyLevel => _run?.EnemyLevel ?? 1;
 
-    /// <summary>Gets whether the living player finished the boss map by defeating it or explicitly skipping it through admin tools.</summary>
+    /// <summary>Gets whether the current boss milestone was completed; the journey can continue afterward.</summary>
     public bool RunComplete { get; private set; }
 
     /// <summary>Gets the number of currently offered next destinations.</summary>
@@ -47,8 +47,8 @@ public partial class GreyboxArena
         ? TimeSpan.FromSeconds(Math.Max(0, (_runSpawnAt - _runtime.GameTime).TotalSeconds)) : TimeSpan.Zero;
 
     /// <summary>Gets the localized map name and wave progress used by the run HUD.</summary>
-    public string RunObjective => _run is null ? "" : RunComplete ? L.Text("Run complete")
-        : L.Format($"Map {MapDepth}/6 · Enemy level {EnemyLevel}\nWave {WaveNumber}/{(_run.IsBoss ? 1 : _run.Rules.WavesPerMap)} · Defeated {DefeatedCount}/{_enemies.Count}");
+    public string RunObjective => _run is null ? "" : RunComplete ? L.Text("Boss defeated")
+        : L.Format($"Map {MapDepth} · Enemy level {EnemyLevel}\nWave {WaveNumber}/{(_run.IsBoss ? 1 : _run.Rules.WavesPerMap)} · Defeated {DefeatedCount}/{_enemies.Count}");
 
     internal RunJourney Journey => _run;
     internal bool CanFinishMap => RunEnabled && RoundComplete && _pendingMapChoice < 0 && PlayerIsAlive();
@@ -77,7 +77,7 @@ public partial class GreyboxArena
             return L.Format($"{L.Text(map.Name)}\nFinal boss · Enemy level {level}");
         }
 
-        var factor = 1 + (level - 1) * _run.Rules.RewardPerLevel;
+        var factor = 1 + (RunEncounterValues.ScalingLevel(level) - 1) * _run.Rules.RewardPerLevel;
         var rarityBonus = map.EquipmentRarity is "Epic" or "Legendary" ? _run.Rules.EquipmentRarityBonus : 0;
         return L.Format($"{L.Text(map.Name)}\n10 waves · {map.EnemiesPerWave} enemies per wave\nEnemy level {level} ({map.LevelOffset:+#;-#;0}) · {map.EquipmentRarity} equipment\n{L.Text(map.Effect)}{(map.Darkness ? "\n" + L.Text("Darkness: visibility around you and luminous attacks") : "")}\nGold ×{map.Gold * factor:0.##} · XP ×{map.Experience * factor:0.##} · Loot ×{map.Loot * factor:0.##}\nMatching rarity chance +{rarityBonus:0%}");
     }
@@ -87,7 +87,7 @@ public partial class GreyboxArena
     /// <returns>True when the living player accepted a current choice; false for stale or duplicate requests.</returns>
     public bool ChooseNextMap(int index)
     {
-        if (!RunEnabled || !RoundComplete || RunComplete || !PlayerIsAlive() || _pendingMapChoice >= 0
+        if (!RunEnabled || !RoundComplete || !PlayerIsAlive() || _pendingMapChoice >= 0
             || index < 0 || index >= MapChoiceCount)
         {
             return false;
@@ -128,6 +128,7 @@ public partial class GreyboxArena
         _run.Choose(_pendingMapChoice);
         _pendingMapChoice = -1;
         RoundComplete = false;
+        RunComplete = false;
         WaveNumber = 0;
         ClearRunEnemies();
         ClearAdminEnemies();
@@ -233,6 +234,7 @@ public partial class GreyboxArena
         }
 
         Opponent = _enemies[0];
+        _run.Performance.StartWave(_runtime.GameTime, PlayerHealthRatio());
         if (GodotObject.IsInstanceValid(_retiredOpponent))
         {
             _retiredOpponent.QueueFree();
@@ -334,19 +336,24 @@ public partial class GreyboxArena
         }
 
         StopProjectiles();
+        _run.Performance.CompleteWave();
         if (_run.IsBoss || WaveNumber == _run.Rules.WavesPerMap)
         {
+            _run.Performance.CompleteMap(_run.CurrentNodeId);
             RoundComplete = true;
             RunComplete = _run.IsBoss;
-            if (!RunComplete)
-            {
-                _run.OfferChoices();
-            }
+            _run.OfferChoices();
 
             return;
         }
 
         _pendingRound = true;
         _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.WaveDelaySeconds);
+    }
+
+    private double PlayerHealthRatio()
+    {
+        var player = _runtime.CombatState.Read(Player.CombatantId, Player.CombatantId).Source;
+        return (double)player.Health / player.MaxHealth;
     }
 }

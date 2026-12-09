@@ -95,6 +95,7 @@ public partial class AdminPanel : Control
             return;
         }
 
+        _arena.Journey?.Performance.MarkAssisted();
         _actorChoices = new DynamicEntity[] { _arena.Player }
             .Concat(_arena.Enemies)
             .Concat(_arena.AdminEnemies)

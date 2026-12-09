@@ -16,6 +16,8 @@ public partial class RunRouteCanvas : Control
     private readonly Dictionary<int, Button> _buttons = new();
     private readonly Dictionary<int, Vector2> _centers = new();
     private bool _complete;
+    private int _windowStart;
+    private int[] _pageNodes = [];
     private readonly Label[] _stages = new Label[6];
 
     /// <inheritdoc />
@@ -36,9 +38,11 @@ public partial class RunRouteCanvas : Control
             DrawLine(new(0, y), new(Size.X, y), new Color(0.35f, 0.42f, 0.43f, 0.045f));
         }
 
-        foreach (var node in _journey.Nodes)
+        foreach (var node in _pageNodes.Select(id => _journey.Nodes[id]))
         {
-            foreach (var next in _journey.Nodes.Where(next => next.Depth == node.Depth + 1))
+            foreach (var next in _pageNodes
+                .Select(id => _journey.Nodes[id])
+                .Where(next => next.Depth == node.Depth + 1))
             {
                 var visited = _journey.Visited.Contains(node.Id) && _journey.Visited.Contains(next.Id);
                 var available = node.Id == _journey.CurrentNodeId && _complete;
@@ -56,9 +60,14 @@ public partial class RunRouteCanvas : Control
         DrawCircle(_centers[_journey.CurrentNodeId] + new Vector2(0, -82), 5, new Color("79a4ad"));
     }
 
-    internal void Configure(RunJourney journey)
+    internal void Configure(RunJourney journey, bool complete = false)
     {
-        if (ReferenceEquals(_journey, journey))
+        var start = journey.IsBoss && complete ? journey.Depth : (journey.Depth - 1) / 6 * 6 + 1;
+        var page = journey.Nodes
+            .Where(node => node.Depth >= start && node.Depth < start + 6)
+            .Select(node => node.Id)
+            .ToArray();
+        if (ReferenceEquals(_journey, journey) && _windowStart == start && _pageNodes.SequenceEqual(page))
         {
             return;
         }
@@ -72,6 +81,8 @@ public partial class RunRouteCanvas : Control
         _buttons.Clear();
         _centers.Clear();
         _journey = journey;
+        _windowStart = start;
+        _pageNodes = page;
         for (var index = 0; index < _stages.Length; index++)
         {
             if (_stages[index] is null)
@@ -81,13 +92,14 @@ public partial class RunRouteCanvas : Control
             }
         }
 
-        foreach (var node in journey.Nodes)
+        foreach (var node in _pageNodes.Select(id => journey.Nodes[id]))
         {
             var button = UiLayout.Button("", () => Selected?.Invoke(node.Id));
             button.Name = $"Node{node.Id}";
             button.Size = new(160, 132);
             AddChild(button);
             var icon = UiLayout.Place(button, UiLayout.Text(node.Map.Theme == "boss" ? "◆" : "◇", 28, HonorTheme.Brass), new Rect2(10, 6, 140, 34));
+            icon.Name = "Icon";
             icon.HorizontalAlignment = HorizontalAlignment.Center;
             var name = UiLayout.Place(button, UiLayout.Text("", 18, HonorTheme.Parchment, true), new Rect2(10, 43, 140, 54));
             name.Name = "MapName";
@@ -106,14 +118,16 @@ public partial class RunRouteCanvas : Control
         for (var index = 0; index < _stages.Length; index++)
         {
             _stages[index].Position = new Vector2(12 + (Size.X - 184) * index / 5, 20);
-            L.SetText(_stages[index], index == 5 ? L.Text("Boss") : L.Format($"Stage {index + 1}"));
+            L.SetText(_stages[index], L.Format($"Stage {_windowStart + index}"));
         }
 
-        foreach (var node in _journey.Nodes)
+        foreach (var node in _pageNodes.Select(id => _journey.Nodes[id]))
         {
             var button = _buttons[node.Id];
-            var x = 92 + (Size.X - 184) * (node.Depth - 1) / 5;
-            var y = node.Depth is 1 or 6 ? Size.Y * 0.5f : node.Lane == 0 ? Size.Y * 0.29f : Size.Y * 0.71f;
+            var revealed = _journey.IsMapRevealed(node.Id);
+            button.Disabled = !revealed;
+            var x = 92 + (Size.X - 184) * (node.Depth - _windowStart) / 5;
+            var y = node.Depth == 1 || node.Map.Theme == "boss" ? Size.Y * 0.5f : node.Lane == 0 ? Size.Y * 0.29f : Size.Y * 0.71f;
             _centers[node.Id] = new(x, y);
             button.Position = _centers[node.Id] - button.Size / 2;
             var color = StateColor(node);
@@ -121,14 +135,16 @@ public partial class RunRouteCanvas : Control
             style.SetBorderWidthAll(selected == node.Id ? 3 : 1);
             style.SetCornerRadiusAll(8);
             button.AddThemeStyleboxOverride("normal", style);
+            button.AddThemeStyleboxOverride("disabled", style);
             var hover = (StyleBoxFlat)style.Duplicate();
             hover.BgColor = new Color("263135");
             hover.BorderColor = HonorTheme.Brass;
             button.AddThemeStyleboxOverride("hover", hover);
             button.AddThemeStyleboxOverride("pressed", hover);
-            L.SetText(button.GetNode<Label>("MapName"), L.Text(node.Map.Name));
+            L.SetText(button.GetNode<Label>("MapName"), L.Text(revealed ? node.Map.Name : "Locked"));
+            button.GetNode<Label>("Icon").Text = !revealed ? "×" : node.Map.Theme == "boss" ? "◆" : "◇";
             var levels = _journey.PreviewLevels(node.Id);
-            L.SetText(button.GetNode<Label>("Level"), levels.Minimum == levels.Maximum
+            L.SetText(button.GetNode<Label>("Level"), !revealed ? "" : levels.Minimum == levels.Maximum
                 ? L.Format($"Level {levels.Minimum}") : L.Format($"Level {levels.Minimum}–{levels.Maximum}"));
             button.Modulate = node.Depth < _journey.Depth && !_journey.Visited.Contains(node.Id) ? new Color(1, 1, 1, 0.4f) : Colors.White;
         }
@@ -138,5 +154,5 @@ public partial class RunRouteCanvas : Control
 
     private Color StateColor(RunGraphNode node) => node.Id == _journey.CurrentNodeId ? new("79a4ad")
         : _journey.Visited.Contains(node.Id) ? new("91ad90") : node.Depth == _journey.Depth + 1 && _complete ? HonorTheme.Brass
-        : node.Map.Theme == "boss" ? new("8e6e7d") : new("435058");
+        : new("435058");
 }

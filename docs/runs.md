@@ -3,14 +3,17 @@
 [Back to technical documentation](README.md)
 
 Normal play enters `Arena/RunArena.tscn` under one `GameBootstrap`. Five wave
-maps each contain ten waves, with all five or ten enemies of a wave admitted
+maps each contain ten waves, with all enemies of a wave admitted
 together. Each map, including the boss location, starts with five game seconds
 of preparation and a visible first-wave countdown. Eight game seconds separate waves; a large top-center countdown
 shows the next wave number and remaining seconds, using the paused game clock.
 Map completion leaves unlimited time for collection and crafting. **Finish map**
 opens the full-screen route graph; nothing opens or travels automatically. After
-the fifth wave map the only destination is the boss arena; defeating its one
-boss completes the run. There are no ordinary wave enemies on that arena.
+every fifth ordinary map the next destination is a boss arena. Boss maps occur
+at depths 6, 12, 18 and so on. Defeating one offers two destinations for the next
+cycle without resetting the character, items, currency or progression. There are
+no ordinary wave enemies on boss maps. Continue journey opens the route after
+a boss; travel remains an explicit choice.
 
 Death opens a centered defeat screen with a keyboard-focused **Restart run**
 button. Restart uses the fresh `ArenaBootstrap.tscn` session, resetting the run
@@ -44,31 +47,86 @@ The seeded route is captured when the run starts: one starting node on the
 left, two distinct destinations in each of stages two through five, and one
 boss node on the right. Adjacent columns connect, allowing either destination
 in the next column; profiles can recur on later stages. This is a compact
-ten-node route, with authored terrain layouts.
+ten-node opening route, with authored terrain layouts. Each later cycle appends
+eleven seeded nodes: five ordinary pairs and a boss. The canvas shows only six
+columns around the current cycle; after a boss it shows that boss and the next
+five ordinary pairs. Historical route nodes and choices remain in the save.
 
 The graph pauses the world and highlights the current map, visited path,
-available destinations and future nodes. Clicking any node only inspects it.
+available destinations and locked nodes. Only visited maps and the available
+next pair can be inspected. Other nodes show no name, level or encounter data.
 **Enter selected map** admits an available next destination; Escape or
 **Return to battlefield** closes the graph without travel. After boss victory,
 **Finish run** opens the same overview with a **New run** action.
 
 The details panel shows enemy counts, primary and secondary attacks, equipment
-rarity, health, outgoing damage, level offsets and map effects. Gold, XP and
+rarity, health, outgoing damage, enemy levels and map effects. Enemy roster
+details follow the reward preview. Gold, XP and
 absolute equipment-rarity probabilities use the same encounter values and
 modified loot table as live rewards, including current Luck and XP bonuses.
-Item-type percentages are conditional on an item dropping. Future levels and
-rewards show ranges where earlier route choices can change them; visited
+The preview shows the minimum dropped item ilvl from eligible bases and possible
+rarities, without item-type percentages or adaptive performance statistics. Future maps remain
+locked until the preceding map is completed; visited
 nodes retain their actual enemy level. Previewing does not roll loot or change
 combat state. The base pool includes every generation admitted by the defeated
 enemy level.
 
 Enemy count is a map parameter. Enemy level is another parameter, independent
 of player level: **new enemy level = current enemy level + selected offset**,
-with a minimum of one. Offsets can exceed one and can be negative. The initial
+with a minimum of one. New adaptive routes use a +1 offset; older saved routes
+retain their captured offsets, including negative values. The initial
 enemy level is one. Ordinary health and outgoing damage scale by configured
 level factors; map-specific combat effects compose with that scaling. Player
 character-level restrictions remain one through ten; displayed enemy level
 does not silently release higher item generations.
+
+## Adaptive map choices
+
+New runs collect local per-map performance in the run save: time-weighted average
+HP fraction during active waves, average wave duration and average time from an
+enemy's first damaging player hit to its defeat. Misses do not start the kill
+timer. Waiting between waves, map preparation, completed-map downtime and paused
+game time are excluded. Mid-wave saves retain active timers and hit identities.
+These values are not sent to an external service.
+
+At map completion, the first next-map option receives a target budget increase
+between 6% and 20%, based on health (50%), kill speed (25%) and wave speed (25%).
+The second receives 1.5 times that increase: for example, +10% and +15%.
+Lower health and slower clears produce a smaller increase. Healthier fast clears
+raise it. The health/damage split also adapts: struggling health shifts more
+pressure into enemy HP instead of incoming damage. The `adaptive` section in
+`run-rules.json` owns these bounds and time targets. Missing usable combat data,
+admin tools or an administrative skip use a default +10%/+15% step.
+
+Both options preserve the current wave size and equipment rarity to avoid sudden
+authored jumps in enemy counts or rarity. Enemy level advances by one, with base
+HP/damage level growth compensated before applying the adaptive factors. Gold,
+XP and loot grow with the square root of the target budget multiplier. Enemy
+equipment generations still follow their level gates; their actual defence and
+weapon changes, terrain and darkness affect practical difficulty beyond this
+HP/damage budget. The calculated increase is a tuning target, not a measured
+percentage of player deaths or clear time.
+
+Route names and layouts remain seeded. Only the next pair is tuned, once; closing
+the route screen, saving and loading do not reroll or compound its values.
+Older saves retain their captured first-cycle rules and gain continuation after
+a completed boss. Recurring bosses use the cumulative difficulty increase since
+the previous boss: 60% of its logarithmic budget goes into HP, 40% into damage.
+The first boss uses the authored profile. Ordinary progression after a boss
+continues from the last ordinary map, rather than inheriting boss HP or its
+one-enemy wave size. Reopening and loading do not create duplicate cycles.
+
+Displayed enemy level continues increasing. The base exponential level curve
+and linear reward baseline use an effective level capped at 50; adaptive factors
+continue beyond it. Numeric safety bounds cap encounter HP at one billion and
+source damage multiplier at one million, with bounded map/reward coefficients.
+There is no configured final stage. Character level retains its existing cap.
+The current new-run boss profile has 3000 HP, a 3.25 damage factor, +8 attack
+modifier, 3d10+6 base bludgeoning damage, 0.95-second windup and 0.4-second recovery.
+Previously captured save rules and already flying attacks retain their data.
+The boss pursues the player through arena waypoints between attacks, stopping
+within 3.5 units and during windup/recovery. Its controller owns locomotion;
+the ordinary enemy controller does not cancel boss walking or charge bursts.
 
 All run enemies, including the boss and F3-spawned sandbox enemies inside a run, have a shared outgoing damage multiplier
 of **0.5**, configured as `enemyDamageMultiplier`. It composes with level and
@@ -80,8 +138,8 @@ closing restores the previous pause state shared with the other HUD overlays.
 **World → Skip current map** queues a physics-safe administrative completion
 and closes the tools. Remaining enemies are removed without their XP, gold or
 equipment rewards; sandbox enemies and queued admin spawns are cleared too.
-**Finish map** then becomes available. Skipping the final boss map
-finishes the run without boss rewards. Existing captured loot and player state
+**Finish map** then becomes available. Skipping a boss map opens the next
+cycle without boss rewards. Existing captured loot and player state
 are retained.
 
 ## Equipment and rewards

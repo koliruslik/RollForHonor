@@ -189,7 +189,9 @@ public static class LootReference
 
     private static ReferenceTable AffixTierTable(int rank)
     {
-        var rows = GameLootCatalog.Affixes.Select(family =>
+        var rows = GameLootCatalog.Affixes
+            .Where(family => !family.TryGetProperty("retired", out var retired) || !retired.GetBoolean())
+            .Select(family =>
         {
             var slots = family.GetProperty("slots").EnumerateArray()
                 .Select(slot => slot.GetString() is "ring1" or "ring2" ? "ring" : slot.GetString())

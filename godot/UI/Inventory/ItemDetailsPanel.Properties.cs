@@ -69,7 +69,8 @@ public partial class ItemDetailsPanel
             .Where(modifier => modifier.Key == key)
             .Select(modifier => new StatModifier(modifier.Key, modifier.Operation, modifier.Amount, "item-tooltip"));
         var value = new StatCalculator().Calculate(new StatProfile(new StatBlock(), flat)).Get(key);
-        var added = Math.Max(0, checked((int)decimal.Floor(value)));
+        var added = RollForHonor.Domain.Combat.Damage.Services.WeaponDamageBonuses.FlatAmount(
+            Math.Max(0, checked((int)decimal.Floor(value))), _item.Base.Weapon.AttacksPerSecond);
         if (_primaryValue.Text == "—")
         {
             L.SetText(_primaryCaption, L.Text(damage.Type.ToString()));
@@ -118,7 +119,7 @@ public partial class ItemDetailsPanel
         return new InspectionTopic(definition.Title, definition.Description, definition.Accent, links, facts);
     }
 
-    private InspectionTopic AffixTopic(AffixInstance affix) => ItemInspectionTopics.Affix(_item.Rarity, affix, _detailed);
+    private InspectionTopic AffixTopic(AffixInstance affix) => ItemInspectionTopics.Affix(_item.Rarity, affix, _detailed, _weaponAttacksPerSecond);
 
     private string FormatAffix(AffixInstance affix)
     {
@@ -129,7 +130,7 @@ public partial class ItemDetailsPanel
     }
 
     private string FormatAffixModifier(AffixInstance affix, ItemModifier modifier, int index) =>
-        ItemInspectionTopics.FormatModifier(affix, modifier, index, _detailed);
+        ItemInspectionTopics.FormatModifier(affix, modifier, index, _detailed, _weaponAttacksPerSecond);
 
     private void WriteModifiers()
     {
@@ -155,13 +156,14 @@ public partial class ItemDetailsPanel
             var amount = group.Key.Operation == StatOperation.More
                 ? group.Aggregate(1m, (value, modifier) => value * (1 + modifier.Amount)) - 1
                 : group.Sum(modifier => modifier.Amount);
+            var displayed = ItemPresentation.PerHitModifier(new ItemModifier(group.Key.Key, group.Key.Operation, amount), _weaponAttacksPerSecond);
             if (_item.Base.Weapon is null && _primaryValue.Text == "—")
             {
                 L.SetText(_primaryCaption, CombatGlossary.Stat(group.Key.Key).Title);
-                _primaryValue.Text = ItemPresentation.CompactModifier(new ItemModifier(group.Key.Key, group.Key.Operation, amount), "").Trim();
+                _primaryValue.Text = ItemPresentation.CompactModifier(displayed, "").Trim();
             }
 
-            WriteProperty(ItemPresentation.CompactModifier(new ItemModifier(group.Key.Key, group.Key.Operation, amount)), affixes, group.Key.Key);
+            WriteProperty(ItemPresentation.CompactModifier(displayed), affixes, group.Key.Key);
         }
     }
 

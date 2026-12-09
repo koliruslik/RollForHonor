@@ -17,12 +17,33 @@ namespace RollForHonor.Godot.Tests;
 /// <param name="testScene">The native engine test host.</param>
 public sealed class GodotWeaponGenerationTest(Node testScene) : TestClass(testScene)
 {
+    /// <summary>Accepted attacks retain base cadence through serialization independently of character speed and use only weapon-die bonus content.</summary>
+    [Test]
+    public void WeaponBonusMetadataSurvivesAttackSnapshots()
+    {
+        foreach (var branch in new[] { (Id: "dexterity", Skill: "bow", Speed: 4m), (Id: "strength", Skill: "sword", Speed: 3m), (Id: "intelligence", Skill: "wand", Speed: 1m) })
+        {
+            var item = GameLootCatalog.CreateItem(branch.Id + "-weapon-travel", branch.Id, ItemRarity.Rare,
+                new RandomDiceRoller(new Random(762)), occupancyPercent: 0);
+            var attack = WeaponSkillCatalog.Get(branch.Skill).CreateAttack(item, 2, false);
+            var saved = RollForHonor.Infrastructure.Persistence.SnapshotJson.Restore<RollForHonor.Application.Combat.Models.AttackDefinition>(
+                RollForHonor.Infrastructure.Persistence.SnapshotJson.Capture(attack));
+            saved.Attack.WeaponAttacksPerSecond.ShouldBe(branch.Speed);
+        }
+
+        GameLootCatalog.Affixes.Where(family => family.GetProperty("enabled").GetBoolean())
+            .Any(family => family.GetProperty("effect").GetString() == "dice").ShouldBeFalse();
+        var weaponDice = GameLootCatalog.Affixes.Single(family => family.GetProperty("id").GetString() == "weapon-dice");
+        GameLootCatalog.ReadRanges(weaponDice, weaponDice.GetProperty("tiers").GetProperty("1"))
+            .Single().Key.Type.ShouldBe(RollForHonor.Domain.Stats.StatType.AddedWeaponDice);
+    }
+
     /// <summary>Each generation adds a die while mean normalization preserves adjacent Legendary/Epic equality with live generation enabled.</summary>
     [Test]
     public void PreparedGenerationsPreserveRarityOverlapAndStayUnavailable()
     {
         var factory = new ItemFactory(ItemRuleContent.LoadRarityRules(), ItemStatRules.Default);
-        foreach (var branch in new[] { (Id: "dexterity", Skill: "bow", Sides: 6), (Id: "strength", Skill: "sword", Sides: 8), (Id: "intelligence", Skill: "wand", Sides: 10) })
+        foreach (var branch in new[] { (Id: "dexterity", Skill: "bow", Sides: 6), (Id: "strength", Skill: "sword", Sides: 8), (Id: "intelligence", Skill: "wand", Sides: 12) })
         {
             var entries = GameLootCatalog.Bases
                 .Where(value => value.TryGetProperty("generation", out _) && value.GetProperty("id").GetString().StartsWith(branch.Id + "-weapon-", StringComparison.Ordinal))

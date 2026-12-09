@@ -107,7 +107,9 @@ public sealed class GodotGolemCreditsTest : TestClass
             player.SpeedScale.ShouldBe(0);
             pose.Strike(1);
             player.SpeedScale.ShouldBeGreaterThan(0);
+            arena.Player.GetRequiredComponent<RollForHonor.Godot.Gameplay.Targeting.CombatAwareness>().Selection.Select(boss.CombatantId);
             await Capture("golem.png");
+            arena.GetNode<Panel>("Presentation/Root/Design/Enemy").Visible.ShouldBeFalse();
             boss.GetNode<MeshInstance3D>("Visual/Body").Visible.ShouldBeFalse();
             boss.GetNodeOrNull("Visual/ExperimentalModel").ShouldBeNull();
             var bar = arena.GetNode<Panel>("Presentation/Root/Design/Boss");

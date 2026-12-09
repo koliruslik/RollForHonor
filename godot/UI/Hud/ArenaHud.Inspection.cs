@@ -36,7 +36,8 @@ public partial class ArenaHud
         }
 
         var read = _runtime.CombatState.ReadEquipment(_arena.Player.CombatantId);
-        _itemTip.ShowItem(item, ItemPresentation.Slot(item, read.Rules), false, null);
+        var weaponSpeed = read.Loadout.GetItem(RollForHonor.Domain.Items.Equipment.Models.EquipmentSlot.Weapon)?.Base.Weapon?.AttacksPerSecond;
+        _itemTip.ShowItem(item, ItemPresentation.Slot(item, read.Rules), false, null, weaponSpeed);
         RefreshHover();
     }
 

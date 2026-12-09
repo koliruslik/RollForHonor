@@ -46,7 +46,7 @@ internal static class RunMapTopics
         HonorTheme.Brass, [new(L.Text("Item generation and level"), HonorTheme.Brass, Generation)]);
 
     private static InspectionTopic Generation() => new(L.Text("Item generation and level"),
-        L.Text("Live drops use first-generation bases. Item level is 10 × generation + 10 × rarity index + enhancement. Enemy level improves rewards without unlocking later base generations."),
+        L.Text("Drops use released generations admitted by enemy level. Item level is 10 × generation + 10 × rarity index + enhancement. Higher enemy levels unlock later generations."),
         HonorTheme.Brass, [new(L.Text("Affix tiers"), HonorTheme.Brass, Tiers)]);
 
     private static InspectionTopic Loot(RunRules rules) => new(L.Text("Equipment and loot chances"),
