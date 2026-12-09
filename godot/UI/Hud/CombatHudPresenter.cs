@@ -256,7 +256,9 @@ internal sealed class CombatHudPresenter
         var selection = _arena.Player.GetRequiredComponent<CombatAwareness>();
         var id = selection.Selection.TargetId;
         var panel = _design.GetNode<Panel>("Enemy");
-        panel.Visible = id is not null && _bodies.ContainsKey(id) && !_runtime.CombatState.Read(_arena.Player.CombatantId, id).Target.IsDefeated;
+        panel.Visible = id is not null && _bodies.TryGetValue(id, out var body)
+            && body is not RollForHonor.Godot.Gameplay.Actors.Enemy { IsBoss: true }
+            && !_runtime.CombatState.Read(_arena.Player.CombatantId, id).Target.IsDefeated;
 
         if (!panel.Visible)
         {
