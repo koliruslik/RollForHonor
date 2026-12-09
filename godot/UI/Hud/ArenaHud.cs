@@ -159,7 +159,7 @@ public partial class ArenaHud : CanvasLayer
         }
 
         if (@event.IsActionPressed("rfh_sell", false, true) && _inventory.Visible
-            && !GetTree().Paused && !_settings.Visible && !_reference.Visible && !_admin.Visible
+            && (!GetTree().Paused || AllowsPausedInventory) && !_settings.Visible && !_reference.Visible && !_admin.Visible
             && !_upgrades.Visible && !_skillsWindow.Visible && !GetViewport().GuiIsDragging())
         {
             var hovered = GetViewport().GuiGetHoveredControl();

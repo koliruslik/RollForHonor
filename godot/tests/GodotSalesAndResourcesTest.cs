@@ -127,38 +127,12 @@ public sealed class GodotSalesAndResourcesTest : TestClass
     /// <summary>The native inventory card displays the quoted price and selling removes the item/credits once.</summary>
     /// <returns>Completes after dispatching real pointer motion and the inventory sale shortcut.</returns>
     [Test]
-    public async Task InventoryCardSellsCanonicalItem()
-    {
-        var arena = Create();
-        try
-        {
-            var item = Factory().Create("inventory-sale", new("ring", "Sale ring", ["ring"]), ItemRarity.Rare);
-            Runtime.CombatState.RegisterOwnedItem(arena.Player.CombatantId, item);
-            var hud = arena.GetNode<ArenaHud>("Presentation");
-            hud.ToggleInventory();
-            hud._Process(0);
-            var cell = hud.FindChildren("*", "", true, false)
-                .OfType<ItemCell>()
-                .First(value => value.ItemId == item.Id);
-            cell.EmitSignal(Button.SignalName.Pressed);
-            var sell = hud.GetNode<Button>("Root/Design/InventoryOverlay/ItemDetails/Card/Sell");
-            sell.Visible.ShouldBeFalse();
-            hud.GetNode<Label>("Root/Design/InventoryOverlay/ItemDetails/Card/Price").Text.ShouldContain("20");
-            var point = cell.GetGlobalTransformWithCanvas() * (cell.Size / 2);
-            TestScene.GetViewport().PushInput(new InputEventMouseMotion { Position = point }, true);
-            await Capture("inventory-sale-uk.png");
-            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
-            Runtime.CombatState.ReadEquipment(arena.Player.CombatantId).OwnedItems.ContainsKey(item.Id).ShouldBeFalse();
-            Gold(arena).ShouldBe(20);
-            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
-            Gold(arena).ShouldBe(20);
-            arena.SellGroundItem(item.Id).ShouldBe(0);
-        }
-        finally
-        {
-            arena.Free();
-        }
-    }
+    public async Task InventoryCardSellsCanonicalItem() => await CheckInventorySale(false);
+
+    /// <summary>The actual sale shortcut works while inventory owns auto-pause and keeps the world paused.</summary>
+    /// <returns>Completes after the hovered item receives the native sale input.</returns>
+    [Test]
+    public async Task AutoPausedInventorySaleShortcut() => await CheckInventorySale(true);
 
     /// <summary>Map rarity links open real nested cards; Escape dismisses the branch before closing the route.</summary>
     /// <returns>Completes after three inspection levels and preserved route pause ownership.</returns>
@@ -242,4 +216,42 @@ public sealed class GodotSalesAndResourcesTest : TestClass
         await TestScene.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         TestScene.GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(directory, name)).ShouldBe(Error.Ok);
     }
+    private async Task CheckInventorySale(bool autoPause)
+    {
+        var previous = RollForHonor.Godot.UI.Settings.PresentationState.Current;
+        var arena = Create();
+        try
+        {
+            var item = Factory().Create($"inventory-sale-{Guid.NewGuid():N}", new("ring", "Sale ring", ["ring"]), ItemRarity.Rare);
+            Runtime.CombatState.RegisterOwnedItem(arena.Player.CombatantId, item);
+            var hud = arena.GetNode<ArenaHud>("Presentation");
+            RollForHonor.Godot.UI.Settings.PresentationState.Apply(previous with { AutoPauseMenus = autoPause });
+            hud.ToggleInventory();
+            TestScene.GetTree().Paused.ShouldBe(autoPause);
+            hud._Process(0);
+            var cell = hud.FindChildren("*", "", true, false)
+                .OfType<ItemCell>()
+                .First(value => value.ItemId == item.Id);
+            cell.EmitSignal(Button.SignalName.Pressed);
+            var sell = hud.GetNode<Button>("Root/Design/InventoryOverlay/ItemDetails/Card/Sell");
+            sell.Visible.ShouldBeFalse();
+            hud.GetNode<Label>("Root/Design/InventoryOverlay/ItemDetails/Card/Price").Text.ShouldContain("20");
+            var point = cell.GetGlobalTransformWithCanvas() * (cell.Size / 2);
+            TestScene.GetViewport().PushInput(new InputEventMouseMotion { Position = point }, true);
+            await Capture("inventory-sale-uk.png");
+            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
+            Runtime.CombatState.ReadEquipment(arena.Player.CombatantId).OwnedItems.ContainsKey(item.Id).ShouldBeFalse();
+            Gold(arena).ShouldBe(20);
+            TestScene.GetTree().Paused.ShouldBe(autoPause);
+            hud._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Right, ShiftPressed = true, Pressed = true });
+            Gold(arena).ShouldBe(20);
+            arena.SellGroundItem(item.Id).ShouldBe(0);
+        }
+        finally
+        {
+            arena.Free();
+            RollForHonor.Godot.UI.Settings.PresentationState.Apply(previous);
+        }
+    }
+
 }
