@@ -29,6 +29,7 @@ public sealed class GodotFacingStabilityTest(Node testScene) : TestClass(testSce
             {
                 var arena = GD.Load<PackedScene>("res://Arena/RunArena.tscn").Instantiate<GreyboxArena>();
                 runtime.AddChild(arena);
+                arena.SetPhysicsProcess(false);
                 try
                 {
                     arena.SelectStarterWeapon($"{branch}-weapon-travel");
