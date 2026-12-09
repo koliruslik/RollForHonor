@@ -67,10 +67,10 @@ public partial class RunRouteWindow : Control
         };
         _travel = UiLayout.Place(_sidebar, UiLayout.Button(L.Text("Enter selected map"), Travel, true), new Rect2(24, 756, 432, 58));
         _travel.Name = "EnterMap";
-        var hint = UiLayout.Place(this, UiLayout.Text(L.Text("Select any map to inspect it. Only a connected next map can be entered."), 18, HonorTheme.Muted), new Rect2(48, 924, 1280, 56));
+        var hint = UiLayout.Place(this, UiLayout.Text(L.Text("Inspect visited maps and available next choices. Other maps remain locked."), 18, HonorTheme.Muted), new Rect2(48, 924, 1280, 56));
         hint.Name = "InspectionHint";
         hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        UiLayout.Place(this, UiLayout.Text(L.Text("Current  ·  Visited  ·  Available next  ·  Future"), 16, HonorTheme.Brass), new Rect2(48, 1005, 1280, 32)).Name = "Legend";
+        UiLayout.Place(this, UiLayout.Text(L.Text("Current  ·  Visited  ·  Available next  ·  Locked"), 16, HonorTheme.Brass), new Rect2(48, 1005, 1280, 32)).Name = "Legend";
         _inspections = UiLayout.Place(this, new InspectionStack { Name = "MapInspections" }, new Rect2(0, 0, 1920, 1080));
         Hide();
     }
@@ -99,7 +99,7 @@ public partial class RunRouteWindow : Control
 
     internal void SelectNode(int nodeId)
     {
-        if (_arena is null || nodeId < 0 || nodeId >= _arena.Journey.Nodes.Count)
+        if (_arena is null || nodeId < 0 || nodeId >= _arena.Journey.Nodes.Count || !_arena.Journey.IsMapRevealed(nodeId))
         {
             return;
         }

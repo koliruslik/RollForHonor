@@ -233,6 +233,7 @@ public partial class GreyboxArena
         }
 
         Opponent = _enemies[0];
+        _run.Performance.StartWave(_runtime.GameTime, PlayerHealthRatio());
         if (GodotObject.IsInstanceValid(_retiredOpponent))
         {
             _retiredOpponent.QueueFree();
@@ -334,8 +335,10 @@ public partial class GreyboxArena
         }
 
         StopProjectiles();
+        _run.Performance.CompleteWave();
         if (_run.IsBoss || WaveNumber == _run.Rules.WavesPerMap)
         {
+            _run.Performance.CompleteMap(_run.CurrentNodeId);
             RoundComplete = true;
             RunComplete = _run.IsBoss;
             if (!RunComplete)
@@ -348,5 +351,11 @@ public partial class GreyboxArena
 
         _pendingRound = true;
         _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.WaveDelaySeconds);
+    }
+
+    private double PlayerHealthRatio()
+    {
+        var player = _runtime.CombatState.Read(Player.CombatantId, Player.CombatantId).Source;
+        return (double)player.Health / player.MaxHealth;
     }
 }

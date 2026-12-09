@@ -251,6 +251,13 @@ public partial class GreyboxArena : Node3D
         }
 
         CombatResolved?.Invoke(result.Resolution);
+        if (RunEnabled && input.Source.Id == Player.CombatantId && targetBody is not null
+            && _enemies.Contains(targetBody)
+            && _runtime.CombatState.Read(input.Source.Id, input.Target.Id).Target.Health < input.Target.Health)
+        {
+            _run.Performance.Hit(input.Target.Id, _runtime.GameTime);
+        }
+
         _runtime.PeriodicEffects.Observe(result.Resolution, _runtime.GameTime);
         foreach (var effect in result.Resolution.Result.Target.Effects
             .Where(effect => Content.Combat.StatusEffectContent.Rules.Any(rule => rule.Id == effect.Definition.Id)))

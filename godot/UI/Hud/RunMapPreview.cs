@@ -19,12 +19,31 @@ internal static class RunMapPreview
     {
         var node = journey.Nodes[nodeId];
         var map = node.Map;
+        if (!journey.IsMapRevealed(nodeId))
+        {
+            return "";
+        }
+
         var levels = journey.PreviewLevels(nodeId);
         var low = RunEncounterValues.Create(journey.Rules, map, levels.Minimum);
         var high = RunEncounterValues.Create(journey.Rules, map, levels.Maximum);
         var boss = map.Theme == "boss";
         var result = new StringBuilder();
         Heading(result, "Encounter");
+        if (map.DifficultyIncrease > 0)
+        {
+            result.AppendLine(L.Format($"Difficulty increase: +{map.DifficultyIncrease:0%}"));
+        }
+
+        if (node.Depth == journey.Depth + 1 && journey.Performance.Latest is { Waves: > 0, Kills: > 0 } performance)
+        {
+            result.AppendLine(L.Format($"Previous map: {performance.AverageHealth:0%} average HP · {performance.AverageWaveSeconds:0.#} s per wave · {performance.AverageKillSeconds:0.#} s per kill"));
+            if (performance.Assisted)
+            {
+                result.AppendLine(L.Text("Administrative assistance: default difficulty increase."));
+            }
+        }
+
         result.AppendLine(L.Format($"Enemy level: {Colour(Range(levels.Minimum, levels.Maximum), "d5b672")}"));
         result.AppendLine(boss ? L.Text("One boss. No ordinary enemies.")
             : L.Format($"{journey.Rules.WavesPerMap} waves · {map.EnemiesPerWave} enemies per wave"));

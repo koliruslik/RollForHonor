@@ -5319,3 +5319,24 @@ msgstr "Крадіжка здоров’я: {0:0.##}% фактично втра�
 
 msgid "Lunge distance: {0:0.##} m · Life steal: {1:0.##}%"
 msgstr "Дальність ривка: {0:0.##} м · Крадіжка здоров’я: {1:0.##}%"
+
+msgid "Locked"
+msgstr "Закрито"
+
+msgid "Current  ·  Visited  ·  Available next  ·  Locked"
+msgstr "Поточна  ·  Пройдена  ·  Доступна наступна  ·  Закрита"
+
+msgid "Inspect visited maps and available next choices. Other maps remain locked."
+msgstr "Переглядайте пройдені карти й доступні наступні варіанти. Решта карт залишаються закритими."
+
+msgid "Difficulty increase: +{0:0%}"
+msgstr "Приріст складності: +{0:0%}"
+
+msgid "Previous map: {0:0%} average HP · {1:0.#} s per wave · {2:0.#} s per kill"
+msgstr "Попередня карта: {0:0%} середнього HP · {1:0.#} с на хвилю · {2:0.#} с на вбивство"
+
+msgid "Stronger foes"
+msgstr "Сильніші вороги"
+
+msgid "Administrative assistance: default difficulty increase."
+msgstr "Використано адмінінструменти: стандартний приріст складності."

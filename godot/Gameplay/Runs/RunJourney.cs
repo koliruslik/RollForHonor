@@ -20,6 +20,8 @@ internal sealed record RunMap
     public decimal Loot { get; init; } = 1;
     public string EquipmentRarity { get; init; } = "Common";
     public string Effect { get; init; } = "";
+    public decimal Difficulty { get; init; } = 1;
+    public decimal DifficultyIncrease { get; init; }
 }
 
 internal sealed record RunBoss
@@ -54,12 +56,13 @@ internal sealed record RunRules
     public double WaveDelaySeconds { get; init; }
     public RunMap[] Maps { get; init; } = [];
     public RunBoss Boss { get; init; } = new();
+    public AdaptiveDifficultyRules Adaptive { get; init; } = new();
 
     internal static RunRules Load()
     {
         var rules = JsonSerializer.Deserialize<RunRules>(FileAccess.GetFileAsString("res://Content/Runs/run-rules.json"),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidOperationException("Missing run rules.");
-        if (rules.WaveMaps != 5 || rules.WavesPerMap != 10 || rules.StartingEnemyLevel < 1
+        if (rules.Adaptive is null || !rules.Adaptive.IsValid || rules.WaveMaps != 5 || rules.WavesPerMap != 10 || rules.StartingEnemyLevel < 1
             || rules.Maps.Length < 2 || rules.HealthPerLevel < 0 || rules.DamagePerLevel < 0
             || !double.IsFinite(rules.HealthPerLevel) || !double.IsFinite(rules.DamagePerLevel)
             || rules.RewardPerLevel < 0 || rules.EquipmentRarityBonus < 0 || rules.EnemyDamageMultiplier <= 0
@@ -96,6 +99,10 @@ internal sealed class RunJourney
     internal bool IsBoss => Depth > Rules.WaveMaps;
     internal decimal RewardFactor => 1 + (EnemyLevel - 1) * Rules.RewardPerLevel;
     internal IReadOnlyList<RunGraphNode> Nodes { get; }
+    internal bool Adaptive { get; }
+    internal RunPerformance Performance { get; }
+    private readonly List<RunGraphNode> _nodes;
+    private readonly HashSet<int> _tunedDepths = [1];
     internal int CurrentNodeId { get; private set; }
     internal IReadOnlyList<int> Visited => _visited.AsReadOnly();
     private readonly List<int> _visited = [0];
@@ -114,7 +121,17 @@ internal sealed class RunJourney
         }
 
         Rules = saved.Rules;
-        Nodes = Array.AsReadOnly(saved.Nodes);
+        _nodes = saved.Nodes.ToList();
+        Nodes = _nodes.AsReadOnly();
+        Adaptive = saved.Adaptive;
+        if (Adaptive && (Rules.Adaptive is null || !Rules.Adaptive.IsValid
+            || saved.TunedDepths is null || saved.TunedDepths.Any(depth => depth is < 1 or > 5)))
+        {
+            throw new ArgumentException("Invalid saved difficulty rules.", nameof(saved));
+        }
+
+        Performance = new(saved.Performance);
+        _tunedDepths.UnionWith(saved.TunedDepths ?? []);
         CurrentNodeId = saved.CurrentNodeId;
         EnemyLevel = saved.EnemyLevel;
         _visited.Clear();
@@ -144,16 +161,34 @@ internal sealed class RunJourney
 
         nodes.Add(new(nodes.Count, Rules.WaveMaps + 1, 0,
             new RunMap { Name = Rules.Boss.Name, Theme = "boss", EnemiesPerWave = 1, LevelOffset = 1 }));
-        Nodes = nodes.AsReadOnly();
+        _nodes = nodes;
+        Nodes = _nodes.AsReadOnly();
+        Adaptive = true;
+        Performance = new();
         EnemyLevel = Rules.StartingEnemyLevel;
         _visitedLevels[0] = EnemyLevel;
     }
 
     internal JourneySave CaptureSave() => new(Rules, Nodes.ToArray(), CurrentNodeId, EnemyLevel,
-        _visited.ToArray(), _visitedLevels.ToArray(), Choices.Length > 0);
+        _visited.ToArray(), _visitedLevels.ToArray(), Choices.Length > 0, Adaptive, Performance.Capture(), _tunedDepths.ToArray());
+
+    internal bool IsMapRevealed(int nodeId) => _visited.Contains(nodeId)
+        || Choices.Length > 0 && Nodes[nodeId].Depth == Depth + 1;
 
     internal void OfferChoices()
     {
+        if (Adaptive && Depth < Rules.WaveMaps && _tunedDepths.Add(Depth + 1))
+        {
+            var targets = Nodes
+                .Where(node => node.Depth == Depth + 1)
+                .ToArray();
+            foreach (var node in targets)
+            {
+                _nodes[node.Id] = node with { Map = AdaptiveMapDifficulty.Tune(Rules, Map, node.Map,
+                    EnemyLevel, Performance.Latest, node.Lane) };
+            }
+        }
+
         Choices = Nodes
             .Where(node => node.Depth == Depth + 1)
             .Select(node => node.Map)
@@ -175,6 +210,7 @@ internal sealed class RunJourney
         _visited.Add(next.Id);
         _visitedLevels[next.Id] = EnemyLevel;
         Choices = [];
+        Performance.BeginMap();
     }
 
     internal (int Minimum, int Maximum) PreviewLevels(int nodeId)
@@ -207,4 +243,5 @@ internal sealed class RunJourney
 }
 
 internal sealed record JourneySave(RunRules Rules, RunGraphNode[] Nodes, int CurrentNodeId, int EnemyLevel,
-    int[] Visited, KeyValuePair<int, int>[] VisitedLevels, bool Offered);
+    int[] Visited, KeyValuePair<int, int>[] VisitedLevels, bool Offered, bool Adaptive = false,
+    RunPerformanceSave Performance = null, int[] TunedDepths = null);

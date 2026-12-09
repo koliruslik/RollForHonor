@@ -58,6 +58,7 @@ public partial class GreyboxArena
         }
 
         _pendingAdminEnemies.Enqueue((archetype, level, rarity, weaponId, helmetId));
+        _run?.Performance.MarkAssisted();
         return true;
     }
 
@@ -74,6 +75,8 @@ public partial class GreyboxArena
         }
 
         _pendingAdminMapSkip = false;
+        _run.Performance.MarkAssisted();
+        _run.Performance.CompleteMap(_run.CurrentNodeId);
         _pendingRound = false;
         ClearRunEnemies();
         ClearAdminEnemies();

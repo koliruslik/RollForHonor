@@ -38,6 +38,7 @@ d20 attacks, typed damage, defenses and effects.
 - Paid item upgrades: guaranteed enhancement capped by rarity, evolution with excess-level transfer, locked full-affix rerolls and random affix addition. Open **Upgrade items** beside the inventory controls.
 - Captured Luck bonuses for affix-tier d20 rolls and capped d100 quality/gold amounts; existing rolls remain immutable.
 - Main-hand/offhand equipment with owned items, atomic stat updates and capacity-checked, version-checked equip/unequip operations. Ordinary enemies receive complete level-gated branch sets.
+- Adaptive next-map choices use local combat health and clear-time statistics; unrevealed route nodes stay locked.
 - Styled title/settings/pause screens, target selection, clickable status icons, resource bars, combat history and dice traces.
 - Procedural arena architecture, directed lighting, weather and ground treatments, luminous attacks, status shaders and optional Quaternius character models with layered animation.
 - A stone-golem boss with authored animations, telegraphed slams, falling rocks, charges and an independent health bar.

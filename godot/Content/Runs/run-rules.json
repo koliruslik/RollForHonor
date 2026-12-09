@@ -14,6 +14,14 @@
   "enemySecondaryStartDelaySeconds": 3,
   "casterSecondaryWindupSeconds": 0.8,
   "casterSecondaryDamageMultiplier": 0.5,
+  "adaptive": {
+    "minimumIncrease": 0.06,
+    "maximumIncrease": 0.20,
+    "defaultIncrease": 0.10,
+    "harderChoiceMultiplier": 1.5,
+    "targetKillSeconds": 4,
+    "targetWaveSecondsPerEnemy": 5
+  },
   "maps": [
     { "name": "Ruined courtyard", "theme": "courtyard", "enemiesPerWave": 5, "levelOffset": 1, "health": 1.0, "damage": 1.0, "gold": 1.0, "experience": 1.0, "loot": 1.0, "equipmentRarity": "Common", "effect": "No additional effects" },
     { "name": "Iron barricades", "theme": "barricades", "enemiesPerWave": 5, "levelOffset": 2, "health": 1.2, "damage": 1.0, "gold": 1.3, "experience": 1.2, "loot": 1.2, "equipmentRarity": "Epic", "effect": "Armored host: +20% enemy health" },

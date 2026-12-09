@@ -86,6 +86,7 @@ public partial class GreyboxArena
         {
             StepAdminMapSkip();
             StepRunTransition();
+            _run?.Performance.Sample(_runtime.GameTime, PlayerHealthRatio());
         }
 
         if (_pendingRound && PlayerIsAlive() && (!RunEnabled || _runtime.GameTime >= _runSpawnAt))
@@ -101,6 +102,7 @@ public partial class GreyboxArena
             }
 
             GetNode<ArenaHud>("Presentation").RecordAction(L.Format($"Defeated: {ActorName(enemy)}"));
+            _run?.Performance.Defeated(enemy.CombatantId, _runtime.GameTime);
             CreateMonsterLoot(enemy);
             enemy.GetRequiredComponent<ActorState>().PhysicsStep(0);
             enemy.SetPhysicsProcess(false);

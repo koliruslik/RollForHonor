@@ -88,6 +88,7 @@ public partial class RunRouteCanvas : Control
             button.Size = new(160, 132);
             AddChild(button);
             var icon = UiLayout.Place(button, UiLayout.Text(node.Map.Theme == "boss" ? "◆" : "◇", 28, HonorTheme.Brass), new Rect2(10, 6, 140, 34));
+            icon.Name = "Icon";
             icon.HorizontalAlignment = HorizontalAlignment.Center;
             var name = UiLayout.Place(button, UiLayout.Text("", 18, HonorTheme.Parchment, true), new Rect2(10, 43, 140, 54));
             name.Name = "MapName";
@@ -106,12 +107,14 @@ public partial class RunRouteCanvas : Control
         for (var index = 0; index < _stages.Length; index++)
         {
             _stages[index].Position = new Vector2(12 + (Size.X - 184) * index / 5, 20);
-            L.SetText(_stages[index], index == 5 ? L.Text("Boss") : L.Format($"Stage {index + 1}"));
+            L.SetText(_stages[index], L.Format($"Stage {index + 1}"));
         }
 
         foreach (var node in _journey.Nodes)
         {
             var button = _buttons[node.Id];
+            var revealed = _journey.IsMapRevealed(node.Id);
+            button.Disabled = !revealed;
             var x = 92 + (Size.X - 184) * (node.Depth - 1) / 5;
             var y = node.Depth is 1 or 6 ? Size.Y * 0.5f : node.Lane == 0 ? Size.Y * 0.29f : Size.Y * 0.71f;
             _centers[node.Id] = new(x, y);
@@ -121,14 +124,16 @@ public partial class RunRouteCanvas : Control
             style.SetBorderWidthAll(selected == node.Id ? 3 : 1);
             style.SetCornerRadiusAll(8);
             button.AddThemeStyleboxOverride("normal", style);
+            button.AddThemeStyleboxOverride("disabled", style);
             var hover = (StyleBoxFlat)style.Duplicate();
             hover.BgColor = new Color("263135");
             hover.BorderColor = HonorTheme.Brass;
             button.AddThemeStyleboxOverride("hover", hover);
             button.AddThemeStyleboxOverride("pressed", hover);
-            L.SetText(button.GetNode<Label>("MapName"), L.Text(node.Map.Name));
+            L.SetText(button.GetNode<Label>("MapName"), L.Text(revealed ? node.Map.Name : "Locked"));
+            button.GetNode<Label>("Icon").Text = !revealed ? "×" : node.Map.Theme == "boss" ? "◆" : "◇";
             var levels = _journey.PreviewLevels(node.Id);
-            L.SetText(button.GetNode<Label>("Level"), levels.Minimum == levels.Maximum
+            L.SetText(button.GetNode<Label>("Level"), !revealed ? "" : levels.Minimum == levels.Maximum
                 ? L.Format($"Level {levels.Minimum}") : L.Format($"Level {levels.Minimum}–{levels.Maximum}"));
             button.Modulate = node.Depth < _journey.Depth && !_journey.Visited.Contains(node.Id) ? new Color(1, 1, 1, 0.4f) : Colors.White;
         }
@@ -138,5 +143,5 @@ public partial class RunRouteCanvas : Control
 
     private Color StateColor(RunGraphNode node) => node.Id == _journey.CurrentNodeId ? new("79a4ad")
         : _journey.Visited.Contains(node.Id) ? new("91ad90") : node.Depth == _journey.Depth + 1 && _complete ? HonorTheme.Brass
-        : node.Map.Theme == "boss" ? new("8e6e7d") : new("435058");
+        : new("435058");
 }

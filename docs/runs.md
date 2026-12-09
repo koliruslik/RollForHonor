@@ -3,7 +3,7 @@
 [Back to technical documentation](README.md)
 
 Normal play enters `Arena/RunArena.tscn` under one `GameBootstrap`. Five wave
-maps each contain ten waves, with all five or ten enemies of a wave admitted
+maps each contain ten waves, with all enemies of a wave admitted
 together. Each map, including the boss location, starts with five game seconds
 of preparation and a visible first-wave countdown. Eight game seconds separate waves; a large top-center countdown
 shows the next wave number and remaining seconds, using the paused game clock.
@@ -47,7 +47,8 @@ in the next column; profiles can recur on later stages. This is a compact
 ten-node route, with authored terrain layouts.
 
 The graph pauses the world and highlights the current map, visited path,
-available destinations and future nodes. Clicking any node only inspects it.
+available destinations and locked nodes. Only visited maps and the available
+next pair can be inspected. Other nodes show no name, level or encounter data.
 **Enter selected map** admits an available next destination; Escape or
 **Return to battlefield** closes the graph without travel. After boss victory,
 **Finish run** opens the same overview with a **New run** action.
@@ -56,19 +57,52 @@ The details panel shows enemy counts, primary and secondary attacks, equipment
 rarity, health, outgoing damage, level offsets and map effects. Gold, XP and
 absolute equipment-rarity probabilities use the same encounter values and
 modified loot table as live rewards, including current Luck and XP bonuses.
-Item-type percentages are conditional on an item dropping. Future levels and
-rewards show ranges where earlier route choices can change them; visited
+Item-type percentages are conditional on an item dropping. Future maps remain
+locked until the preceding map is completed; visited
 nodes retain their actual enemy level. Previewing does not roll loot or change
 combat state. The base pool includes every generation admitted by the defeated
 enemy level.
 
 Enemy count is a map parameter. Enemy level is another parameter, independent
 of player level: **new enemy level = current enemy level + selected offset**,
-with a minimum of one. Offsets can exceed one and can be negative. The initial
+with a minimum of one. New adaptive routes use a +1 offset; older saved routes
+retain their captured offsets, including negative values. The initial
 enemy level is one. Ordinary health and outgoing damage scale by configured
 level factors; map-specific combat effects compose with that scaling. Player
 character-level restrictions remain one through ten; displayed enemy level
 does not silently release higher item generations.
+
+## Adaptive map choices
+
+New runs collect local per-map performance in the run save: time-weighted average
+HP fraction during active waves, average wave duration and average time from an
+enemy's first damaging player hit to its defeat. Misses do not start the kill
+timer. Waiting between waves, map preparation, completed-map downtime and paused
+game time are excluded. Mid-wave saves retain active timers and hit identities.
+These values are not sent to an external service.
+
+At map completion, the first next-map option receives a target budget increase
+between 6% and 20%, based on health (50%), kill speed (25%) and wave speed (25%).
+The second receives 1.5 times that increase: for example, +10% and +15%.
+Lower health and slower clears produce a smaller increase. Healthier fast clears
+raise it. The health/damage split also adapts: struggling health shifts more
+pressure into enemy HP instead of incoming damage. The `adaptive` section in
+`run-rules.json` owns these bounds and time targets. Missing usable combat data,
+admin tools or an administrative skip use a default +10%/+15% step.
+
+Both options preserve the current wave size and equipment rarity to avoid sudden
+authored jumps in enemy counts or rarity. Enemy level advances by one, with base
+HP/damage level growth compensated before applying the adaptive factors. Gold,
+XP and loot grow with the square root of the target budget multiplier. Enemy
+equipment generations still follow their level gates; their actual defence and
+weapon changes, terrain and darkness affect practical difficulty beyond this
+HP/damage budget. The displayed increase is a tuning target, not a measured
+percentage of player deaths or clear time.
+
+Route names and layouts remain seeded. Only the next pair is tuned, once; closing
+the route screen, saving and loading do not reroll or compound its values.
+Older saves retain their original route behavior. The final boss keeps its
+separate authored profile.
 
 All run enemies, including the boss and F3-spawned sandbox enemies inside a run, have a shared outgoing damage multiplier
 of **0.5**, configured as `enemyDamageMultiplier`. It composes with level and
