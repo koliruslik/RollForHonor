@@ -30,8 +30,10 @@ internal sealed record DiagnosticOptions(CombatDiagnosticView View, CombatDiagno
         }
         var view = options.GetValueOrDefault("--view", "summary") switch
         {
-            "summary" => CombatDiagnosticView.Summary, "steps" => CombatDiagnosticView.Steps,
-            "full" => CombatDiagnosticView.Full, "jsonl" => CombatDiagnosticView.Jsonl,
+            "summary" => CombatDiagnosticView.Summary,
+            "steps" => CombatDiagnosticView.Steps,
+            "full" => CombatDiagnosticView.Full,
+            "jsonl" => CombatDiagnosticView.Jsonl,
             _ => throw new ArgumentException("Expected summary, steps, full or jsonl view.")
         };
         Guid? Identity(string key) => !options.TryGetValue(key, out var text) ? null

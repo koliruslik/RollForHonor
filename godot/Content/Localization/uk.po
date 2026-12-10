@@ -5379,3 +5379,9 @@ msgstr "Ділиться на базову кількість атак збро�
 
 msgid "Drops use released generations admitted by enemy level. Item level is 10 × generation + 10 × rarity index + enhancement. Higher enemy levels unlock later generations."
 msgstr "Здобич використовує доступні покоління відповідно до рівня ворога. Рівень предмета: 10 × покоління + 10 × індекс рідкісності + посилення. Вищі рівні ворогів відкривають наступні покоління."
+
+msgid "Current courtyard · animated models · about 45 seconds"
+msgstr "Актуальний двір · анімовані моделі · близько 45 секунд"
+
+msgid "Current courtyard and animated Warrior, Ranger and Wizard models; real weapon skills.\nEach stage: 5s warm-up + 10s measurement. Stops after 3s below 10 FPS or a 1s frame.\nVSync is temporarily off; FPS is capped at 240. Settings are restored after the test.\nKeep the game in the foreground. Reports stay on this PC."
+msgstr "Актуальний двір та анімовані Warrior, Ranger і Wizard; справжні вміння зброї.\nНа етап: 5 с прогріву + 10 с вимірювання. Зупинка: 3 с нижче 10 FPS або кадр від 1 с.\nVSync тимчасово вимкнено; ліміт 240 FPS. Після тесту налаштування відновлюються.\nНе згортайте гру. Звіти залишаються на цьому ПК."

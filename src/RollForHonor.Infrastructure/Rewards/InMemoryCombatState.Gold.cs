@@ -7,7 +7,7 @@ namespace RollForHonor.Infrastructure.Combat;
 public sealed partial class InMemoryCombatState
 {
     /// <summary>Captures gold for a confirmed defeat without crediting any wallet.</summary>
-    /// <param name="sourceId">The registered defeated actor, unique for this reward.</param>
+    /// <param name="sourceId">The registered defeated actor, or a retired source with an existing captured reward.</param>
     /// <param name="amount">The already calculated positive quantity.</param>
     /// <param name="rollContext">Optional matching natural/effective rolls and Luck context.</param>
     /// <exception cref="ArgumentException">Generation provenance does not match the amount.</exception>

@@ -326,8 +326,11 @@ public sealed partial class CombatPipelineTests
             1 => context with { StateChanges = [new EffectRemoved(foreign, new EffectInstanceId(Guid.NewGuid()))] },
             2 => context with { StateChanges = [new HealthChanged(request.TargetId, 50, 40)] },
             3 => context with { StateChanges = [new CombatantDefeated(request.TargetId)] },
-            _ => context with { AfterDefenses = new CombatPipeline(CalculationSteps())
-                .Execute(new CombatContext(request), new CountingDice()).BeforeDefenses }
+            _ => context with
+            {
+                AfterDefenses = new CombatPipeline(CalculationSteps())
+                .Execute(new CombatContext(request), new CountingDice()).BeforeDefenses
+            }
         });
 
         Assert.Throws<InvalidOperationException>(() =>

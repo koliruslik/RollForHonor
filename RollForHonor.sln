@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -39,12 +39,12 @@ Global
 		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Debug|x64.Build.0 = Debug|Any CPU
 		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Debug|x86.ActiveCfg = Debug|Any CPU
 		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Debug|x86.Build.0 = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|Any CPU.ActiveCfg = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|Any CPU.Build.0 = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x64.ActiveCfg = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x64.Build.0 = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x86.ActiveCfg = Debug|Any CPU
-		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x86.Build.0 = Debug|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x64.ActiveCfg = Release|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x64.Build.0 = Release|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x86.ActiveCfg = Release|Any CPU
+		{7ABD651B-A690-41C6-809F-BF0ADA57B801}.Release|x86.Build.0 = Release|Any CPU
 		{95460A0E-C6BB-46BF-92AA-9BC68AF4B7AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{95460A0E-C6BB-46BF-92AA-9BC68AF4B7AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{95460A0E-C6BB-46BF-92AA-9BC68AF4B7AA}.Debug|x64.ActiveCfg = Debug|Any CPU

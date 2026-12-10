@@ -6,6 +6,7 @@ using RollForHonor.Domain.Items.Equipment.Configuration;
 using RollForHonor.Domain.Items.Equipment.Models;
 using RollForHonor.Domain.Items.Models;
 using RollForHonor.Domain.Stats;
+using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.UI.Inventory;
@@ -222,7 +223,7 @@ public static class ItemPresentation
         if (status is not null && modifier.Key.Type == status.Stats.Dice)
         {
             var formula = RollForHonor.Godot.UI.Common.StatusEffectPresentation.Damage(status, modifier.Amount);
-            var name = RollForHonor.Godot.CombatDemo.DemoEffectCatalog.Name(status.Id);
+            var name = CombatEffectNames.Name(status.Id);
             return L.Format($"{formula} {name} per tick; {status.Duration.TotalSeconds:0.##} s");
         }
 
@@ -257,7 +258,7 @@ public static class ItemPresentation
         if (status is not null && key.Type == status.Stats.Dice)
         {
             var formula = RollForHonor.Godot.UI.Common.StatusEffectPresentation.Damage(status, modifier.Amount);
-            var name = RollForHonor.Godot.CombatDemo.DemoEffectCatalog.Name(status.Id);
+            var name = CombatEffectNames.Name(status.Id);
             return L.Format($"{name}: {formula} / {status.TickInterval.TotalSeconds:0.##} s · {status.Duration.TotalSeconds:0.##} s");
         }
 

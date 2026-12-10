@@ -2,6 +2,7 @@ using System.Linq;
 using RollForHonor.Domain.Combat.Resolution.Models;
 using RollForHonor.Godot.CombatDemo;
 using RollForHonor.Godot.UI.Hud;
+using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.Arena;
@@ -17,14 +18,17 @@ public partial class GreyboxArena
                 continue;
             }
 
-            CombatResolved?.Invoke(resolved.Resolution);
-            var enemy = _enemies
-                .Concat(_adminEnemies)
-                .FirstOrDefault(actor => actor.CombatantId == tick.TargetId);
-            var name = enemy is not null ? ActorName(enemy) : tick.TargetId == Player.CombatantId ? L.Text("Player") : L.Text("Target");
-            var status = DemoEffectCatalog.Name(tick.Request.TickEffect.Definition.Id);
-            GetNode<ArenaHud>("Presentation").RecordAction(L.Format($"{status}: {name} takes {resolved.Resolution.Result.Target.DamageResolution?.AfterDefenses.Sum() ?? 0} damage"));
-            Append(DemoCombatJournal.FormatTick(tick, status, name));
+            Present(() =>
+            {
+                CombatResolved?.Invoke(resolved.Resolution);
+                var enemy = _enemies
+                    .Concat(_adminEnemies)
+                    .FirstOrDefault(actor => actor.CombatantId == tick.TargetId);
+                var name = enemy is not null ? ActorName(enemy) : tick.TargetId == Player.CombatantId ? L.Text("Player") : L.Text("Target");
+                var status = CombatEffectNames.Name(tick.Request.TickEffect.Definition.Id);
+                GetNode<ArenaHud>("Presentation").RecordAction(L.Format($"{status}: {name} takes {resolved.Resolution.Result.Target.DamageResolution?.AfterDefenses.Sum() ?? 0} damage"));
+                Append(DemoCombatJournal.FormatTick(tick, status, name));
+            });
         }
 
         foreach (var target in GetTargets())

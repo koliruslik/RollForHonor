@@ -34,6 +34,23 @@ captured state. Starting or restarting a run creates a fresh session. See
 [saving and loading](saving.md). Legacy paired rounds remain available in
 `Arena/RoundArena.tscn` for existing sandbox tests.
 
+`RunWaveDirector` owns wave counters, spawn deadlines, completion and the queued
+map choice. `GreyboxArena` composes physical actors and maps, then applies travel
+effects such as resource refill and autosave. Save/load reconstructs the director
+from the existing version-one progress fields. Legacy paired-round progress is
+kept separately from the playable run.
+
+`MonsterRewardService` receives explicit session, dice and rule dependencies. It
+awards experience and returns captured gold and equipment without accessing
+scene nodes. The arena admits each defeat once, presents experience gains and
+places or queues those exact rewards; gold still requires world pickup.
+
+At spawn, travel and restoration boundaries the host retires combatants no
+longer represented by session actors. Collected and uncollected reward receipts
+survive this cleanup, without retaining each defeated monster's full equipment
+and resource state. Mandatory effect scheduling and engagement updates finish
+before combat presentation callbacks; callback failures are reported as warnings.
+
 ## Content and route
 
 `Content/Runs/run-rules.json` contains **initial tuning**, not finalized balance:

@@ -11,6 +11,8 @@ using RollForHonor.Godot.UI.Admin;
 using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Movement;
 using Shouldly;
+using RollForHonor.Godot.Experimental.DriveModels;
+using RollForHonor.Godot.UI.Settings;
 
 namespace RollForHonor.Godot.Tests;
 
@@ -239,11 +241,65 @@ public sealed class GodotBenchmarkTest : TestClass
             world.Actors[2].Position.ShouldBe(position);
             world.Actors[2].CombatantId.ShouldBe(identity);
             world.Actors.Select(actor => actor.GetRequiredComponent<WeaponSkills>().Branch).Distinct().Count().ShouldBe(3);
-            world.Summary.ShadowedLights.ShouldBe(3);
+            world.Summary.ShadowedLights.ShouldBe(PresentationState.Current.Shadows ? 1 : 0);
         }
         finally
         {
             world.Free();
+        }
+    }
+
+    /// <summary>Every stress participant uses an animated current model and spawns clear of the shared playable map's obstacles.</summary>
+    /// <returns>Completes after model initialization and native collision registration.</returns>
+    [Test]
+    public async Task CurrentMapAndModelsRemainActiveWithoutChangingPlayerPreferences()
+    {
+        var previous = PresentationState.Current;
+        PresentationState.Apply(previous with { ExperimentalModels = false });
+        var world = new BenchmarkWorld();
+        TestScene.AddChild(world);
+        world.SetPhysicsProcess(false);
+        try
+        {
+            world.SetLoad(108);
+            foreach (var actor in world.Actors)
+            {
+                actor.Controls.ThinkingEnabled = false;
+            }
+
+            for (var frame = 0; frame < 3; frame++)
+            {
+                await TestScene.ToSignal(TestScene.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            }
+
+            world.GetNode<Node3D>("RunMap/Architecture").IsVisibleInTree().ShouldBeTrue();
+            world.GetNode<Node3D>("Atmosphere").IsInsideTree().ShouldBeTrue();
+            world.Summary.MapTheme.ShouldBe("courtyard");
+            world.Summary.AnimatedActors.ShouldBe(108);
+            PresentationState.Current.ExperimentalModels.ShouldBeFalse();
+            foreach (var actor in world.Actors)
+            {
+                var model = actor.GetNode<ExperimentalActorModel>("Visual/ExperimentalModel");
+                model.AnimationLayers.Skeleton.ShouldNotBeNull();
+                actor.GetNode<Node3D>("Visual/Body").Visible.ShouldBeFalse();
+                var collider = actor.GetNode<CollisionShape3D>("Collider");
+                using var query = new PhysicsShapeQueryParameters3D
+                {
+                    Shape = collider.Shape,
+                    Transform = collider.GlobalTransform,
+                    CollisionMask = 16
+                };
+                world.GetWorld3D().DirectSpaceState.IntersectShape(query).Count.ShouldBe(0);
+            }
+
+            AssertCombatantsOnPlatform(world);
+            world.SetLoad(6);
+            world.BodyCount.ShouldBe(6);
+        }
+        finally
+        {
+            world.Free();
+            PresentationState.Apply(previous);
         }
     }
 
@@ -258,10 +314,10 @@ public sealed class GodotBenchmarkTest : TestClass
         world.SetPhysicsProcess(false);
         var edges = new[]
         {
-            (Position: new Vector3(20.5f, 0.05f, 0), Outward: Vector3.Right),
-            (Position: new Vector3(-20.5f, 0.05f, 0), Outward: Vector3.Left),
-            (Position: new Vector3(0, 0.05f, 17.5f), Outward: Vector3.Back),
-            (Position: new Vector3(0, 0.05f, -17.5f), Outward: Vector3.Forward)
+            (Position: new Vector3(30.5f, 0.05f, 0), Outward: Vector3.Right),
+            (Position: new Vector3(-30.5f, 0.05f, 0), Outward: Vector3.Left),
+            (Position: new Vector3(0, 0.05f, 28.5f), Outward: Vector3.Back),
+            (Position: new Vector3(0, 0.05f, -28.5f), Outward: Vector3.Forward)
         };
 
         try
@@ -392,7 +448,7 @@ public sealed class GodotBenchmarkTest : TestClass
         var cap = Engine.MaxFps;
         var steps = Engine.MaxPhysicsStepsPerFrame;
         var vsync = DisplayServer.WindowGetVsyncMode();
-        var screen = new BenchmarkScreen();
+        var screen = new BenchmarkRenderTestScreen();
         TestScene.AddChild(screen);
 
         try
@@ -475,7 +531,10 @@ public sealed class GodotBenchmarkTest : TestClass
             DisplayServer.WindowGetVsyncMode().ShouldBe(originalVsync);
             using var report = JsonDocument.Parse(File.ReadAllText(screen.ReportPath));
             report.RootElement.GetProperty("Completed").GetBoolean().ShouldBeTrue();
-            report.RootElement.GetProperty("System").GetProperty("BenchmarkVersion").GetInt32().ShouldBe(3);
+            report.RootElement.GetProperty("System").GetProperty("BenchmarkVersion").GetInt32().ShouldBe(4);
+            report.RootElement.GetProperty("System").GetProperty("MapTheme").GetString().ShouldBe("courtyard");
+            report.RootElement.GetProperty("System").GetProperty("Presentation").GetProperty("ExperimentalModels").GetBoolean().ShouldBeTrue();
+            screen.Results.All(result => result.Workload.AnimatedActors == result.Bodies).ShouldBeTrue();
             report.RootElement.GetProperty("MeasurementSeconds").GetDouble().ShouldBe(10);
             report.RootElement.GetProperty("Results").GetArrayLength().ShouldBe(3);
             screen.Results.All(result => result.Workload.Contacts > 0 && result.Workload.AcceptedAttacks.Count == 6).ShouldBeTrue();
@@ -495,8 +554,7 @@ public sealed class GodotBenchmarkTest : TestClass
         foreach (var actor in world.Actors)
         {
             actor.GlobalPosition.Y.ShouldBeGreaterThan(-0.1f);
-            Math.Abs(actor.GlobalPosition.X).ShouldBeLessThan(22);
-            Math.Abs(actor.GlobalPosition.Z).ShouldBeLessThan(19);
+            BenchmarkWorld.PlayBounds.HasPoint(new(actor.GlobalPosition.X, actor.GlobalPosition.Z)).ShouldBeTrue();
         }
     }
 

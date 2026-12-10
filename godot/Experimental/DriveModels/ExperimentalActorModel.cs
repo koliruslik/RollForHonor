@@ -21,6 +21,8 @@ public partial class ExperimentalActorModel : Node3D
     internal LayeredModelAnimation AnimationLayers => _layers;
     private ProjectileAttack _launcher;
     private string _branch = "";
+    private bool? _enabledOverride;
+    internal bool HasActiveModel => _model is not null && _model.IsVisibleInTree();
     private readonly Dictionary<Node3D, bool> _original = new();
 
     internal bool TryGetChargeOrigin(out Vector3 position)
@@ -35,7 +37,7 @@ public partial class ExperimentalActorModel : Node3D
         return true;
     }
 
-    internal static void Attach(DynamicEntity actor)
+    internal static void Attach(DynamicEntity actor, bool? enabledOverride = null)
     {
         if (actor is Enemy { IsBoss: true })
         {
@@ -45,7 +47,13 @@ public partial class ExperimentalActorModel : Node3D
         var visual = actor.GetNode<Node3D>("Visual");
         if (visual.GetNodeOrNull<ExperimentalActorModel>("ExperimentalModel") is null)
         {
-            visual.AddChild(new ExperimentalActorModel { Name = "ExperimentalModel", _actor = actor, _visual = visual });
+            visual.AddChild(new ExperimentalActorModel
+            {
+                Name = "ExperimentalModel",
+                _actor = actor,
+                _visual = visual,
+                _enabledOverride = enabledOverride
+            });
         }
     }
 
@@ -55,16 +63,11 @@ public partial class ExperimentalActorModel : Node3D
         if (!Models.TryGetValue(name, out var packed))
         {
             var path = $"res://Experimental/DriveModels/Models/{name}.gltf";
-            if (!FileAccess.FileExists(path))
-            {
-                return null;
-            }
-
-            if (FileAccess.FileExists(path + ".import") && ResourceLoader.Exists(path))
+            if (ResourceLoader.Exists(path))
             {
                 packed = GD.Load<PackedScene>(path);
             }
-            else
+            else if (FileAccess.FileExists(path))
             {
                 using var document = new GltfDocument();
                 using var state = new GltfState();
@@ -87,6 +90,11 @@ public partial class ExperimentalActorModel : Node3D
                     packed.Dispose();
                     return null;
                 }
+            }
+
+            if (packed is null)
+            {
+                return null;
             }
 
             Models[name] = packed;
@@ -126,7 +134,7 @@ public partial class ExperimentalActorModel : Node3D
     public override void _Process(double delta)
     {
         var branch = _actor.GetRequiredComponent<WeaponSkills>().Branch;
-        var enabled = PresentationState.Current.ExperimentalModels;
+        var enabled = _enabledOverride ?? PresentationState.Current.ExperimentalModels;
         if (enabled && (_model is null || branch != _branch))
         {
             var next = Create(branch);

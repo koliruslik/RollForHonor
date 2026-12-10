@@ -75,17 +75,13 @@ public partial class GreyboxArena
         }
 
         _pendingAdminMapSkip = false;
-        _run.Performance.MarkAssisted();
-        _run.Performance.CompleteMap(_run.CurrentNodeId);
-        _pendingRound = false;
+        _waves.SkipMap();
         ClearRunEnemies();
         ClearAdminEnemies();
-        RoundComplete = true;
-        RunComplete = _run.IsBoss;
-        _run.OfferChoices();
 
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
         GetNode<ArenaHud>("Presentation").RecordAction(L.Text("Admin: skipped current map without rewards."));
+        CompactRetiredCombatants();
     }
 
     private void StepAdminEnemies()

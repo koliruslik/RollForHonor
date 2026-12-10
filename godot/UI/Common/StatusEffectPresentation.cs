@@ -5,7 +5,6 @@ using System.Linq;
 using Godot;
 using RollForHonor.Domain.Combat.Effects.Models;
 using RollForHonor.Domain.Stats;
-using RollForHonor.Godot.CombatDemo;
 using RollForHonor.Godot.Content.Combat;
 using RollForHonor.Godot.UI.Localization;
 
@@ -89,7 +88,7 @@ public static class StatusEffectPresentation
             ? "Captured global and fire damage bonuses increase ticks; fire resistance reduces them. Armor and criticals do not affect ticks."
             : "Armor, resistances, criticals and ordinary hit-damage bonuses do not affect ticks. Dedicated status modifiers can improve damage, duration and frequency.");
         var slow = rule.MovementSlow > 0 ? L.Format($"Base movement slow: {rule.MovementSlow * 100:0.##}%.") : "";
-        return new(DemoEffectCatalog.Name(rule.Id), string.Join("\n\n", new[] { timing, chance, refresh, defense, slow }
+        return new(CombatEffectNames.Name(rule.Id), string.Join("\n\n", new[] { timing, chance, refresh, defense, slow }
             .Where(value => value.Length > 0)), HonorTheme.Secondary);
     }
 }

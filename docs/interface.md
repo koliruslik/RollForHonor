@@ -576,8 +576,11 @@ Affixes use a T7–T1 selector with the selected tier's value range and minimum 
 plus slot/search filters. Switching tiers preserves search/filter state. All
 families have the same presentation; no status column or drop-status paragraph
 is shown. This UI choice does not enable additional families in generation.
-F3 lists the 21 released generation-1 bases. Items selects a base, rarity and
-administrative rank-gate override, then up to the rarity's configured affix capacity. Each row selects
+F3 lists all 105 released bases across five generations. Items selects a base, rarity and
+administrative rank-gate override, then up to the rarity's configured affix capacity.
+Selecting a base or rarity resets the creation level to `10 × generation +
+10 × rarityIndex` (+0 enhancement), including when moving to lower values.
+The field remains manually editable until the next base/rarity selection. Each row selects
 an enabled, slot-compatible family, a tier and explicit quality. Poison, ignite
 and bleed expose all T1–T7 tiers at any administrative rank-gate override, plus an
 admin-only T0 with T1 damage and guaranteed application on every successful hit

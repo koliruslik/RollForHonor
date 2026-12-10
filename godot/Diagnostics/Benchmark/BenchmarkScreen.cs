@@ -201,7 +201,12 @@ public partial class BenchmarkScreen : Node3D
         {
             Application = "Roll For Honor",
             Version = string.IsNullOrWhiteSpace(configuredVersion) ? "unversioned" : configuredVersion,
-            BenchmarkVersion = 3,
+            BenchmarkVersion = 4,
+            MapTheme = BenchmarkWorld.MapTheme,
+            CameraSize = BenchmarkWorld.CameraSize,
+            CameraPath = "15-second ellipse, radii 6 and 4 world units, gameplay camera angle",
+            ActorModels = new[] { "Warrior", "Ranger", "Wizard" },
+            Presentation = UI.Settings.PresentationState.Current with { ExperimentalModels = true },
             Profile = _profile.Selected == 1 ? "stress" : "standard",
             Engine = Engine.GetVersionInfo()["string"].AsString(),
             DebugBuild = OS.IsDebugBuild(),

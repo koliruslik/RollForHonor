@@ -25,7 +25,7 @@ public partial class GreyboxArena
     public bool RunEnabled { get; set; }
 
     /// <summary>Gets the one-based wave number on the current map, or zero before its first spawn.</summary>
-    public int WaveNumber { get; private set; }
+    public int WaveNumber => _waves?.WaveNumber ?? 0;
 
     /// <summary>Gets the current route depth; every sixth map is a boss.</summary>
     public int MapDepth => _run?.Depth ?? 0;
@@ -34,7 +34,7 @@ public partial class GreyboxArena
     public int EnemyLevel => _run?.EnemyLevel ?? 1;
 
     /// <summary>Gets whether the current boss milestone was completed; the journey can continue afterward.</summary>
-    public bool RunComplete { get; private set; }
+    public bool RunComplete => _waves?.BossComplete == true;
 
     /// <summary>Gets the number of currently offered next destinations.</summary>
     public int MapChoiceCount => RoundComplete ? _run?.Choices.Length ?? 0 : 0;
@@ -43,22 +43,21 @@ public partial class GreyboxArena
     public string CurrentMapName => _run is null ? "" : L.Text(_run.Map.Name);
 
     /// <summary>Gets the remaining game-time wait for an admitted pending wave, or zero when none is pending.</summary>
-    public TimeSpan NextWaveDelay => RunEnabled && _pendingRound && _runtime is not null
-        ? TimeSpan.FromSeconds(Math.Max(0, (_runSpawnAt - _runtime.GameTime).TotalSeconds)) : TimeSpan.Zero;
+    public TimeSpan NextWaveDelay => RunEnabled && _waves?.PendingWave == true && _runtime is not null
+        ? TimeSpan.FromSeconds(Math.Max(0, (_waves.SpawnAt - _runtime.GameTime).TotalSeconds)) : TimeSpan.Zero;
 
     /// <summary>Gets the localized map name and wave progress used by the run HUD.</summary>
     public string RunObjective => _run is null ? "" : RunComplete ? L.Text("Boss defeated")
         : L.Format($"Map {MapDepth} · Enemy level {EnemyLevel}\nWave {WaveNumber}/{(_run.IsBoss ? 1 : _run.Rules.WavesPerMap)} · Defeated {DefeatedCount}/{_enemies.Count}");
 
     internal RunJourney Journey => _run;
-    internal bool CanFinishMap => RunEnabled && RoundComplete && _pendingMapChoice < 0 && PlayerIsAlive();
+    internal bool CanFinishMap => RunEnabled && RoundComplete && _waves.PendingMapChoice < 0 && PlayerIsAlive();
 
     private RunJourney _run;
+    private RunWaveDirector _waves;
     private ObstaclePathfinder _paths;
     private Enemy _retiredOpponent;
     private Node3D _runLootCache;
-    private TimeSpan _runSpawnAt;
-    private int _pendingMapChoice = -1;
 
     /// <summary>Describes a captured next destination, including enemy count, level, effects and actual reward multipliers.</summary>
     /// <param name="index">The zero-based offered choice.</param>
@@ -87,19 +86,13 @@ public partial class GreyboxArena
     /// <returns>True when the living player accepted a current choice; false for stale or duplicate requests.</returns>
     public bool ChooseNextMap(int index)
     {
-        if (!RunEnabled || !RoundComplete || !PlayerIsAlive() || _pendingMapChoice >= 0
-            || index < 0 || index >= MapChoiceCount)
-        {
-            return false;
-        }
-
-        _pendingMapChoice = index;
-        return true;
+        return RunEnabled && _waves?.QueueMapChoice(index, PlayerIsAlive()) == true;
     }
 
     private void InitializeRun()
     {
         _run = new RunJourney(new Random(_roundRandom.Next()));
+        _waves = new RunWaveDirector(_run, _runtime.GameTime);
         Opponent.CollisionLayer = Opponent.CollisionMask = 0;
         Opponent.SetPhysicsProcess(false);
         Opponent.Hide();
@@ -114,22 +107,16 @@ public partial class GreyboxArena
         ReplaceRunMap();
         Player.Position = new(-15, 0.05f, 37);
         RestoreMapEntryResources();
-        _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.MapStartDelaySeconds);
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
     }
 
     private void StepRunTransition()
     {
-        if (_pendingMapChoice < 0 || !PlayerIsAlive())
+        if (!_waves.TryTravel(PlayerIsAlive(), _runtime.GameTime))
         {
             return;
         }
 
-        _run.Choose(_pendingMapChoice);
-        _pendingMapChoice = -1;
-        RoundComplete = false;
-        RunComplete = false;
-        WaveNumber = 0;
         ClearRunEnemies();
         ClearAdminEnemies();
         ReplaceRunMap();
@@ -148,9 +135,8 @@ public partial class GreyboxArena
         Player.GetRequiredComponent<MovementMotor>().StopHorizontalMotion();
         Player.Position = new(-15, 0.05f, 37);
         RestoreMapEntryResources();
-        _pendingRound = true;
-        _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.MapStartDelaySeconds);
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
+        CompactRetiredCombatants();
         SaveRun(automatic: true);
     }
 
@@ -206,18 +192,13 @@ public partial class GreyboxArena
 
     private void SpawnRunWave()
     {
-        _pendingRound = false;
         ClearRunEnemies();
-        WaveNumber++;
-        RoundNumber++;
-        var count = _run.IsBoss ? 1 : _run.Map.EnemiesPerWave;
+        var count = _waves.EnemyCount;
         var positions = PlanSpawns(count);
-        if (positions.Count < count)
+        if (!_waves.TryStartWave(positions.Count, _runtime.GameTime))
         {
-            _pendingRound = true;
-            WaveNumber--;
-            RoundNumber--;
-            _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(0.5);
+            GetNode<ArenaHud>("Presentation").RefreshParticipants();
+            CompactRetiredCombatants();
             return;
         }
 
@@ -242,6 +223,7 @@ public partial class GreyboxArena
         }
 
         GetNode<ArenaHud>("Presentation").RefreshParticipants();
+        CompactRetiredCombatants();
     }
 
     private void PrepareRunEnemy(Enemy enemy, int index)
@@ -330,25 +312,10 @@ public partial class GreyboxArena
     private void StepRunWaves()
     {
         _runLootCache.Visible = Drops.Any(drop => !drop.Visible) || GoldDrops.Any(drop => !drop.Visible);
-        if (RoundComplete || _pendingRound || _enemies.Count == 0 || _defeated.Count != _enemies.Count || !PlayerIsAlive())
+        if (_waves.TryCompleteWave(_enemies.Count, _defeated.Count, PlayerIsAlive(), _runtime.GameTime))
         {
-            return;
+            StopProjectiles();
         }
-
-        StopProjectiles();
-        _run.Performance.CompleteWave();
-        if (_run.IsBoss || WaveNumber == _run.Rules.WavesPerMap)
-        {
-            _run.Performance.CompleteMap(_run.CurrentNodeId);
-            RoundComplete = true;
-            RunComplete = _run.IsBoss;
-            _run.OfferChoices();
-
-            return;
-        }
-
-        _pendingRound = true;
-        _runSpawnAt = _runtime.GameTime + TimeSpan.FromSeconds(_run.Rules.WaveDelaySeconds);
     }
 
     private double PlayerHealthRatio()

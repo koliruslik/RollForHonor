@@ -67,6 +67,24 @@ are newly sampled; this is a state snapshot rather than a deterministic replay.
 Authored scene assets and supported weapon/effect kinds must still be available.
 Legacy round and laboratory fixtures do not offer game saves.
 
+Applied effects retain source identity, health, defenses and resolved offensive
+inputs without retaining the source's active-effect history. This bounds nested
+snapshots while preserving the values needed for later periodic calculations.
+Existing readable version-one source snapshots are normalized when loaded.
+
+Wave and map cleanup removes actor resources, equipment and launch state after
+physical deliveries have ended. Timers targeting removed actors are discarded;
+effects still active on retained actors keep their original source inputs and
+deadlines. Compact reward and replay receipts remain available. The optional
+version-one `RetiredGoldSources` field records captured reward sources whose
+live actors have been removed; older saves without this field remain readable.
+
+Component state contracts live in `godot/Gameplay/Persistence/Snapshots`.
+Movement, enemy decisions and attack deliveries capture and restore their own
+private state through these named records. Explicit JSON property aliases retain
+the version-one `Value0`–`ValueN` keys and existing optional-field defaults;
+the clearer C# names do not change the on-disk format.
+
 ## Storage and failure behavior
 
 Godot resolves the slots to `user://saves/autosave.json`,
@@ -99,3 +117,10 @@ periodic deadlines. It also checks F5 slot isolation, all three browser cards,
 preview images in rendered mode, old saves without images, damaged entries,
 empty lists and Escape returning to pause. Engine tests use isolated temporary
 save directories.
+
+`GodotSnapshotCompatibilityTest` round-trips fixed legacy component payloads and
+checks the optional boss-lock and charge-release defaults. `GodotRunWaveDirectorTest`
+checks restored spawn retries and queued map travel independently of scene geometry.
+`CombatLifetimeTests` covers reciprocal status capture, retired-source ticks and
+reward receipts. `GodotCombatLifetimeTest` verifies bounded actor counts over
+five waves, old ground gold after disk loading and failed presentation observers.

@@ -7,7 +7,6 @@ using RollForHonor.Domain.Combat.Resolution.Models;
 using RollForHonor.Domain.Stats;
 using RollForHonor.Domain.Items.Equipment.Models;
 using RollForHonor.Godot.Arena;
-using RollForHonor.Godot.CombatDemo;
 using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Targeting;
 using RollForHonor.Godot.UI.Inventory;
@@ -84,8 +83,9 @@ internal sealed class CombatHudPresenter
         var bodies = new Node3D[] { _arena.Player }
             .Concat(_arena.Enemies)
             .Concat(_arena.AdminEnemies)
-            .Concat(_arena.RunEnabled ? Enumerable.Empty<DemoCombatant>() : _arena.GetNode<Node3D>("Targets").GetChildren()
-                .OfType<DemoCombatant>());
+            .Concat(_arena.RunEnabled ? Enumerable.Empty<Node3D>() : _arena.GetNode<Node3D>("Targets").GetChildren()
+                .OfType<Node3D>()
+                .Where(body => body is ICombatBody));
 
         foreach (var body in bodies)
         {
@@ -147,7 +147,10 @@ internal sealed class CombatHudPresenter
         var charge = _design.GetNode<ProgressBar>("ActionBar/Charge");
         charge.Visible = charging.IsCharging;
         charge.Value = charging.ChargeProgress;
-        _character.Refresh(stats, state.GetStatProfile(id).BaseValues, read.Source, mana);
+        if (_character.IsVisibleInTree())
+        {
+            _character.Refresh(stats, state.GetStatProfile(id).BaseValues, read.Source, mana);
+        }
         var advancement = state.ReadAttributeAdvancement(id);
         _character.RefreshAdvancement(advancement.Version, advancement.Budget);
         var experience = state.ReadExperience(id, RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);

@@ -348,6 +348,7 @@ public sealed partial class InMemoryCombatState : ICombatStateAdapter, IAttackIn
         internal ImmutableHashSet<CombatantId> InfiniteGoldOwners { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableHashSet<Guid> UpgradeReceipts { get; init; } = ImmutableHashSet<Guid>.Empty;
         internal ImmutableDictionary<CombatantId, GoldReward> GoldRewards { get; init; } = ImmutableDictionary<CombatantId, GoldReward>.Empty;
+        internal ImmutableHashSet<CombatantId> RetiredGoldSources { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableHashSet<string> SoldItems { get; init; } = ImmutableHashSet.Create<string>(StringComparer.Ordinal);
         internal ImmutableHashSet<CombatantId> CollectedGold { get; init; } = ImmutableHashSet<CombatantId>.Empty;
         internal ImmutableDictionary<CombatantId, StatProfile> Profiles { get; init; } = ImmutableDictionary<CombatantId, StatProfile>.Empty;

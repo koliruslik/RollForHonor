@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Godot;
 
 namespace RollForHonor.Godot.Gameplay.AI;
@@ -53,9 +52,39 @@ internal sealed class ObstaclePathfinder : IDisposable
         _built = true;
     }
 
-    private Vector2I ClosestOpen(Vector3 position) => Enumerable.Range(_region.Position.X, _region.Size.X)
-        .SelectMany(x => Enumerable.Range(_region.Position.Y, _region.Size.Y).Select(z => new Vector2I(x, z)))
-        .Where(point => !_grid.IsPointSolid(point))
-        .OrderBy(point => new Vector2(point.X * 2 - position.X, point.Y * 2 - position.Z).LengthSquared())
-        .First();
+    private Vector2I ClosestOpen(Vector3 position)
+    {
+        var nearest = new Vector2I(
+            Math.Clamp((int)Math.Ceiling(position.X / 2d - 0.5), _region.Position.X, _region.End.X - 1),
+            Math.Clamp((int)Math.Ceiling(position.Z / 2d - 0.5), _region.Position.Y, _region.End.Y - 1));
+        if (!_grid.IsPointSolid(nearest))
+        {
+            return nearest;
+        }
+
+        var found = false;
+        var distance = float.PositiveInfinity;
+        var result = nearest;
+        for (var x = _region.Position.X; x < _region.End.X; x++)
+        {
+            for (var z = _region.Position.Y; z < _region.End.Y; z++)
+            {
+                var point = new Vector2I(x, z);
+                if (_grid.IsPointSolid(point))
+                {
+                    continue;
+                }
+
+                var candidateDistance = new Vector2(x * 2 - position.X, z * 2 - position.Z).LengthSquared();
+                if (candidateDistance < distance)
+                {
+                    result = point;
+                    distance = candidateDistance;
+                    found = true;
+                }
+            }
+        }
+
+        return found ? result : throw new InvalidOperationException("The navigation grid has no open cell.");
+    }
 }

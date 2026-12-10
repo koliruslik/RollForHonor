@@ -53,7 +53,9 @@ internal static class BenchmarkRunner
 #else
             Configuration = "Release",
 #endif
-            IterationsPerSample = iterations, WarmupPerSample = warmup, Seed = seed,
+            IterationsPerSample = iterations,
+            WarmupPerSample = warmup,
+            Seed = seed,
             Scope = "Single-threaded Domain harness; includes request creation, dice/step traces and finalization. No Godot, Application commit or rendering.",
             Results = results
         };
