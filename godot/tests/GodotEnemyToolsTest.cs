@@ -177,6 +177,7 @@ public sealed class GodotEnemyToolsTest : TestClass
         foreach (var enemy in arena.Enemies)
         {
             enemy.Controls.ThinkingEnabled = false;
+            enemy.CollisionLayer = enemy.CollisionMask = 0;
         }
 
         arena.QueueAdminEnemy("boss", 1).ShouldBeTrue();
