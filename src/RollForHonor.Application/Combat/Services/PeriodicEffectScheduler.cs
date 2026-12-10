@@ -36,6 +36,25 @@ public sealed class PeriodicEffectScheduler
             entry.Value.Interval, entry.Value.Duration, entry.Value.ExpiresAt, entry.Value.Stopped))
         .ToArray());
 
+    /// <summary>Discards timers whose recipients have left the session without altering retained actors' effects or deadlines.</summary>
+    /// <param name="retained">Identities whose live state remains available to the scheduler.</param>
+    /// <exception cref="ArgumentNullException">The collection is null.</exception>
+    /// <exception cref="ArgumentException">An identity is null.</exception>
+    public void RetainTargets(IEnumerable<CombatantId> retained)
+    {
+        ArgumentNullException.ThrowIfNull(retained);
+        var identities = retained.ToHashSet();
+        if (identities.Any(id => id is null))
+        {
+            throw new ArgumentException("Retained recipients must have nonnull identities.", nameof(retained));
+        }
+
+        foreach (var entry in _active.Where(entry => !identities.Contains(entry.Value.Target)).ToArray())
+        {
+            _active.Remove(entry.Key);
+        }
+    }
+
     /// <summary>Validates and replaces timer state after the authoritative actors have been restored.</summary>
     /// <param name="snapshot">The captured timer clock and independent deadlines.</param>
     /// <exception cref="ArgumentException">A timer is invalid or its target/effect is absent.</exception>

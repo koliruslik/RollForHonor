@@ -35,10 +35,10 @@ public partial class GreyboxArena
     public int SpawnSeed { get; set; }
 
     /// <summary>Gets the one-based legacy round number or cumulative run-wave count, zero before the first spawn.</summary>
-    public int RoundNumber { get; private set; }
+    public int RoundNumber => RunEnabled ? _waves?.RoundNumber ?? 0 : _roundNumber;
 
     /// <summary>Gets whether the living player's legacy round or run map was completed, including an explicit administrative map skip.</summary>
-    public bool RoundComplete { get; private set; }
+    public bool RoundComplete => RunEnabled ? _waves?.MapComplete == true : _roundComplete;
 
     /// <summary>Gets the distinct defeated enemies counted in this round.</summary>
     public int DefeatedCount => _defeated.Count;
@@ -62,6 +62,8 @@ public partial class GreyboxArena
     private readonly HashSet<CombatantId> _defeated = [];
     private Random _roundRandom;
     private bool _pendingRound;
+    private int _roundNumber;
+    private bool _roundComplete;
     private string _pickupFeedback = "";
     private TimeSpan _feedbackUntil;
 
@@ -89,7 +91,7 @@ public partial class GreyboxArena
             _run?.Performance.Sample(_runtime.GameTime, PlayerHealthRatio());
         }
 
-        if (_pendingRound && PlayerIsAlive() && (!RunEnabled || _runtime.GameTime >= _runSpawnAt))
+        if (RunEnabled ? _waves.CanSpawn(PlayerIsAlive(), _runtime.GameTime) : _pendingRound && PlayerIsAlive())
         {
             SpawnRound();
         }
@@ -117,7 +119,7 @@ public partial class GreyboxArena
 
         if (!RunEnabled && !RoundComplete && RoundNumber > 0 && _defeated.Count == EnemiesPerRound && PlayerIsAlive())
         {
-            RoundComplete = true;
+            _roundComplete = true;
             StopProjectiles();
             Player.GetRequiredComponent<CombatAwareness>().Selection.Reset();
         }
@@ -144,7 +146,7 @@ public partial class GreyboxArena
             return false;
         }
 
-        RoundComplete = false;
+        _roundComplete = false;
         _pendingRound = true;
 
         return true;
@@ -292,10 +294,11 @@ public partial class GreyboxArena
 
         _enemies.Clear();
         _defeated.Clear();
-        RoundNumber++;
-        RoundComplete = false;
+        _roundNumber++;
+        _roundComplete = false;
         Player.GetRequiredComponent<CombatAwareness>().Selection.Reset();
         SpawnPair(first);
+        CompactRetiredCombatants();
     }
 
     private void SpawnPair(Enemy first = null)

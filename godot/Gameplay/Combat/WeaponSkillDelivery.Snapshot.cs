@@ -5,6 +5,7 @@ using RollForHonor.Application.Combat.Ports;
 using RollForHonor.Godot.Gameplay.Actors;
 using RollForHonor.Infrastructure.Persistence;
 using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.Gameplay.Persistence.Snapshots;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
@@ -32,22 +33,30 @@ public partial class WeaponSkillDelivery
         return delivery;
     }
 
-    internal JsonElement CaptureState() => SnapshotJson.Capture(new SavedState(_tuning, SavedVector.From(_direction), SavedVector.From(_aim), SavedVector.From(_chainOrigin), _branch, _secondary, _elapsed, _nextJump, _nextSlash, _jumps));
+    internal JsonElement CaptureState() => SnapshotJson.Capture(new WeaponSkillDeliverySnapshot(
+        Tuning: _tuning,
+        Direction: SavedVector.From(_direction),
+        Aim: SavedVector.From(_aim),
+        ChainOrigin: SavedVector.From(_chainOrigin),
+        Branch: _branch,
+        Secondary: _secondary,
+        ElapsedSeconds: _elapsed,
+        NextJumpSeconds: _nextJump,
+        NextSlashSeconds: _nextSlash,
+        JumpCount: _jumps));
 
     internal void RestoreState(JsonElement snapshot)
     {
-        var saved = SnapshotJson.Restore<SavedState>(snapshot);
-        _tuning = saved.Value0;
-        _direction = saved.Value1.Value;
-        _aim = saved.Value2.Value;
-        _chainOrigin = saved.Value3.Value;
-        _branch = saved.Value4;
-        _secondary = saved.Value5;
-        _elapsed = saved.Value6;
-        _nextJump = saved.Value7;
-        _nextSlash = saved.Value8;
-        _jumps = saved.Value9;
+        var saved = SnapshotJson.Restore<WeaponSkillDeliverySnapshot>(snapshot);
+        _tuning = saved.Tuning;
+        _direction = saved.Direction.Value;
+        _aim = saved.Aim.Value;
+        _chainOrigin = saved.ChainOrigin.Value;
+        _branch = saved.Branch;
+        _secondary = saved.Secondary;
+        _elapsed = saved.ElapsedSeconds;
+        _nextJump = saved.NextJumpSeconds;
+        _nextSlash = saved.NextSlashSeconds;
+        _jumps = saved.JumpCount;
     }
-
-    private sealed record SavedState(JsonElement Value0, SavedVector Value1, SavedVector Value2, SavedVector Value3, string Value4, bool Value5, double Value6, double Value7, double Value8, int Value9);
 }

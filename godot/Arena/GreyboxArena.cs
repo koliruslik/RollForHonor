@@ -18,6 +18,7 @@ using RollForHonor.Godot.Gameplay.Input;
 using RollForHonor.Godot.Gameplay.Stats;
 using RollForHonor.Godot.Gameplay.Targeting;
 using RollForHonor.Godot.UI.Hud;
+using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Localization;
 
 namespace RollForHonor.Godot.Arena;
@@ -67,7 +68,9 @@ public partial class GreyboxArena : Node3D
         ConfigureOpponent(Opponent);
         _enemies.Add(Opponent);
         _roundRandom = new Random(SpawnSeed == 0 ? Random.Shared.Next() : SpawnSeed);
-        _pendingRound = RoundsEnabled;
+        _rewards = new Gameplay.Rewards.MonsterRewardService(_runtime.CombatState,
+            new RollForHonor.Infrastructure.Dice.RandomDiceRoller(_roundRandom));
+        _pendingRound = RoundsEnabled && !RunEnabled;
 
         _status = GetNode<Label>("HUD/Info/Rows/State");
         _die = GetNode<Label>("HUD/Die");
@@ -238,51 +241,71 @@ public partial class GreyboxArena : Node3D
 
     private void OnContact(string sourceName, AttackContactResult contact, CombatStateRead input, string targetName)
     {
-        Append(DemoCombatJournal.Format(contact, input, sourceName, targetName));
         var sourceBody = _enemies
             .Concat(_adminEnemies)
             .FirstOrDefault(enemy => enemy.CombatantId == input.Source.Id);
         var targetBody = _enemies
             .Concat(_adminEnemies)
             .FirstOrDefault(enemy => enemy.CombatantId == input.Target.Id);
-        ContactObserved?.Invoke(sourceBody is null ? sourceName : ActorName(sourceBody), contact, input, targetBody is null ? targetName : ActorName(targetBody));
-        if (contact.Impact is not { IsCommitted: true, Outcome: ResolvedCombat result })
+        var resolution = contact.Impact is { IsCommitted: true, Outcome: ResolvedCombat result } ? result.Resolution : null;
+        if (resolution is not null)
         {
-            return;
-        }
-
-        CombatResolved?.Invoke(result.Resolution);
-        if (RunEnabled && input.Source.Id == Player.CombatantId && targetBody is not null
-            && _enemies.Contains(targetBody)
-            && _runtime.CombatState.Read(input.Source.Id, input.Target.Id).Target.Health < input.Target.Health)
-        {
-            _run.Performance.Hit(input.Target.Id, _runtime.GameTime);
-        }
-
-        _runtime.PeriodicEffects.Observe(result.Resolution, _runtime.GameTime);
-        foreach (var effect in result.Resolution.Result.Target.Effects
-            .Where(effect => Content.Combat.StatusEffectContent.Rules.Any(rule => rule.Id == effect.Definition.Id)))
-        {
-            var status = DemoEffectCatalog.Name(effect.Definition.Id);
-            GetNode<ArenaHud>("Presentation").RecordAction(L.Format($"{status} applied or refreshed on {targetName}"));
-        }
-
-        foreach (var actor in new DynamicEntity[] { Player }
-            .Concat(_enemies)
-            .Concat(_adminEnemies))
-        {
-            if (actor.CombatantId == input.Source.Id || actor.CombatantId == input.Target.Id)
+            _runtime.PeriodicEffects.Observe(resolution, _runtime.GameTime);
+            if (RunEnabled && input.Source.Id == Player.CombatantId && targetBody is not null
+                && _enemies.Contains(targetBody)
+                && _runtime.CombatState.Read(input.Source.Id, input.Target.Id).Target.Health < input.Target.Health)
             {
-                var other = actor.CombatantId == input.Source.Id ? input.Target.Id : input.Source.Id;
-                actor.GetRequiredComponent<CombatAwareness>().Selection.Record(other, _runtime.GameTime, TimeSpan.FromSeconds(5));
+                _run.Performance.Hit(input.Target.Id, _runtime.GameTime);
+            }
+
+            foreach (var actor in new DynamicEntity[] { Player }
+                .Concat(_enemies)
+                .Concat(_adminEnemies))
+            {
+                if (actor.CombatantId == input.Source.Id || actor.CombatantId == input.Target.Id)
+                {
+                    var other = actor.CombatantId == input.Source.Id ? input.Target.Id : input.Source.Id;
+                    actor.GetRequiredComponent<CombatAwareness>().Selection.Record(other, _runtime.GameTime, TimeSpan.FromSeconds(5));
+                }
             }
         }
 
-        _die.Text = $"d20\n{result.Resolution.Result.Target.AttackRoll?.Roll.Results.Single()}";
-        foreach (var target in GetTargets())
+        Present(() =>
         {
-            var state = _runtime.CombatState.Read(Player.CombatantId, target.CombatantId).Target;
-            target.GetNode<Label3D>("Name").Text = L.Format($"{target.Name}\n{state.Health}/{state.MaxHealth} HP");
+            Append(DemoCombatJournal.Format(contact, input, sourceName, targetName));
+            ContactObserved?.Invoke(sourceBody is null ? sourceName : ActorName(sourceBody), contact, input,
+                targetBody is null ? targetName : ActorName(targetBody));
+            if (resolution is null)
+            {
+                return;
+            }
+
+            CombatResolved?.Invoke(resolution);
+            foreach (var effect in resolution.Result.Target.Effects
+                .Where(effect => Content.Combat.StatusEffectContent.Rules.Any(rule => rule.Id == effect.Definition.Id)))
+            {
+                var status = CombatEffectNames.Name(effect.Definition.Id);
+                GetNode<ArenaHud>("Presentation").RecordAction(L.Format($"{status} applied or refreshed on {targetName}"));
+            }
+
+            _die.Text = $"d20\n{resolution.Result.Target.AttackRoll?.Roll.Results.Single()}";
+            foreach (var target in GetTargets())
+            {
+                var state = _runtime.CombatState.Read(Player.CombatantId, target.CombatantId).Target;
+                target.GetNode<Label3D>("Name").Text = L.Format($"{target.Name}\n{state.Health}/{state.MaxHealth} HP");
+            }
+        });
+    }
+
+    private static void Present(Action notification)
+    {
+        try
+        {
+            notification();
+        }
+        catch (Exception error)
+        {
+            GD.PushWarning("Combat presentation failed: " + error.Message);
         }
     }
 

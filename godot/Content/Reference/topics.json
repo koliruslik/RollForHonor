@@ -35,7 +35,7 @@
 	"id": "combat.targeting",
 	"category": "Combat",
 	"title": "Targets and combat state",
-	"description": "Left-click a living target to select it. Click the same target or the ground to clear selection. The top bar shows the selected target and its health. Minimap markers distinguish living and defeated bodies. Overhead bars can be changed in Settings.",
+	"description": "Middle-click a living target to select it. Middle-click it again or the ground to clear selection. Left and right clicks use weapon attacks outside interface windows. The top bar shows the selected target and its health. Overhead bars can be changed in Settings.",
 	"related": [
       "session.settings"
 	]
@@ -44,7 +44,7 @@
 	"id": "combat.skills",
 	"category": "Combat",
 	"title": "Attacks, skills and cooldowns",
-	"description": "The current playable attack is a projectile. Accepted attacks pay their cost once and respect cooldowns. The remaining three skill slots are locked placeholders. A broad skill set, melee delivery and skill assignment are not implemented yet.",
+	"description": "Each weapon provides a free primary attack and a secondary skill with a mana cost and cooldown. Bows shoot arrows and retreating shots; swords swing and lunge; wands charge bolts and cast chain lightning. Secondary skills can be upgraded to rank five with skill points earned through levels. The two remaining action slots are locked.",
 	"related": [
 	  "stat.MaxMana",
       "combat.attack-roll"
@@ -158,7 +158,7 @@
 	"id": "session.restart",
 	"category": "Session",
 	"title": "Restart and session persistence",
-	"description": "Restart or starting a new game creates a fresh session. Equipped items, grid positions, combat history and pinned cards are not saved between runs. Presentation settings are stored separately.",
+	"description": "Starting a new game or restarting creates a fresh character and run. Map entrances autosave; Save game in the pause menu and F5 keep separate manual and quick-save slots. Load restores the captured battle, equipment, inventory positions and route. Combat history and pinned cards are not restored. Presentation settings are stored separately.",
 	"related": [
 	  "items.inventory",
       "session.settings"
@@ -168,7 +168,7 @@
 	"id": "progression.attributes",
 	"category": "Character stats",
 	"title": "Primary attributes and Luck",
-	"description": "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points. Each level after the first also awards 1 separate skill point. Monster defeats award experience immediately and can advance levels. Skill upgrades are not configured yet.",
+	"description": "Strength, Dexterity and Intelligence are equipment requirements, not direct combat bonuses. Luck improves equipment drop chance, rarity, affix tiers, quality and gold quantity. Character level is capped at 10. Each level after the first awards 2 attribute points and 1 skill point. Monster defeats award experience immediately. Secondary skills can be upgraded to rank five and refunded one rank at a time.",
 	"related": [
 	  "stat.AttackModifier",
 	  "items.quality",

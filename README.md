@@ -14,7 +14,7 @@ d20 attacks, typed damage, defenses and effects.
 - Weapon roles: fast bow (4/s), intermediate sword (3/s), slow charged wand (1/s before release grace); integer dice/flat formulas grow with progression.
 - Free primary attacks: faster bow arrows, sword melee swings and charged wand bolts (×0.5 weapon-base damage on early release, ×2 after the attack-speed-scaled ready time). Secondary attacks: retreating shot, lunging strike and chain lightning, with mana costs and cooldowns. Visible weapons, swing arcs, trails and impact sparks distinguish each attack.
 - A skill browser shows actual parameters and secondary upgrades up to rank five. Each upgrade costs one skill point. Retreating shot exposes its target to 20–40% more damage for five seconds; repeated applications refresh the duration.
-- A run through five locations with ten waves each, followed by a separate boss arena. Maps configure five or ten simultaneous enemies per wave, enemy-level offsets, equipment rarity, combat effects and gold/XP/loot multipliers. After completion, Finish map opens a full-screen route graph with inspectable enemies, modifiers and loot probabilities; a separate action enters the selected next location.
+- Cycles of five locations with ten waves each, followed by a separate boss arena; defeating the boss opens the next cycle with the same character and equipment. Maps configure five or ten simultaneous enemies per wave, enemy-level offsets, equipment rarity, combat effects and gold/XP/loot multipliers. After completion, Finish map opens a full-screen route graph with inspectable enemies, modifiers and loot probabilities; a separate action enters the selected next location.
 - Eight-second inter-wave breaks have a top-center countdown. Death offers a focused Restart run button. F3 pauses the world and provides a reward-free Skip current map action; run-enemy damage has a shared ×0.5 multiplier.
 - Melee Raiders, ranged Sentinels and Invokers use shared equipment and weapon skills. Enemies remember the last seen player position, route around obstacles and can spend movement skills during pursuit even without an attack hit.
 - The unequipped Warden of the Gate uses telegraphed sword strikes, thrown bombs and collision-aware charges. Player state and uncollected loot carry through map transitions within the same session.
@@ -66,6 +66,9 @@ Browse [live loot, per-monster rewards and all affix tiers](docs/loot-tables.md)
 or open Reference in the game and choose Monsters, Items or Affixes.
 
 ## Run the prototype
+
+Download a Windows package from [GitHub Releases](https://github.com/koliruslik/RollForHonor/releases), extract the complete archive and run `Roll For Honor.exe`.
+See [Windows packaging](docs/windows-release.md) for build metadata and verification.
 
 Install the **.NET 8 SDK** and **Godot 4.7.2 .NET** (the C# edition).
 From the repository root:

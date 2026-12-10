@@ -1,28 +1,33 @@
 using System.Text.Json;
 using RollForHonor.Infrastructure.Persistence;
-using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.Gameplay.Persistence.Snapshots;
 
 namespace RollForHonor.Godot.Gameplay.Combat;
 
 public partial class ChargedWeaponDelivery
 {
-    internal JsonElement CaptureState() => SnapshotJson.Capture(new SavedState(_duration, _readyFraction, _elapsed, _releaseRequested, _completed,
-        _releasing, _releaseFullPower, _releaseElapsed, _releaseStartFrame));
+    internal JsonElement CaptureState() => SnapshotJson.Capture(new ChargedWeaponDeliverySnapshot(
+        DurationSeconds: _duration,
+        ReadyFraction: _readyFraction,
+        ElapsedSeconds: _elapsed,
+        ReleaseRequested: _releaseRequested,
+        Completed: _completed,
+        Releasing: _releasing,
+        ReleaseFullPower: _releaseFullPower,
+        ReleaseElapsedSeconds: _releaseElapsed,
+        ReleaseStartFrame: _releaseStartFrame));
 
     internal void RestoreState(JsonElement snapshot)
     {
-        var saved = SnapshotJson.Restore<SavedState>(snapshot);
-        _duration = saved.Value0;
-        _readyFraction = saved.Value1;
-        _elapsed = saved.Value2;
-        _releaseRequested = saved.Value3;
-        _completed = saved.Value4;
-        _releasing = saved.Value5;
-        _releaseFullPower = saved.Value6;
-        _releaseElapsed = saved.Value7;
-        _releaseStartFrame = saved.Value8;
+        var saved = SnapshotJson.Restore<ChargedWeaponDeliverySnapshot>(snapshot);
+        _duration = saved.DurationSeconds;
+        _readyFraction = saved.ReadyFraction;
+        _elapsed = saved.ElapsedSeconds;
+        _releaseRequested = saved.ReleaseRequested;
+        _completed = saved.Completed;
+        _releasing = saved.Releasing;
+        _releaseFullPower = saved.ReleaseFullPower;
+        _releaseElapsed = saved.ReleaseElapsedSeconds;
+        _releaseStartFrame = saved.ReleaseStartFrame;
     }
-
-    private sealed record SavedState(double Value0, double Value1, double Value2, bool Value3, bool Value4,
-        bool Value5 = false, bool Value6 = false, double Value7 = 0, double Value8 = 0);
 }

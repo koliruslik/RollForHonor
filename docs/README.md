@@ -8,6 +8,7 @@
 | [Saving and loading](saving.md) | Independent map-entry autosaves and exact-moment manual saves |
 | [Performance benchmark](benchmark.md) | Combat profiles, performance guards and local logical-processor telemetry |
 | [Windows release](windows-release.md) | Saved first-release export settings and packaging |
+| [First alpha acceptance](release-readiness.md) | Release checks and the boundary between a playable alpha and coursework acceptance |
 | [Visual studies](visual-studies.md) | Isolated item-card, equipment-model and animated-character comparisons |
 | [Character stats](stats.md) | Base definitions, modifier stacking, runtime ownership and combat projection |
 | [Items and affixes](items.md) | Rarity rules, immutable items, weighted procedural generation and stat inputs |
@@ -40,9 +41,17 @@ godot --headless --path godot --language en --run-tests --quit-on-finish
 The .NET test command runs the Domain and Application suites. It does not start
 Godot: engine tests require the final command above. Build Debug before using
 the runtime test flags. Normal game startup does not run tests automatically.
+Native test runs redirect the default presentation-preference store to a fresh
+process-local temporary file. Player settings cannot change test defaults, and
+test settings do not overwrite the player's presentation configuration.
+An explicitly supplied preference path is still honored for persistence tests.
 Existing text assertions run in English; localization tests temporarily select
 Ukrainian to verify native labels, reference search, authored coverage and numeric facts.
 The [CI workflow](../.github/workflows/ci.yaml) performs these same stages.
+
+`dotnet build RollForHonor.sln --configuration Release --no-restore` builds every
+project, including the Godot assembly, in Release. Native test discovery uses
+the Debug assembly and is excluded from Release by its existing compile guard.
 
 | Coverage | Sources |
 | --- | --- |

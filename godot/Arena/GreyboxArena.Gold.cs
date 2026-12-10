@@ -2,14 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using RollForHonor.Application.Rewards;
-using RollForHonor.Godot.Content.Loot;
 using RollForHonor.Godot.Gameplay.Actors;
-using RollForHonor.Infrastructure.Dice;
-using RollForHonor.Domain.Stats;
 using RollForHonor.Domain.Rewards;
-using RollForHonor.Domain.Items.Models;
 using RollForHonor.Domain.Combat.State.Models;
 using RollForHonor.Godot.Gameplay.Items;
+using RollForHonor.Godot.Gameplay.Rewards;
+using RollForHonor.Godot.Gameplay.Runs;
 using RollForHonor.Godot.UI.Hud;
 using RollForHonor.Godot.UI.Localization;
 
@@ -22,6 +20,7 @@ public partial class GreyboxArena
         .Where(drop => GodotObject.IsInstanceValid(drop) && !drop.Collected)
         .ToArray();
 
+    private MonsterRewardService _rewards;
     private readonly List<WorldGoldDrop> _goldDrops = [];
     private readonly HashSet<CombatantId> _representedGold = [];
     private readonly Queue<(GoldReward Reward, Vector3 Origin)> _pendingGold = new();
@@ -89,10 +88,12 @@ public partial class GreyboxArena
 
     private void CreateMonsterLoot(Enemy enemy)
     {
-        var monster = GameLootCatalog.Monsters.Single(entry => entry.GetProperty("id").GetString() == "sentinel");
-        var baseExperience = enemy.IsBoss ? (_run?.Rules ?? Gameplay.Runs.RunRules.Load()).Boss.Experience : monster.GetProperty("experience").GetInt64();
-        var experience = _runtime.CombatState.TryAwardExperience(Player.CombatantId, enemy.CombatantId,
-            checked((long)decimal.Ceiling(baseExperience * enemy.ExperienceFactor)), RollForHonor.Godot.Content.Progression.ExperienceContent.Curve);
+        var rewards = _rewards.Award(Player.CombatantId,
+            new MonsterRewardProfile(DefeatedId: enemy.CombatantId, IsBoss: enemy.IsBoss, EnemyLevel: enemy.EncounterLevel,
+                GoldMultiplier: enemy.GoldFactor, ExperienceMultiplier: enemy.ExperienceFactor,
+                LootMultiplier: enemy.LootFactor, Rarity: enemy.EquipmentRarity, RarityChanceMultiplier: enemy.RarityChanceMultiplier),
+            _run?.Rules ?? RunRules.Load());
+        var experience = rewards.Experience;
 
         if (experience is not null)
         {
@@ -105,31 +106,10 @@ public partial class GreyboxArena
             }
         }
 
-        var rules = _run?.Rules ?? Gameplay.Runs.RunRules.Load();
-        var luck = _runtime.CombatState.GetStats(Player.CombatantId).Get(new(StatType.Luck));
-        var count = enemy.IsBoss ? rules.Boss.EquipmentRolls : 1;
-        var dice = new RandomDiceRoller(_roundRandom);
-
-        for (var index = 0; index < count; index++)
+        PlaceGoldReward(enemy.CombatantId, rewards.Gold, enemy.Position, rewards.GoldRoll);
+        foreach (var item in rewards.Items)
         {
-            var loot = GameLootCatalog.Roll("sentinel", enemy.CombatantId, dice, luck,
-                enemy.GoldFactor, enemy.LootFactor, enemy.EquipmentRarity, enemy.RarityChanceMultiplier, enemy.EncounterLevel, index);
-            if (index == 0)
-            {
-                if (enemy.IsBoss)
-                {
-                    PlaceGoldReward(enemy.CombatantId, checked((long)decimal.Ceiling(rules.Boss.Gold * enemy.GoldFactor)), enemy.Position);
-                }
-                else
-                {
-                    PlaceGoldReward(enemy.CombatantId, loot.Gold.GoldAmount, enemy.Position, loot.Gold);
-                }
-            }
-
-            if (loot.Item is not null)
-            {
-                CreateDrop(loot.Item, enemy.Position);
-            }
+            CreateDrop(item, enemy.Position);
         }
     }
 

@@ -11,13 +11,17 @@ namespace RollForHonor.Godot.UI.Settings;
 public sealed class PreferencesStore
 {
     private static bool _languageInitialized;
+    private static readonly string TestPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(),
+        "RollForHonor-tests-" + Guid.NewGuid().ToString("N") + ".cfg").Replace('\\', '/');
     private readonly string _path;
 
     /// <summary>Uses an isolated preference file; tests can supply a separate user path.</summary>
-    /// <param name="path">The Godot configuration path.</param>
+    /// <param name="path">The Godot configuration path; the default uses a process-local temporary file during native test runs.</param>
     public PreferencesStore(string path = "user://presentation.cfg")
     {
-        _path = path;
+        var testRun = OS.GetCmdlineArgs().Any(value => value == "--run-tests"
+            || value.StartsWith("--run-tests=", StringComparison.Ordinal));
+        _path = path == "user://presentation.cfg" && testRun ? TestPath : path;
     }
 
     /// <summary>Reads validated settings, falling back safely when the file or individual values are invalid.</summary>

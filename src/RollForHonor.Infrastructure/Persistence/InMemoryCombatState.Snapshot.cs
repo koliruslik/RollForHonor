@@ -30,7 +30,7 @@ public sealed partial class InMemoryCombatState
             }).ToArray(), _data.Cooldowns.Select(entry => new CooldownSave(entry.Key.Item1, entry.Key.Item2, entry.Value)).ToArray(),
                 _data.Starts.Select(entry => new StartSave(entry.Key, entry.Value.SourceId, entry.Value.Key, entry.Value.AttackId)).ToArray(),
                 _data.Applied.ToArray(), _data.ExperienceReceipts.ToArray(), _data.UpgradeReceipts.ToArray(), _data.GoldRewards.Values.ToArray(),
-                _data.SoldItems.ToArray(), _data.CollectedGold.ToArray()));
+                _data.SoldItems.ToArray(), _data.CollectedGold.ToArray(), _data.RetiredGoldSources.ToArray()));
         }
     }
 
@@ -84,9 +84,13 @@ public sealed partial class InMemoryCombatState
             }
         }
 
-        if (saved.Version < 0 || saved.Cooldowns.Any(value => !staging._data.Actors.ContainsKey(value.Owner) || string.IsNullOrWhiteSpace(value.Key))
+        var retiredGoldSources = (saved.RetiredGoldSources ?? []).ToImmutableHashSet();
+        if (saved.Version < 0 || retiredGoldSources.Any(id => id is null || staging._data.Actors.ContainsKey(id)
+                || !saved.GoldRewards.Any(reward => reward.SourceId == id))
+            || saved.Cooldowns.Any(value => !staging._data.Actors.ContainsKey(value.Owner) || string.IsNullOrWhiteSpace(value.Key))
             || saved.Starts.Any(value => !staging._data.Actors.ContainsKey(value.Owner) || value.Request == Guid.Empty || value.Attack == Guid.Empty)
-            || saved.GoldRewards.Any(value => !staging._data.Actors.TryGetValue(value.SourceId, out var actor) || !actor.IsDefeated)
+            || saved.GoldRewards.Any(value => staging._data.Actors.TryGetValue(value.SourceId, out var actor)
+                ? !actor.IsDefeated : !retiredGoldSources.Contains(value.SourceId))
             || saved.SoldItems.Any(value => staging._data.Equipment.Values.Any(owner => owner.OwnedItems.ContainsKey(value))))
         {
             throw new ArgumentException("Saved session relationships are invalid.");
@@ -101,6 +105,7 @@ public sealed partial class InMemoryCombatState
             ExperienceReceipts = saved.ExperienceReceipts.ToImmutableHashSet(),
             UpgradeReceipts = saved.UpgradeReceipts.ToImmutableHashSet(),
             GoldRewards = saved.GoldRewards.ToImmutableDictionary(value => value.SourceId),
+            RetiredGoldSources = retiredGoldSources,
             SoldItems = saved.SoldItems.ToImmutableHashSet(StringComparer.Ordinal),
             CollectedGold = saved.CollectedGold.ToImmutableHashSet()
         };
@@ -116,5 +121,6 @@ public sealed partial class InMemoryCombatState
     private sealed record CooldownSave(CombatantId Owner, string Key, TimeSpan ReadyAt);
     private sealed record StartSave(Guid Request, CombatantId Owner, string Key, Guid Attack);
     private sealed record StateSave(long Version, ActorSave[] Actors, CooldownSave[] Cooldowns, StartSave[] Starts,
-        Guid[] Applied, CombatantId[] ExperienceReceipts, Guid[] UpgradeReceipts, GoldReward[] GoldRewards, string[] SoldItems, CombatantId[] CollectedGold);
+        Guid[] Applied, CombatantId[] ExperienceReceipts, Guid[] UpgradeReceipts, GoldReward[] GoldRewards, string[] SoldItems,
+        CombatantId[] CollectedGold, CombatantId[]? RetiredGoldSources = null);
 }

@@ -399,6 +399,10 @@ public partial class ArenaHud : CanvasLayer
 
         _character.Visible = !_character.Visible;
         UpdateOverlay();
+        if (_character.Visible)
+        {
+            RefreshHud();
+        }
     }
 
     /// <summary>Opens or closes the shared skill browser while preserving the world's previous pause state.</summary>

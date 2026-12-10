@@ -15,7 +15,7 @@ public partial class BenchmarkScreen
         var design = UiLayout.Design(root);
         UiLayout.Panel(design, "Header", new Rect2(48, 32, 1824, 110));
         UiLayout.Place(design, UiLayout.Text(L.Text("Performance benchmark"), 32, heading: true), new Rect2(76, 44, 1450, 44));
-        UiLayout.Place(design, UiLayout.Text(L.Text("Combat benchmark · real weapon skills · about 45 seconds"), 20, HonorTheme.Muted), new Rect2(76, 92, 1400, 32));
+        UiLayout.Place(design, UiLayout.Text(L.Text("Current courtyard · animated models · about 45 seconds"), 20, HonorTheme.Muted), new Rect2(76, 92, 1400, 32));
         var back = UiLayout.Button(L.Text("Back"), ReturnToMenu);
         back.Name = "Back";
         UiLayout.Place(design, back, new Rect2(1660, 60, 180, 52));
@@ -44,7 +44,7 @@ public partial class BenchmarkScreen
         _report.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
         var help = UiLayout.Panel(design, "Instructions", new Rect2(48, 786, 1154, 240));
-        var instructions = UiLayout.Place(help, UiLayout.Text(L.Text("Game enemies with swords, bows and wands; primary and secondary skills, real shadows.\nEach stage: 5s warm-up + 10s measurement. Stops after 3s below 10 FPS or a 1s frame.\nVSync is temporarily off; FPS is capped at 240. Settings are restored after the test.\nKeep the game in the foreground. Reports stay on this PC."), 20), new Rect2(24, 12, 1106, 136));
+        var instructions = UiLayout.Place(help, UiLayout.Text(L.Text("Current courtyard and animated Warrior, Ranger and Wizard models; real weapon skills.\nEach stage: 5s warm-up + 10s measurement. Stops after 3s below 10 FPS or a 1s frame.\nVSync is temporarily off; FPS is capped at 240. Settings are restored after the test.\nKeep the game in the foreground. Reports stay on this PC."), 20), new Rect2(24, 12, 1106, 136));
         instructions.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _start = UiLayout.Place(help, UiLayout.Button(L.Text("Run benchmark"), StartRun, true), new Rect2(24, 164, 340, 52));
         _start.Name = "Run";

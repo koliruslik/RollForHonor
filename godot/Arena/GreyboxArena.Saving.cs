@@ -14,6 +14,7 @@ using RollForHonor.Godot.Gameplay.Commands;
 using RollForHonor.Godot.Gameplay.Items;
 using RollForHonor.Godot.Gameplay.Movement;
 using RollForHonor.Godot.Gameplay.Persistence;
+using RollForHonor.Godot.Gameplay.Persistence.Snapshots;
 using RollForHonor.Godot.Gameplay.Projectiles;
 using RollForHonor.Godot.Gameplay.Runs;
 using RollForHonor.Godot.Gameplay.Targeting;
@@ -82,6 +83,7 @@ public partial class GreyboxArena
         var enemies = GetChildren().OfType<Enemy>().Where(enemy => !enemy.IsQueuedForDeletion()).ToArray();
         var hud = GetNode<ArenaHud>("Presentation");
         var bag = hud.ReadBagLayout();
+        var waves = _waves.Capture();
         var deliveries = GetChildren().Where(node => !node.IsQueuedForDeletion()).Select(node => node switch
         {
             AirborneProjectile projectile => projectile.CaptureDelivery(),
@@ -98,7 +100,7 @@ public partial class GreyboxArena
                 enemy.IsBoss ? enemy.GetRequiredComponent<BossController>().CaptureState() : null)).ToArray(),
             GetTargets().Select(target => KeyValuePair.Create(target.Name.ToString(), target.CombatantId)).ToArray(),
             Opponent.CombatantId, IsInstanceValid(_retiredOpponent) && !_retiredOpponent.IsQueuedForDeletion() ? _retiredOpponent.CombatantId : null,
-            WaveNumber, RoundNumber, RoundComplete, RunComplete, _pendingRound, _pendingMapChoice, _runSpawnAt, _defeated.ToArray(), _adminDefeated.ToArray(),
+            waves.WaveNumber, waves.RoundNumber, waves.MapComplete, waves.BossComplete, waves.PendingWave, waves.PendingMapChoice, waves.SpawnAt, _defeated.ToArray(), _adminDefeated.ToArray(),
             Drops.Select(drop => new SavedItemDrop(drop.Item, SavedVector.From(drop.Position), drop.Visible)).ToArray(),
             GoldDrops.Select(drop => new SavedGoldDrop(drop.Reward, SavedVector.From(drop.Position), drop.Visible)).ToArray(),
             _pendingDrops.Select(drop => new SavedPendingItem(drop.Item, SavedVector.From(drop.Origin))).ToArray(),
@@ -190,17 +192,10 @@ public partial class GreyboxArena
         Opponent = (Enemy)actors[saved.Opponent];
         _retiredOpponent = saved.RetiredOpponent is null ? null : (Enemy)actors[saved.RetiredOpponent];
         RestoreActor(Player, saved.Player, RestoreAttack);
-        WaveNumber = saved.Wave;
-        RoundNumber = saved.Round;
-        RoundComplete = saved.RoundComplete;
-        RunComplete = saved.RunComplete;
-        if (RoundComplete && _run.Choices.Length == 0)
-        {
-            _run.OfferChoices();
-        }
-        _pendingRound = saved.PendingRound;
-        _pendingMapChoice = saved.PendingMapChoice;
-        _runSpawnAt = saved.SpawnAt;
+        _waves = new RunWaveDirector(_run, new RunWaveSnapshot(
+            WaveNumber: saved.Wave, RoundNumber: saved.Round, MapComplete: saved.RoundComplete,
+            BossComplete: saved.RunComplete, PendingWave: saved.PendingRound,
+            PendingMapChoice: saved.PendingMapChoice, SpawnAt: saved.SpawnAt));
         _defeated.UnionWith(saved.Defeated);
         _adminDefeated.UnionWith(saved.AdminDefeated);
         foreach (var drop in saved.Items)
@@ -271,6 +266,7 @@ public partial class GreyboxArena
         CameraRig.Position = saved.CameraPosition.Value;
         CameraRig.Camera.Size = saved.CameraSize;
         hud.RefreshParticipants();
+        CompactRetiredCombatants();
     }
 
     private static void RestoreActor(DynamicEntity actor, SavedActor saved, Func<AttackInstanceSnapshot, AttackInstance> restoreAttack)

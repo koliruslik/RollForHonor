@@ -1,4 +1,4 @@
-﻿using Chickensoft.GoDotTest;
+using Chickensoft.GoDotTest;
 using Godot;
 using Shouldly;
 

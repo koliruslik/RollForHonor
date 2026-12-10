@@ -89,6 +89,12 @@ public partial class GameBootstrap : Node3D
     /// <inheritdoc />
     public override void _Ready()
     {
+        if (!SkipTestDiscovery && Array.Exists(OS.GetCmdlineUserArgs(), argument => argument == "--verify-export-models"))
+        {
+            _ = ExportModelVerification.Run(this);
+            return;
+        }
+
 #if DEBUG
         _testEnvironment = TestEnvironment.From(OS.GetCmdlineArgs());
         if (_testEnvironment.ShouldRunTests && !SkipTestDiscovery)

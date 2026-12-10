@@ -9,21 +9,34 @@ using RollForHonor.Godot.Gameplay.Combat;
 using RollForHonor.Godot.Gameplay.Commands;
 using RollForHonor.Godot.Gameplay.Stats;
 using RollForHonor.Godot.Gameplay.Targeting;
+using RollForHonor.Godot.Gameplay.Runs;
+using RollForHonor.Godot.Gameplay.Presentation;
+using RollForHonor.Godot.Experimental.DriveModels;
 
 namespace RollForHonor.Godot.Diagnostics.Benchmark;
 
 internal sealed record BenchmarkCombatSummary(int Actors, int ShadowedLights, int Contacts,
-    Dictionary<string, int> AcceptedAttacks);
+    Dictionary<string, int> AcceptedAttacks, string MapTheme, int AnimatedActors);
 
 /// <summary>Hosts isolated duels using the game's actors, AI, weapon skills and combat services.</summary>
 public partial class BenchmarkWorld : Node3D
 {
     internal int BodyCount => _actors.Length;
     internal IReadOnlyList<Enemy> Actors => _actors;
-    internal BenchmarkCombatSummary Summary => new(BodyCount, 3, _contacts, new(_accepted));
+    internal const string MapTheme = "courtyard";
+    internal const float CameraSize = 24;
+    internal static readonly Rect2 PlayBounds = new(-32, -30, 64, 60);
+    internal BenchmarkCombatSummary Summary => new(BodyCount,
+        FindChildren("*", "", true, false).OfType<Light3D>().Count(light => light.IsVisibleInTree() && light.ShadowEnabled),
+        _contacts, new(_accepted), MapTheme,
+        _actors.Count(actor => actor.GetNode<ExperimentalActorModel>("Visual/ExperimentalModel").HasActiveModel));
 
     private GameBootstrap _runtime;
     private Node3D _combat;
+    private Node3D _map;
+    private ObstaclePathfinder _paths;
+    private Camera3D _camera;
+    private Node3D _weatherAnchor;
     private Enemy[] _actors = [];
     private readonly Dictionary<string, int> _accepted = [];
     private int _contacts;
@@ -32,42 +45,48 @@ public partial class BenchmarkWorld : Node3D
     /// <inheritdoc />
     public override void _Ready()
     {
-        AddChild(new WorldEnvironment
+        var environment = new global::Godot.Environment
         {
-            Environment = new global::Godot.Environment
-            {
-                BackgroundMode = global::Godot.Environment.BGMode.Color,
-                BackgroundColor = new Color("10191e"),
-                AmbientLightSource = global::Godot.Environment.AmbientSource.Color,
-                AmbientLightColor = new Color("a6b7bf"),
-                AmbientLightEnergy = 0.3f,
-                TonemapMode = global::Godot.Environment.ToneMapper.Filmic
-            }
-        });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-42, -35, 0), ShadowEnabled = true, LightEnergy = 1.6f });
-        AddBox(new Vector3(0, -0.25f, 0), new Vector3(44, 0.5f, 38), new Color("4c5150"));
-        var boundaryColor = new Color("5a6262");
-        AddBox(new Vector3(-22, 1, 0), new Vector3(1, 2, 39), boundaryColor).Name = "BoundaryWest";
-        AddBox(new Vector3(22, 1, 0), new Vector3(1, 2, 39), boundaryColor).Name = "BoundaryEast";
-        AddBox(new Vector3(0, 1, -19), new Vector3(45, 2, 1), boundaryColor).Name = "BoundaryNorth";
-        AddBox(new Vector3(0, 1, 19), new Vector3(45, 2, 1), boundaryColor).Name = "BoundarySouth";
-
-        foreach (var x in new[] { -19f, 19f })
+            BackgroundMode = global::Godot.Environment.BGMode.Color
+        };
+        AddChild(new WorldEnvironment { Environment = environment });
+        var sun = new DirectionalLight3D { Name = "Sun" };
+        AddChild(sun);
+        _map = RunMapBuilder.Build(MapTheme);
+        _map.Position = new(15, 0, -24);
+        AddChild(_map);
+        _weatherAnchor = new Node3D { Name = "WeatherAnchor" };
+        AddChild(_weatherAnchor);
+        var atmosphere = new AtmosphereRig { Name = "Atmosphere" };
+        atmosphere.Configure(environment, sun, _weatherAnchor);
+        AddChild(atmosphere);
+        atmosphere.SetMap(MapTheme, false);
+        atmosphere.SetGround(_map.GetNode<MeshInstance3D>("Base/Mesh"), paved: true);
+        _paths = new ObstaclePathfinder(GetWorld3D(), new Rect2I(-15, -14, 31, 29));
+        _camera = new Camera3D
         {
-            foreach (var z in new[] { -13f, 0f, 13f })
-            {
-                AddBox(new Vector3(x, 3, z), new Vector3(1.4f, 6, 1.4f), new Color("727a7a"));
-            }
-        }
+            Name = "Camera",
+            Position = new Vector3(18, 24, 18),
+            Projection = Camera3D.ProjectionType.Orthogonal,
+            Size = CameraSize,
+            HOffset = 7,
+            Current = true
+        };
+        AddChild(_camera);
+        _camera.LookAt(Vector3.Zero);
+    }
 
-        foreach (var position in new[] { new Vector3(-13, 7, -8), new Vector3(13, 7, 8) })
-        {
-            AddChild(new OmniLight3D { Position = position, OmniRange = 30, LightColor = new Color("dab47e"), LightEnergy = 3, ShadowEnabled = true });
-        }
+    /// <inheritdoc />
+    public override void _ExitTree() => _paths?.Dispose();
 
-        var camera = new Camera3D { Position = new Vector3(0, 36, 32), Projection = Camera3D.ProjectionType.Orthogonal, Size = 47, HOffset = 14, Current = true };
-        AddChild(camera);
-        camera.LookAt(new Vector3(0, 0, -1));
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        var phase = (float)(_runtime?.GameTime.TotalSeconds ?? 0) * Mathf.Tau / 15;
+        var focus = new Vector3(Mathf.Sin(phase) * 6, 0, Mathf.Cos(phase) * 4);
+        _camera.Position = focus + new Vector3(18, 24, 18);
+        _camera.LookAt(focus);
+        _weatherAnchor.Position = focus;
     }
 
     /// <inheritdoc />
@@ -104,17 +123,14 @@ public partial class BenchmarkWorld : Node3D
         _nextSecondary = new TimeSpan[count];
         var scene = GD.Load<PackedScene>("res://Arena/Enemy.tscn");
         var pairs = count / 2;
-        var columns = (int)Math.Ceiling(Math.Sqrt(pairs * 1.5));
-        var rows = (int)Math.Ceiling(pairs / (double)columns);
+        var centers = PlanDuels(pairs);
 
         for (var index = 0; index < count; index++)
         {
             var pair = index / 2;
             var branch = Branch(pair);
-            var center = new Vector3((pair % columns - (columns - 1) / 2f) * Math.Min(10, 32f / columns),
-                0.05f, (pair / columns - (rows - 1) / 2f) * Math.Min(10, 26f / rows));
-            var rowSpacing = Math.Min(10, 26f / rows);
-            var distance = Math.Min(branch == "sword" ? 2.2f : branch == "bow" ? 3.2f : 5, rowSpacing - 1);
+            var center = centers[pair];
+            var distance = DuelDistance(branch);
             var actor = scene.Instantiate<Enemy>();
             actor.Name = $"Combatant{index}";
             actor.Position = center + new Vector3(0, 0, index % 2 == 0 ? -distance / 2 : distance / 2);
@@ -149,23 +165,47 @@ public partial class BenchmarkWorld : Node3D
             actor.Controls.Configure(target, _runtime.CombatState,
                 () => _runtime.CombatState.ReadForStart(actor.CombatantId, skills.CreateDefinition(false).Key, Guid.NewGuid()).ReadyAt <= _runtime.GameTime,
                 () => _runtime.CombatState.ReadForStart(actor.CombatantId, WeaponSkills.SecondaryKey, Guid.NewGuid()).ReadyAt <= _runtime.GameTime);
+            actor.Controls.ConfigureNavigation(_paths.NextPoint);
             actor.CompleteConfiguration();
+            ExperimentalActorModel.Attach(actor, enabledOverride: true);
         }
     }
 
-    private StaticBody3D AddBox(Vector3 position, Vector3 size, Color color)
+    private Vector3[] PlanDuels(int pairs)
     {
-        var body = new StaticBody3D { Position = position, CollisionLayer = 2, CollisionMask = 4 };
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        body.AddChild(new MeshInstance3D
+        var candidates = Enumerable.Range(-4, 9)
+            .SelectMany(x => Enumerable.Range(-4, 9).Select(z => new Vector3(x * 6, 0.05f, z * 6)))
+            .OrderBy(point => point.LengthSquared())
+            .ThenBy(point => point.X)
+            .ThenBy(point => point.Z);
+        var centers = new List<Vector3>(pairs);
+        foreach (var center in candidates)
         {
-            Mesh = new BoxMesh { Size = size },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = color, Roughness = 0.85f }
-        });
-        AddChild(body);
+            var halfLength = DuelDistance(Branch(centers.Count)) / 2 + 1;
+            var blocked = _map.GetChildren()
+                .OfType<StaticBody3D>()
+                .Skip(1)
+                .Any(body =>
+                {
+                    var size = ((BoxShape3D)body.GetChild<CollisionShape3D>(0).Shape).Size;
+                    var position = body.Position + _map.Position;
+                    return Math.Abs(center.X - position.X) < size.X / 2 + 1
+                        && Math.Abs(center.Z - position.Z) < size.Z / 2 + halfLength;
+                });
+            if (!blocked)
+            {
+                centers.Add(center);
+                if (centers.Count == pairs)
+                {
+                    return centers.ToArray();
+                }
+            }
+        }
 
-        return body;
+        throw new InvalidOperationException("The current map cannot fit the requested benchmark duels.");
     }
+
+    private static float DuelDistance(string branch) => branch == "sword" ? 2.2f : branch == "bow" ? 3.2f : 5;
 
     private static string Branch(int pair) => (pair % 3) switch { 0 => "sword", 1 => "bow", _ => "wand" };
 

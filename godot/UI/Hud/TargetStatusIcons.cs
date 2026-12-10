@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using RollForHonor.Domain.Combat.Effects.Models;
-using RollForHonor.Godot.CombatDemo;
 using RollForHonor.Godot.Content.Combat;
 using RollForHonor.Godot.UI.Common;
 using RollForHonor.Godot.UI.Localization;
@@ -93,7 +92,7 @@ public partial class TargetStatusIcons : HBoxContainer
             var button = _buttons[rule.Id];
             button.Visible = count > 0;
             button.GetNode<Label>("Count").Text = count > 1 ? count.ToString() : "";
-            button.TooltipText = L.Format($"{DemoEffectCatalog.Name(rule.Id)} ×{count} — Details");
+            button.TooltipText = L.Format($"{CombatEffectNames.Name(rule.Id)} ×{count} — Details");
         }
 
         var exposed = effects

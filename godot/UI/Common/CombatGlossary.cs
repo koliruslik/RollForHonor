@@ -80,7 +80,7 @@ public static class CombatGlossary
         {
             if (key.Type == status.Stats.Guaranteed)
             {
-                return new(RollForHonor.Godot.CombatDemo.DemoEffectCatalog.Name(status.Id), L.Text("Guarantees this status on every successful hit, independently of attack speed. Misses do not apply it. Administrative T0 only; it cannot drop."), HonorTheme.Secondary);
+                return new(CombatEffectNames.Name(status.Id), L.Text("Guarantees this status on every successful hit, independently of attack speed. Misses do not apply it. Administrative T0 only; it cannot drop."), HonorTheme.Secondary);
             }
 
             return StatusEffectPresentation.Topic(status);
